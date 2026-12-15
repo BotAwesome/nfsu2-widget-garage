@@ -18,6 +18,11 @@
   const SHOW = ['always', 'race', 'roam', 'drag'];
   const ANCHORS = ['auto', 'l', 'c', 'r'];
   const COLOR = /^#[0-9a-f]{6}$/i;
+  // Fonts: an id of design.fonts (a font file carried as a data URL) or `s:<name>`, a font installed on the PC.
+  const FONT_ID = /^[a-z][a-z0-9-]{0,39}$/;
+  const FONT_SYS = /^s:[\p{L}\p{N} ._-]{1,60}$/u;
+  const FONT_DATA = /^data:[a-z]+\/[a-z0-9.+-]{1,40};base64,[A-Za-z0-9+/]+=*$/;
+  const FONT_MAX = 3e6;
 
   const SETS = {};
   const PARTS = {};
@@ -181,17 +186,31 @@
       return { id: newId(), type: 'el', part: partId, name: str(n.name, 60),
         x: num(n.x, -REF_W, 2 * REF_W, p.at[0]), y: num(n.y, -REF_H, 2 * REF_H, p.at[1]), s: num(n.s, 20, 400, 100), o: num(n.o, 0, 100, 100),
         visible: n.visible !== false, locked: !!n.locked, show: SHOW.includes(n.show) ? n.show : 'always',
-        anchor: ANCHORS.includes(n.anchor) ? n.anchor : p.anchor, colors };
+        anchor: ANCHORS.includes(n.anchor) ? n.anchor : p.anchor, colors,
+        ...(Number.isFinite(+n.r) && +n.r ? { r: num(n.r, -180, 180, 0) } : {}),
+        ...(n.font && (FONT_ID.test(n.font.f) || FONT_SYS.test(n.font.f) || n.font.f === '') && (n.font.f || +n.font.s !== 100)
+          ? { font: { f: n.font.f, s: num(n.font.s, 40, 250, 100) } } : {}) };
     };
     const s = d.settings || {};
     const palette = { ...set.palette };
     for (const r of ROLES) if (COLOR.test(d.palette?.[r])) palette[r] = d.palette[r].toLowerCase();
     const tree = (Array.isArray(d.tree) ? d.tree : []).flatMap((n) => clean(n, 0)).filter(Boolean);
     set.migrateParts?.(flat(tree).map(({ n }) => n), tree, replacements);
+    // Only font files a part uses are kept; a part whose font file is missing falls back to the drawn font.
+    const fonts = {};
+    for (const { n } of flat(tree)) {
+      const id = n.font?.f;
+      if (!id || !FONT_ID.test(id)) continue;
+      const f = d.fonts?.[id];
+      if (f && typeof f.data === 'string' && f.data.length <= FONT_MAX && FONT_DATA.test(f.data)) {
+        fonts[id] = { name: str(f.name, 60) || id, data: f.data, ...(typeof f.italic === 'boolean' ? { italic: f.italic } : {}) };
+      } else delete n.font;
+    }
     return {
       app: 'widget-garage', version: 2, name: str(d.name, 60) || '', base, theme, palette,
       settings: { units: ['auto', 'kmh', 'mph'].includes(s.units) ? s.units : 'auto', shiftPct: clamp(+s.shiftPct || 96, 80, 100),
         nosPct: s.nosPct !== false, hotkey: /^[A-Z]$/.test(s.hotkey) ? s.hotkey : 'K' },
+      ...(Object.keys(fonts).length ? { fonts } : {}),
       tree,
     };
   }
@@ -255,6 +274,45 @@
     let labels = {};
     let sig = '';
     const nodes = new Map();
+    let faces = null, facesKey = '';
+    function fontFaces() {
+      const ids = Object.keys(current.fonts || {});
+      const key = ids.map((id) => `${id}:${current.fonts[id].data.length}`).join('|');
+      if (key === facesKey) return;
+      facesKey = key;
+      if (!faces) { faces = doc.createElement('style'); (doc.head || root).appendChild(faces); }
+      faces.textContent = ids.map((id) => `@font-face{font-family:"wgf-${id}";src:url("${current.fonts[id].data}");font-display:block}`).join('\n');
+    }
+    function fontOf(f) {
+      if (!f) return null;
+      if (f.startsWith('s:')) return { family: `"${f.slice(2)}", Arial, sans-serif` };
+      const e = current.fonts?.[f];
+      return e ? { family: `"wgf-${f}", Arial, sans-serif`, italic: e.italic } : null;
+    }
+    function applyFont(v) {
+      const ft = v.n.font;
+      if (!ft && !v.fontSet) return;
+      const e = fontOf(ft?.f);
+      for (const t of v.svg.querySelectorAll('text')) {
+        if (t.dataset.fs == null) t.dataset.fs = t.getAttribute('font-size') || '';
+        t.style.fontFamily = e ? e.family : '';
+        t.style.fontStyle = e && typeof e.italic === 'boolean' ? (e.italic ? 'italic' : 'normal') : '';
+        t.style.fontSize = ft && ft.s !== 100 && t.dataset.fs ? `${(+t.dataset.fs * ft.s) / 100}px` : '';
+      }
+      v.fontSet = !!ft;
+    }
+    // Turning: around the middle of what is drawn, not of the part's box.
+    function applyTurn(v, r) {
+      const deg = v.n.r || 0;
+      if (!deg && !v.turned) return;
+      v.turned = !!deg;
+      v.svg.style.rotate = deg ? `${deg}deg` : '';
+      if (!deg) return;
+      let b = v.cache.bb;
+      if (!b) { try { const g = v.svg.getBBox(); if (g.width) b = v.cache.bb = g; } catch { /* not drawn yet */ } }
+      const box = v.part.box, k = (r.w * unit) / box[2];
+      v.svg.style.transformOrigin = b ? `${(b.x + b.width / 2 - box[0]) * k}px ${(b.y + b.height / 2 - box[1]) * k}px` : '50% 50%';
+    }
 
     // Lap delta: the time at the same point of the best lap.
     const STEPS = 200;
@@ -296,6 +354,7 @@
     }
     function applyLabels() { for (const v of nodes.values()) if (v.parts.lbl && labels.bestLap) v.parts.lbl.textContent = labels.bestLap; }
     function style() {
+      fontFaces();
       for (const v of nodes.values()) {
         const { n, svg } = v;
         const r = rectOf(n, worldW);
@@ -305,6 +364,8 @@
         svg.style.height = `${r.h * unit}px`;
         svg.style.opacity = String(n.o / 100);
         for (const key of Object.keys(v.part.colors)) svg.style.setProperty(`--${key}`, colorOf(n, key, current.palette));
+        applyFont(v);
+        applyTurn(v, r);
         v.hidden = !v.path.every((x) => x.visible !== false) || (opts.filter && !opts.filter(n));
         applyShow(v);
       }
@@ -388,7 +449,7 @@
       /** u: screen pixels per reference pixel; o: where the picture starts; w: picture width in screen pixels. */
       place(u, o, w) { unit = u; off = o; worldW = (w ?? REF_W * u) / u; style(); },
       rect(id) { const v = nodes.get(id); return v ? rectOf(v.n, worldW) : null; },
-      destroy() { for (const v of nodes.values()) v.svg.remove(); nodes.clear(); },
+      destroy() { for (const v of nodes.values()) v.svg.remove(); nodes.clear(); faces?.remove(); faces = null; },
     };
   }
 

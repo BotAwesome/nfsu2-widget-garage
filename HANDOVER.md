@@ -101,3 +101,13 @@ Set `prismglitch` (Anzeigename „Möbius“, Order 60) aus nfsu2-xyz/TACHOS/Pri
 - Neue Tachos vom Start ohne „Beste Runde“ (`fresh()` in Start.jsx).
 - Logo `src/ui/Logo.jsx` wie Design/Dyno Garage (Kachel-Stapel). README, LICENSE (Unlicense), `tools/deploy.mjs` → gh-pages.
 - Veröffentlicht 2026-12-15: https://github.com/BotAwesome/nfsu2-widget-garage, Seite https://botawesome.github.io/nfsu2-widget-garage/ (gh-pages, `npm run deploy`).
+
+## Neuer Editor-Entwurf, Schriften und Drehen (2026-12-15)
+- Entwurf `mockup/editor2/index.html` (gitignored), zum Feedback auf https://botaweso.me/widget-garage-editor/ (noindex).
+  Schritte Colour, Character, Font, Layout, Size; Handy-Layout; Teile und Gesichtsteile verschieben, skalieren, drehen.
+- Runtime: ein Teil kann `font: { f, s }` (Schrift, Größe 40–250 %) und `r` (Drehung −180…180°) haben.
+  `f` ist eine Id aus `design.fonts` (Schriftdatei als data-URL, max. 3 MB) oder `s:<Name>` (auf dem PC installiert).
+  `cleanDesign` behält nur benutzte, gültige Schriftdateien; der Widget-Download trägt sie mit.
+- Eingebaute Schriften `src/lib/fonts.js`: LCD (DSEG14), Factory (Barlow Condensed), Sport (Racing Sans One),
+  nur die Zeichen eines Tachos, zusammen ~16 KB. Lizenzen (OFL) in `src/lib/fonts/`. Eigene Dateien werden nicht beschnitten.
+- Gesichtsteile (Augen, Brauen) verschieben gibt es nur im Entwurf, noch nicht im Widget.

@@ -86,3 +86,26 @@ test('an old one-piece Cluster housing turns into the three new housing parts', 
   assert.deepEqual(d.tree.map((n) => n.part), ['cluster/caseleft', 'cluster/casemid', 'cluster/caseright']);
   assert.equal(d.tree[0].x, 104);
 });
+
+test('fonts and turning pass cleanDesign only in a safe form, and only fonts in use travel', async () => {
+  const { FONTS } = await import('../src/lib/fonts.js');
+  const d = R.newDesign('kitty', 'original');
+  const speed = all(d.tree).find((n) => n.part === 'kitty/speed');
+  const gear = all(d.tree).find((n) => n.part === 'kitty/gear');
+  const unit = all(d.tree).find((n) => n.part === 'kitty/unit');
+  speed.font = { f: 'lcd', s: 120 };
+  speed.r = 15;
+  gear.font = { f: 's:Bahnschrift', s: 100 };
+  unit.font = { f: 'u-evil', s: 9999 };
+  d.fonts = { lcd: FONTS.lcd, sport: FONTS.sport, 'u-evil': { name: 'x', data: 'data:font/woff;base64,AA");}body{background:red' } };
+  const c = R.cleanDesign(d);
+  const cs = all(c.tree).find((n) => n.part === 'kitty/speed');
+  assert.deepEqual(cs.font, { f: 'lcd', s: 120 });
+  assert.equal(cs.r, 15);
+  assert.equal(all(c.tree).find((n) => n.part === 'kitty/gear').font.f, 's:Bahnschrift');
+  assert.equal(all(c.tree).find((n) => n.part === 'kitty/unit').font, undefined, 'a broken font file is dropped');
+  assert.deepEqual(Object.keys(c.fonts), ['lcd'], 'an unused font does not travel');
+  const bad = R.cleanDesign({ ...d, tree: [{ ...speed, font: { f: 's:Arial";}*{x:y', s: 100 }, r: 900 }] });
+  assert.equal(all(bad.tree)[0].font, undefined);
+  assert.equal(all(bad.tree)[0].r, 180);
+});
