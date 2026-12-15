@@ -1,0 +1,94 @@
+# Widget Garage – Übergabe (Stand 2026-12-14, nachts)
+
+Lies zuerst diese Datei, dann `KONZEPT.md` (Zielbild) und `CLAUDE.md` (Aufbau, Regeln).
+Ein anderer Agent soll hier jederzeit weitermachen können: halte diese Datei aktuell.
+
+## Auftrag des Besitzers (zusammengefasst)
+
+- „mach direkt das projekt fertig und ein design wie das retro inspired wie zb vom knight rider car“
+- Erst mal nur Tachos und was dazugehört (Tempo, Einheit, Gang, Drehzahl, Schaltlicht, Nitro, Ladedruck, Rundendelta,
+  Blinker/Licht). Keine Minimap-Teile, Rennpanels, Polizei, Dyno, Musik, freie Formen/Texte.
+- 2026-12-14 abends: „stelle alles fertig, keine Fragen, kein Upload zu GitHub bis ich es freigebe“ +
+  „5 weitere Designs, freie Hand, nicht flashy, dürfen kreativ sein“ + „wenn du fertig bist, Laptop in Standby“.
+
+## Feste Regeln
+
+- Nichts pushen, deployen, hochladen ohne ausdrückliches Wort des Besitzers (auch nicht GitHub Pages).
+- Keine Spiel-Modelle/-Texturen ins Projekt. Kitty ist ein SVG-Nachbau (EA-Design): Veröffentlichung entscheidet der Besitzer.
+- Keine Blitze/Toasts für häufige Ereignisse (Nitro, Schaltpunkt): Schaltlicht leuchtet ruhig, nichts blinkt.
+- Nur was für NFSU2 Sinn ergibt. Keine Vorschau-Seiten bauen, bis der Besitzer es sagt.
+- 8 Sprachen (en, de, es, fr, it, pl, pt-BR, ru): jeder neue Text in allen (Test prüft das).
+- Antworten an den Besitzer: Deutsch, kurz, nächste Aktion zuerst.
+
+## Stand: fertig
+
+- **9 Tachos** in `src/runtime/sets/`: Kitty (Themes Original/Pirat/Nerd), Retro Scanner (4 LED-Farben),
+  Initial D und Time Machine (aus den eigenen HUD-Widgets zerlegt), dazu 5 neue eigene Designs:
+  **Classic** (Cremeblatt in Chrom, Nebenuhren für Ladedruck/Nitro; Creme/Schwarz/Grün),
+  **Minimal** (feine Linien, große leichte Zahl; Mint/Sand/Rosé), **Blueprint** (technische Zeichnung mit
+  Winkelmesser, Linealen, Schriftfeld, Stempel „SHIFT UP“; Blau/Weiß/Graphit), **Phosphor** (alter Bordcomputer,
+  Blockbalken, invertierter SHIFT-Block; Grün/Bernstein/Eis), **Sketch** (Filzstift auf Karteikarte, Nitro-Flasche,
+  Ladedruck-Thermometer, „shift!“ wird hingeschrieben; Notizbuch/Packpapier/Tafel). Alle ruhig, nichts blinkt.
+- **Editor-Operationen** `src/lib/ops.js`: applyTheme (Kostüm folgt der Katze), applyPalette/presetOf, swapKind
+  (eigene Größe × Set-Größe, höchstens so groß wie der alte Platz; flache Teile für Ringe kommen über den alten Platz;
+  Fremdteile nach vorn), moveSetToCorner, scaleSet, mirror, adaptToPalette, addParts (Pakete), duplicate, copyOut/paste,
+  exportChecks (außerhalb, Minimap, Text < 10 px).
+- **React-App**: Startseite (Weiter bearbeiten, Tacho-Karten mit laufender Vorschau und Theme-Symbolen, Leeres Projekt,
+  Meine Designs mit Suche/Sortierung/Menü, So kommt es ins Spiel, Datei hineinziehen), Einfacher Modus (Theme, Paletten,
+  6 Ecken, Größe, Anzeigen tauschen je Art mit Mini-Vorschau, Extras, Ins Spiel), Erweiterter Modus (Werkzeuge,
+  Zoom/Pan/Strg+Rad/Leertaste, Ansichten Bildschirm/Set/Einzelteil per Doppelklick, Bildformate 16:9/21:9/32:9/4:3,
+  Mehrfachauswahl + Rahmen, Einrasten mit Hilfslinien, Raster, Minimap-/Tacho-Zonen, Anker, Ebenen mit Ordnern,
+  Auge/Solo/Schloss/Umbenennen/Suche/Plakette, Eigenschaften, Kontextmenü mit „Tauschen gegen…“, Teile-Bibliothek
+  nach Tacho/nach Art mit Paketen und Ziehen auf die Fläche), Testfahrt-Leiste, Dialog „Ins Spiel bringen“ mit Prüfhilfe.
+  Rückgängig/Wiederholen (100 Schritte), automatisches Speichern, Kopieren zwischen Designs (Strg+C/V).
+- Widget-Download enthält nur die benutzten Sets (geprüft: Kitty + ID-Nitro + TM-Drehzahl = 68 KB) und lief headless
+  mit einer Stub-API für `window.nfsu2Widget`.
+- Tests: 20 grün (`npm test`). Build: `dist/index.html` 602 KB + `bg.webp`, `bg-small.webp`.
+- Screenshots: `screenshots/1-startseite.png`, `1b-startseite-tachos.png`, `2-einfach.png`, `3-erweitert.png`.
+- Alte v1-Dateien liegen in `old/`. `launch.json`: Eintrag `widget-garage` (Vite, Port 8766) in `../.claude/` und
+  `.claude/`; dazu `widget-garage-check` (Port 8767) in `.claude/launch.json` zum Prüfen.
+
+## Offen / nicht gebaut
+
+- Port 8766 war beim Prüfen von einem Server aus einer anderen Sitzung belegt (vermutlich alter `python -m http.server`
+  für die v1). Der muss beendet werden, dann startet `widget-garage` normal.
+- Aus `KONZEPT.md` noch nicht gebaut: Minikarte der Fläche, Lineale mit ziehbaren Hilfslinien, Pipette und zuletzt
+  benutzte Farben, ältere Stände zurückholen (Versionen), Hintergrund Tag/Farbe/Abdunkeln, Bilder in den 3 Schritten
+  (jetzt Linien-Symbole), 9-Punkte-Anker (Laufzeit kennt nur links/mitte/rechts/auto). Szenen Drift/Polizei/Countdown
+  und Formen/Text sind vom Besitzer zurückgestellt.
+- Kitty-Kostüme sind nur für Kitty sinnvoll (am Glas abgeschnitten); in anderen Tachos sitzen sie frei.
+- Veröffentlichung (GitHub Pages) erst nach Wort des Besitzers; Kitty-Freigabe offen.
+
+## Kurzbefehle
+
+- Tests: `npm test`. Bau: `npm run build`. Entwicklung: `npm run dev` (8766).
+- Headless-Bild eines Sets: Skript `render.mjs` im Scratchpad der Sitzung (kann verschwinden): baut eine Seite mit
+  core + allen Sets und `bg.webp`, Chrome `--headless --allow-file-access-from-files --screenshot`.
+  Seite braucht `<meta charset="utf-8">`, sonst erscheinen „−“ und „Δ“ falsch.
+- Screenshots der App: Chrome mit `--remote-debugging-port`, dann über das DevTools-Protokoll localStorage setzen,
+  `#/` und `#/edit/<id>` öffnen, `Page.captureScreenshot` (Skript `shots.mjs` im Scratchpad).
+
+## 2026-12-14: Cluster
+
+Neuer Tacho `cluster` (src/runtime/sets/cluster.js): drei Felder im 80er-Stil, links Tempo-Zeiger + LCD, Mitte Gang-LCD, Schaltbalken, Nitro-Punkte, Lampen, rechts Drehzahl mit Ladedruck-Bogen. Themes original/amber/white, Farben original/green/blue. Eigene Zeichnung, keine Marken. Start-Datei: start-server.bat.
+
+## 2026-12-14: Spiel-Tachos
+
+16 Nachbauten der Spiel-Tachopakete (HUD_CustomTextures_00..16, Kitty = 03) als eigene SVG-Sets, Order 20-35: smoke 00, flames 01, tribal 02, wedge 04, outline 05, bronze 06, propeller 07, arc 08, carbon 09, sparkle 10, haze 11, ring 12, starlight 13, ember 14, oem 15, pro 16. Gleicher Rahmen wie Kitty (C 254, K 0.4648). Rote Zone und Nitro-Bogen sind ergänzt (gibt es in den Paketen nicht). Logos weggelassen. Wie Kitty: EA-Design, Veröffentlichung erst nach Entscheidung des Besitzers. Vorlagen (Spieltexturen) nur im Scratchpad, nie im Projekt. Speichern nur noch per Knopf/Strg+S, Warnung beim Verlassen. Gruppen-Skalieren am Gruppenrahmen. CHATGPT-AUFGABE.md: Anleitung für fremde Sets.
+
+## 2026-12-14: 20 Sets aus Paket v3
+
+Aus nfsu2-xyz/TACHOS/WidgetGarage_Sets_20_v3.zip (identisch mit dem entpackten Ordner) nur sets/*.js nach src/runtime/sets kopiert (Order 40-59): graphitecarbon, cyancircuit, redceramic, orangealloy, violetwing, ivorybrass, hazardsteel, checkersport, icefacet, 9 Anime (sakurasamurai, cyberpulse, mechastrike, kitsunespirit, thunderspirit, lunastar, ravenblade, tougeracer, oceandragon), bluecarbon, crtgreen. set.desc in 8 Sprachen (de/en aus descriptions.json). Globs unverändert. Anime-Sets je 0,6-1,6 MB: Build jetzt ~21,7 MB, Widget mit Anime-Set 0,65-1,6 MB.
+
+## 2026-12-15: Möbius
+
+Set `prismglitch` (Anzeigename „Möbius“, Order 60) aus nfsu2-xyz/TACHOS/PrismGlitch. Porträt nach dem Cover von „Möbius“ (USAO & Camellia, HARDCORE TANO*C, TCDR-0141), Illustration LAM. Sets können `credit: {name, work, role, url}` tragen: erscheint auf der Startseite, im Editor (Design-Eigenschaften) und im Widget (Manifest-Beschreibung + HTML-Kommentar).
+
+## Startseite „Night Drive“ (2026-12-15)
+
+- `src/ui/Start.jsx` ist jetzt das Mockup 6 (Night Drive) als echte Seite, Styles in `src/ui/start.css` (alles unter `.nd`, damit der Editor unberührt bleibt). Altes Start.jsx: im Scratchpad gesichert, nicht im Projekt.
+- Bühne mit Live-Tacho über `bg.webp`, Themes, **Herunterladen** (Widget direkt, ohne Editor), **Anpassen** (Editor), Herz (Favoriten), Pfeile/Zähler, Pause, Großansicht.
+- Beim Scrollen schrumpft die Bühne fließend auf 50 % und bleibt oben; die Kategorie-Leiste (Alle, Aus dem Spiel, Tuning, Anime, Eigene Designs, Leeres Projekt) gehört dazu.
+- Reiter Tacho-Katalog / Deine Projekte (Menü: öffnen, umbenennen, duplizieren, Widget, löschen) / Favoriten. Favoriten: `store.favorites`, `api.setFavorites`.
+- `Credit` und `ThemeSymbol` liegen jetzt in `src/ui/Shared.jsx`.
+- Neue Texte in allen 8 Sprachen (nav.catalog, nav.favorites, filter.tuning/anime, start.live … start.noMatch).

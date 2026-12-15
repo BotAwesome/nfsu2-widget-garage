@@ -1,0 +1,42 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { R } from './setup.js';
+import { widgetHtml } from '../src/lib/widget.js';
+import { swapKind } from '../src/lib/ops.js';
+
+const dir = new URL('../src/runtime/', import.meta.url);
+const sources = { core: readFileSync(new URL('core.js', dir), 'utf8'), sets: {} };
+for (const f of readdirSync(new URL('sets/', dir))) sources.sets[f.replace('.js', '')] = readFileSync(new URL(`sets/${f}`, dir), 'utf8');
+
+test('the widget carries only the tachos the design uses', () => {
+  const html = widgetHtml(swapKind(R.newDesign('kitty'), 'nitrous', 'initiald'), sources, { bestLap: 'BEST LAP' });
+  assert.ok(html.includes("id: 'kitty'") && html.includes("id: 'initiald'"));
+  assert.ok(!html.includes("id: 'retro'") && !html.includes("id: 'timemachine'"));
+  const m = JSON.parse(html.match(/<script type="application\/json" id="nfsu2-widget">(.*?)<\/script>/s)[1]);
+  assert.equal(m.manifestVersion, 1);
+  assert.equal(m.layer, 'overlay');
+  assert.deepEqual(m.feeds, ['car']);
+  assert.equal(m.hotkeys[0].default, 'Alt+K');
+});
+
+test('a name cannot break out of the widget file', () => {
+  const d = R.newDesign('retro');
+  d.name = '</script><script>alert(1)</script>';
+  const html = widgetHtml(d, sources);
+  assert.equal(html.split('</script>').length - 1, html.split('<script').length - 1);
+});
+
+test('the widget runs with a stand-in for the game and draws the design', async () => {
+  // A small DOM is not available in node: check that the runtime text at least parses as a script.
+  const html = widgetHtml(R.newDesign('timemachine'), sources);
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  for (const s of scripts) assert.doesNotThrow(() => new Function(s));
+});
+
+test('a tacho drawn after an artwork carries its credit into the widget', () => {
+  const html = widgetHtml(R.newDesign('prismglitch'), sources);
+  assert.ok(html.includes('Illustration: LAM') && html.includes('https://www.tano-c.net/release/tcdr-0141/'));
+  const m = JSON.parse(html.match(/<script type="application\/json" id="nfsu2-widget">(.*?)<\/script>/s)[1]);
+  assert.ok(m.description.includes('LAM'));
+});

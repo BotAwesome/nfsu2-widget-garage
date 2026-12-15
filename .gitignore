@@ -1,0 +1,9 @@
+node_modules/
+dist/
+
+# Work files that stay local: mockups, the v1 files, notes for other assistants, the big game screenshot.
+mockup/
+old/
+CHATGPT-AUFGABE.md
+WEITERMACHEN.md
+bg.png
