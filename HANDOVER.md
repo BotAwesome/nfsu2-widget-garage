@@ -111,3 +111,8 @@ Set `prismglitch` (Anzeigename „Möbius“, Order 60) aus nfsu2-xyz/TACHOS/Pri
 - Eingebaute Schriften `src/lib/fonts.js`: LCD (DSEG14), Factory (Barlow Condensed), Sport (Racing Sans One),
   nur die Zeichen eines Tachos, zusammen ~16 KB. Lizenzen (OFL) in `src/lib/fonts/`. Eigene Dateien werden nicht beschnitten.
 - Gesichtsteile (Augen, Brauen) verschieben gibt es nur im Entwurf, noch nicht im Widget.
+- Kitty-Schaltlicht `kitty/shift` (nur Drag): Pfotenspur oben mittig, sechs ganze Boost-Pfoten, Oberkante bei 20 %
+  der Höhe (y 216). Ab 60 % des Schaltpunkts werden sie nacheinander weiß, am Schaltpunkt glüht die Spur ruhig rot.
+  In Bildpixeln gezeichnet (`k: 1`); im Entwurf wächst sie beim Größe-Regler von ihrer oberen Mitte aus.
+  Andere Ideen: `mockup/shift/index.html` (gitignored). Schaltpunkt = 96 % Rotbereich (`shiftPct`); das Spiel hat
+  eigene Felder OptimalRPM/PerfectShift/MissedShift, die Schwelle steckt in FEng-Skripten (nicht gefunden).

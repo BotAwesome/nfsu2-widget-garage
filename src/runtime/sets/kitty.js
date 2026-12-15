@@ -197,38 +197,33 @@
       when: (c) => c.delta !== null,
     }),
 
-    // Shift light for drag races: a second glass bubble like the boost paw, with an upright paw print. The toes turn
-    // white one by one towards the shift point; at the shift point toes and pad glow red and stay lit (nothing blinks).
-    shift: part({
-      kind: 'shift', box: [-256, -106, 212, 212], show: 'drag',
-      colors: { fur: ['base', '#aeaeae'], lines: ['line', '#0a0a0a'], light: ['light', '#ffffff'], tick: ['light', '#ffffff'],
-        red: ['warn', '#9a1414'], shift: ['glow', '#ff3b26'] },
+    // Shift light for drag races: a trail of six paw prints (the boost paw, drawn whole) at the top centre of the
+    // screen. Towards the shift point the prints turn white one by one; at the shift point the whole trail glows red
+    // and stays lit (nothing blinks). Drawn in picture pixels (k 1); the top edge sits at 20 % of the height.
+    shift: {
+      kind: 'shift', k: 1, at: [645, 216], box: [645, 216, 630, 167], show: 'drag',
+      colors: { fur: ['base', '#aeaeae'], lines: ['line', '#0a0a0a'], light: ['light', '#ffffff'], shift: ['glow', '#ff3b26'] },
       svg: () => {
-        // Like the boost paw: white triangles over the top, the last stretch red; the red lights up at the shift point.
-        let ticks = '';
-        for (let k = 0; k <= 4; k++) ticks += `<path d="${TRI}" transform="${at(140, 144, 110, 200 + 35 * k)}"/>`;
-        const toes = [[-47, -20, -24], [-17, -44, -8], [17, -44, 8], [47, -20, 24]]
-          .map(([x, y, r], i) => `<ellipse data-p="t${i}" cx="${x}" cy="${y}" rx="17" ry="22" transform="rotate(${r} ${x} ${y})"/>`).join('');
-        return `<g transform="translate(-150 0) scale(0.72) translate(-140 -144)">
-          <circle cx="140" cy="144" r="130" fill="#000"/>
-          <g clip-path="url(#kt-pawClip)"><circle cx="140" cy="144" r="126" fill="url(#kt-pawBg)"/>
-            <g data-p="paw" transform="translate(140 152) scale(1.32)" fill="var(--fur)" stroke="var(--lines)" stroke-width="4">${toes}
-              <path data-p="pad" d="M-40 28 C-44 6 -22 -6 0 -6 C22 -6 44 6 40 28 C37 46 20 50 0 44 C-20 50 -37 46 -40 28 Z"/></g>
-            <circle cx="140" cy="144" r="126" fill="url(#kt-pawVig)" opacity="0.7"/></g>
-          <path data-p="red" d="${arc(140, 144, 112, 305, 340)}" fill="none" stroke="var(--red)" stroke-width="12"/>
-          <g fill="var(--tick)">${ticks}</g></g>`;
+        let prints = '';
+        for (let i = 0; i < 6; i++) {
+          prints += `<g data-p="p${i}" fill-opacity="0.4" transform="translate(${717 + i * 100} ${i % 2 ? 321 : 283}) rotate(59) scale(0.36) translate(-139 -160)">
+            <circle cx="57" cy="108" r="32"/><circle cx="125" cy="90" r="35"/><circle cx="195" cy="126" r="35"/><circle cx="222" cy="190" r="31"/>
+            <ellipse cx="106" cy="202" rx="83" ry="67" transform="rotate(26 106 202)"/></g>`;
+        }
+        return `<g data-p="trail" fill="var(--fur)" stroke="var(--lines)" stroke-width="7">${prints}</g>`;
       },
       update(p, c, v) {
-        // From 60 % of the shift point the four toes turn white one by one.
+        // From 60 % of the shift point the prints turn white one by one.
         const from = c.shiftAt * 0.6;
-        const lit = Math.ceil(clamp((c.rpm - from) / (c.shiftAt - from), 0, 1) * 4);
-        for (let i = 0; i < 4; i++) attr(v, `t${i}`, p[`t${i}`], 'fill', c.shift ? 'var(--shift)' : i < lit ? 'var(--light)' : 'var(--fur)');
-        attr(v, 'pad', p.pad, 'fill', c.shift ? 'var(--shift)' : 'var(--fur)');
-        attr(v, 'red', p.red, 'stroke', c.shift ? 'var(--shift)' : 'var(--red)');
-        attr(v, 'red', p.red, 'style', c.shift ? 'filter: drop-shadow(0 0 5px var(--shift))' : '');
-        attr(v, 'paw', p.paw, 'style', c.shift ? 'filter: drop-shadow(0 0 6px var(--shift))' : lit ? 'filter: drop-shadow(0 0 3px var(--light))' : '');
+        const lit = Math.ceil(clamp((c.rpm - from) / (c.shiftAt - from), 0, 1) * 6);
+        for (let i = 0; i < 6; i++) {
+          const on = c.shift || i < lit;
+          attr(v, `f${i}`, p[`p${i}`], 'fill', c.shift ? 'var(--shift)' : on ? 'var(--light)' : 'var(--fur)');
+          attr(v, `o${i}`, p[`p${i}`], 'fill-opacity', on ? '1' : '0.4');
+        }
+        attr(v, 'trail', p.trail, 'style', c.shift ? 'filter: drop-shadow(0 0 8px var(--shift))' : '');
       },
-    }),
+    },
 
     // ---------- Costumes ----------
     // Eyes sit at 62,195 (left) and 246,254 (right), the top of the head near 124,31.
