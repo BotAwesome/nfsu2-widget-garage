@@ -175,7 +175,7 @@ export function Start({ store, api, t, langSelect, missing }) {
     const d = dialog.current;
     if (menu || help) { if (!d.open) d.showModal(); } else if (d.open) d.close();
   }, [menu, help]);
-  useEffect(() => { document.body.style.overflow = big ? 'hidden' : ''; return () => { document.body.style.overflow = ''; }; }, [big]);
+  useEffect(() => { document.body.style.overflow = big ? 'hidden' : 'auto'; return () => { document.body.style.overflow = ''; }; }, [big]);
 
   const change = (next) => { setSection(next); setGroup('all'); setQ(''); scrollTo({ top: 0 }); };
   const choose = (g) => {
