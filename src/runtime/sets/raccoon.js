@@ -77,19 +77,19 @@
       },
     }),
     speed: part({
-      kind: 'speed', box: [299, 251, 132, 72], minText: 66,
+      kind: 'speed', box: [299, 235, 132, 91], minText: 66,
       colors: { text: paint('text') },
       svg: () => `<text data-p="value" x="366" y="309" text-anchor="middle" fill="var(--text)" ${font} font-size="66">0</text>`,
       update(p, c, v) { text(v, 's', p.value, String(c.speed)); },
     }),
     unit: part({
-      kind: 'speed', box: [318, 331, 91, 28], minText: 24,
+      kind: 'speed', box: [318, 324, 91, 36], minText: 24,
       colors: { text: paint('accent') },
       svg: () => `<text data-p="value" x="363" y="352" text-anchor="middle" fill="var(--text)" ${font} font-size="24">KM/H</text>`,
       update(p, c, v) { text(v, 'u', p.value, c.unitText); },
     }),
     gear: part({
-      kind: 'gear', box: [346, 219, 44, 33], minText: 31,
+      kind: 'gear', box: [346, 209, 44, 46], minText: 31,
       colors: { text: paint('accent') },
       svg: () => `<text data-p="value" x="368" y="245" text-anchor="middle" fill="var(--text)" ${font} font-size="31">N</text>`,
       update(p, c, v) { text(v, 'g', p.value, c.gearText); },

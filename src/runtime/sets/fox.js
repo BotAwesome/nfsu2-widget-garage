@@ -88,13 +88,13 @@
       },
     }),
     speed: part({
-      kind: 'speed', box: [145, 331, 159, 64], minText: 65,
+      kind: 'speed', box: [145, 314, 159, 92], minText: 65,
       colors: { text: paint('text') },
       svg: () => `<text data-p="value" x="224" y="391" text-anchor="middle" fill="var(--text)" ${font} font-size="65">0</text>`,
       update(p, c, v) { text(v, 's', p.value, String(c.speed)); },
     }),
     unit: part({
-      kind: 'speed', box: [179, 399, 94, 29], minText: 24,
+      kind: 'speed', box: [179, 393, 94, 36], minText: 24,
       colors: { text: paint('accent') },
       svg: () => `<text data-p="value" x="224" y="421" text-anchor="middle" fill="var(--text)" ${font} font-size="24">KM/H</text>`,
       update(p, c, v) { text(v, 'u', p.value, c.unitText); },

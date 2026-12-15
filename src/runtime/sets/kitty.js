@@ -245,14 +245,13 @@
     }),
     glasses: part({
       kind: 'costume', box: [-28, 116, 380, 210],
-      colors: { frame: [null, '#141414'], lens: [null, '#9fd3ff'], tape: [null, '#f4f4f4'] },
+      colors: { frame: [null, '#141414'], lens: [null, '#9fd3ff'] },
       svg: () => `<g clip-path="${GLASS}"><g stroke-linecap="round" stroke-linejoin="round">
         <path d="M296 238 Q330 226 352 236" fill="none" stroke="var(--frame)" stroke-width="10"/>
         <path d="M-6 172 Q-20 168 -26 176" fill="none" stroke="var(--frame)" stroke-width="10"/>
         <circle cx="54" cy="186" r="58" fill="var(--lens)" fill-opacity="0.22" stroke="var(--frame)" stroke-width="13"/>
         <circle cx="246" cy="252" r="58" fill="var(--lens)" fill-opacity="0.22" stroke="var(--frame)" stroke-width="13"/>
         <path d="M108 204 Q150 196 192 232" fill="none" stroke="var(--frame)" stroke-width="12"/>
-        <path d="M134 194 L162 218 L150 232 L122 208 Z" fill="var(--tape)" stroke="#000" stroke-width="3"/>
         <path d="M30 156 Q44 146 60 150 M222 222 Q236 212 252 216" fill="none" stroke="#fff" stroke-opacity="0.7" stroke-width="6"/></g></g>`,
     }),
     tuft: part({
