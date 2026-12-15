@@ -100,4 +100,4 @@ Set `prismglitch` (Anzeigename „Möbius“, Order 60) aus nfsu2-xyz/TACHOS/Pri
 - Je NFSU-2-Tacho 5 Farb-Presets neben Original (am Ende der Set-Dateien angehängt). Kategorie „NFSU 2“.
 - Neue Tachos vom Start ohne „Beste Runde“ (`fresh()` in Start.jsx).
 - Logo `src/ui/Logo.jsx` wie Design/Dyno Garage (Kachel-Stapel). README, LICENSE (Unlicense), `tools/deploy.mjs` → gh-pages.
-- Repo: lokal angelegt und committet, noch nicht auf GitHub.
+- Veröffentlicht 2026-12-15: https://github.com/BotAwesome/nfsu2-widget-garage, Seite https://botawesome.github.io/nfsu2-widget-garage/ (gh-pages, `npm run deploy`).
