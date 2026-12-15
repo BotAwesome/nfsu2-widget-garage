@@ -47,6 +47,18 @@ const PATHS = {
 };
 const I = ({ n }) => <svg aria-hidden="true" className="i" viewBox="0 0 24 24"><path d={PATHS[n]} /></svg>;
 
+/** A card preview: drawn only once it comes near the screen, then animated smoothly while it is on screen. */
+function Thumb({ design }) {
+  const el = useRef(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); io.disconnect(); } }, { rootMargin: '300px' });
+    io.observe(el.current);
+    return () => io.disconnect();
+  }, []);
+  return <span className="thumb" aria-hidden="true" ref={el}>{near && <HudView design={design} sim={DEMO} bg="none" pad={0.08} fps={30} />}</span>;
+}
+
 /** Shrinks the stage with the scroll: --p runs 0 (full) to 1 (half height); the category bar hangs under it. */
 function useShrinkingStage(page, stage, bar, spacer, head, on) {
   useLayoutEffect(() => {
@@ -84,7 +96,7 @@ function SetCard({ set, chosen, fav, t, onPick, onFav }) {
     <article className={`card ${chosen ? 'chosen' : ''}`} style={{ '--tone': toneOf(set.id, themesOf(set)[0]) }}>
       <button className="pick" aria-pressed={chosen} onClick={() => onPick(set)}>
         <span className="picture">
-          <span className="thumb" aria-hidden="true"><HudView design={design} sim={DEMO} bg="none" pad={0.08} fps={3} /></span>
+          <Thumb design={design} />
           {chosen && <span className="check"><I n="check" /></span>}
         </span>
         <span className="meta">
@@ -103,7 +115,7 @@ function ProjectCard({ e, t, api, onMenu }) {
     <article className="card" style={{ '--tone': toneOf(d.base, d.theme) }}>
       <button className="pick" onClick={() => api.open(e.id)}>
         <span className="picture">
-          <span className="thumb" aria-hidden="true">{d.tree.length ? <HudView design={d} sim={DEMO} bg="none" pad={0.08} fps={3} /> : null}</span>
+          {d.tree.length ? <Thumb design={d} /> : <span className="thumb" aria-hidden="true" />}
         </span>
         <span className="meta">
           <span><strong>{designName(d)}</strong><small>{t('card.open')}</small></span>
