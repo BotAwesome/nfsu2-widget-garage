@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <title>Widget Garage</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='18' r='13' fill='%231b1e23' stroke='%23ff7a1a' stroke-width='3'/%3E%3Cpath d='M16 18 L24 10' stroke='%23e6e8eb' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
-  <script type="module" crossorigin>var e=(e,t)=>()=>(t||(e((t={exports:{}}).exports,t,t.exports),e=null),t.exports);(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))n(e);new MutationObserver(e=>{for(let t of e)if(t.type===`childList`)for(let e of t.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&n(e)}).observe(document,{childList:!0,subtree:!0});function t(e){let t={};return e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t}function n(e){if(e.ep)return;e.ep=!0;let n=t(e);fetch(e.href,n)}})(),(function(){let e=1920,t=1080,n=`http://www.w3.org/2000/svg`,r=[`base`,`dark`,`line`,`light`,`text`,`accent`,`warn`,`glow`,`nitro`],i={base:`#9aa0a8`,dark:`#08090a`,line:`#111316`,light:`#ffffff`,text:`#eeeeee`,accent:`#ff7a1a`,warn:`#e0261a`,glow:`#ff3b26`,nitro:`#3cb4ff`},a=[`speed`,`gear`,`rpm`,`nitrous`,`boost`,`delta`,`shift`,`lamps`],o=[`always`,`race`,`roam`,`drag`],s=[`auto`,`l`,`c`,`r`],c=/^#[0-9a-f]{6}$/i,l={},u={},d=(e,t,n)=>Math.min(n,Math.max(t,e)),f=e=>(Math.round(e*10)/10).toString(),p=(e,t,n,r)=>[e+n*Math.cos(r*Math.PI/180),t+n*Math.sin(r*Math.PI/180)],m=(e,t,n,r,i)=>{let[a,o]=p(e,t,n,r),[s,c]=p(e,t,n,i);return`M${f(a)} ${f(o)}A${n} ${n} 0 ${+(i-r>180)} 1 ${f(s)} ${f(c)}`},h=(e,t,n,r)=>{let[i,a]=p(e,t,n,r);return`translate(${f(i)} ${f(a)}) rotate(${f(r-90)})`},g={0:`abcdef`,1:`bc`,2:`abdeg`,3:`abcdg`,4:`bcfg`,5:`acdfg`,6:`acdefg`,7:`abc`,8:`abcdefg`,9:`abcdfg`,"-":`g`," ":``,N:`ceg`,R:`eg`,P:`abefg`,E:`adefg`,L:`def`,H:`bcefg`};function _(e,t,n,r,i,a,o,s=.12){let c=i*.2,l=c/2,u=c*.12,d=``;for(let c=0;c<t;c++){let t=n+c*(i+o),p=t+i,m=r,h=r+a,g=r+a/2,_=(e,t)=>`${f(e+(h-t)*s)},${f(t)}`,v=(e,t,n)=>[_(e,n),_(e+l,n-l),_(t-l,n-l),_(t,n),_(t-l,n+l),_(e+l,n+l)].join(` `),y=(e,t,n)=>[_(e,t),_(e+l,t+l),_(e+l,n-l),_(e,n),_(e-l,n-l),_(e-l,t+l)].join(` `),b={a:v(t+l+u,p-l-u,m+l),g:v(t+l+u,p-l-u,g),d:v(t+l+u,p-l-u,h-l),f:y(t+l,m+l+u,g-u),b:y(p-l,m+l+u,g-u),e:y(t+l,g+u,h-l-u),c:y(p-l,g+u,h-l-u)};for(let[t,n]of Object.entries(b))d+=`<polygon data-p="${e}${c}${t}" points="${n}" opacity="0.1"/>`}return d}function v(e,t,n,r){let i=String(r).slice(-n).padStart(n,` `);for(let r=0;r<n;r++){let n=i[r].toUpperCase(),a=`${t}${r}`;if(e.cache[a]===n)continue;e.cache[a]=n;let o=g[n]??``;for(let t of`abcdefg`)e.parts[`${a}${t}`]?.setAttribute(`opacity`,o.includes(t)?`1`:`0.1`)}}function y(e,t,n,r,i){let a=`${t}:${r}`;n&&e.cache[a]!==i&&(e.cache[a]=i,n.setAttribute(r,i))}function b(e,t,n,r){n&&e.cache[t]!==r&&(e.cache[t]=r,n.textContent=r)}function x(e){l[e.id]=e;for(let[t,n]of Object.entries(e.parts))u[`${e.id}/${t}`]={k:1,anchor:`auto`,...n,set:e.id,key:t,id:`${e.id}/${t}`}}let ee=e=>Object.values(u).filter(t=>t.set===e),te=0,ne=()=>`n${Date.now().toString(36)}${(te++).toString(36)}`;function S(e,t){let n=u[e],r={};for(let[e,[i]]of Object.entries(n.colors))r[e]=t&&i?t[i]??null:null;return{id:ne(),type:`el`,part:e,x:n.at[0],y:n.at[1],s:100,o:100,visible:!0,locked:!1,show:`always`,anchor:n.anchor,colors:r}}function re(e,t,n){return{id:ne(),type:`folder`,key:e,open:!0,visible:!0,locked:!1,children:t,...n}}let C=(e,t)=>re(`folder.costume`,t.map(t=>S(`${e}/${t}`)),{costume:!0});function ie(e,t){let n=l[e];if(!n)return{app:`widget-garage`,version:2,name:``,base:``,theme:``,palette:{...i},settings:{units:`auto`,shiftPct:96,nosPct:!0,hotkey:`K`},tree:[]};let r=n.themes?.[t]?t:Object.keys(n.themes||{})[0]||``,a=n.themes?.[r]||{},o=t=>typeof t==`string`?S(`${e}/${t}`):t.costume?a.costume?.length?C(e,a.costume):null:re(t.folder,t.children.map(o).filter(Boolean));return{app:`widget-garage`,version:2,name:``,base:e,theme:r,palette:{...n.palette,...a.palette||{}},settings:{units:`auto`,shiftPct:96,nosPct:!0,hotkey:`K`},tree:n.layout.map(o).filter(Boolean)}}function ae(n){if(!n||n.app!==`widget-garage`)throw Error(`not a design`);let a=n.version===1||!n.version&&n.style,f=a?`kitty`:l[n.base]?n.base:``,p=l[f]||{palette:i,themes:{}},m=a?{pirate:`pirate`,nerd:`nerd`}[n.style]||`original`:n.theme;p.themes?.[m]||(m=Object.keys(p.themes||{})[0]||``);let h=(e,t,n,r)=>Number.isFinite(+e)?d(+e,t,n):r,g=(e,t)=>typeof e==`string`?e.slice(0,t):void 0,_=new Set,v=(n,r)=>{if(!n||r>8)return null;if(n.type===`folder`){let e=!!n.costume||n.key===`folder.costume`;return{id:ne(),type:`folder`,key:g(n.key,40),name:g(n.name,60),open:n.open!==!1,visible:n.visible!==!1,locked:!!n.locked,...e?{costume:!0}:{},children:(Array.isArray(n.children)?n.children:[]).flatMap(e=>v(e,r+1)).filter(Boolean)}}let i=a?`kitty/${n.kind}`:n.part,d=u[i],[f,p]=String(i).split(`/`),m=!d&&n.type===`el`&&l[f]?.split?.[p];if(m){let i=h(n.s,20,400,100)/100,a=h(n.x,-1920,2*e,m.at[0]),o=h(n.y,-1080,2*t,m.at[1]);return m.parts.map(e=>u[`${f}/${e}`]).filter(Boolean).map(e=>{let t=v({...n,part:e.id,kind:e.key,name:void 0,colors:{},x:a+(e.at[0]-m.at[0])*i,y:o+(e.at[1]-m.at[1])*i},r);return _.add(t),t})}if(n.type!==`el`||!d)return null;let y={};for(let[e,[,t]]of Object.entries(d.colors)){let r=n.colors?.[e];y[e]=c.test(r)&&!(a&&r.toLowerCase()===t.toLowerCase())?r.toLowerCase():null}return{id:ne(),type:`el`,part:i,name:g(n.name,60),x:h(n.x,-1920,2*e,d.at[0]),y:h(n.y,-1080,2*t,d.at[1]),s:h(n.s,20,400,100),o:h(n.o,0,100,100),visible:n.visible!==!1,locked:!!n.locked,show:o.includes(n.show)?n.show:`always`,anchor:s.includes(n.anchor)?n.anchor:d.anchor,colors:y}},y=n.settings||{},b={...p.palette};for(let e of r)c.test(n.palette?.[e])&&(b[e]=n.palette[e].toLowerCase());let x=(Array.isArray(n.tree)?n.tree:[]).flatMap(e=>v(e,0)).filter(Boolean);return p.migrateParts?.(oe(x).map(({n:e})=>e),x,_),{app:`widget-garage`,version:2,name:g(n.name,60)||``,base:f,theme:m,palette:b,settings:{units:[`auto`,`kmh`,`mph`].includes(y.units)?y.units:`auto`,shiftPct:d(+y.shiftPct||96,80,100),nosPct:y.nosPct!==!1,hotkey:/^[A-Z]$/.test(y.hotkey)?y.hotkey:`K`},tree:x}}function oe(e,t=[],n=[]){for(let r of e)r.type===`folder`?oe(r.children,[...t,r],n):n.push({n:r,path:[...t,r]});return n}let se=(e,t,n)=>{let[r,i]=u[e.part].colors[t];return e.colors?.[t]||r&&n?.[r]||i};function w(t,n=e){let r=u[t.part],i=r.box[2]*r.k*(t.s/100),a=r.box[3]*r.k*(t.s/100),o=t.anchor||`auto`;if(o===`auto`){let n=t.x+i/2;o=n<e/3?`l`:n>2*e/3?`r`:`c`}let s=n-e;return{x:t.x+(o===`l`?0:o===`r`?s:s/2),y:t.y,w:i,h:a,anchor:o}}function ce(e){let t=e.getElementById(`wg-defs`);t||(t=e.createElementNS(n,`svg`),t.id=`wg-defs`,t.setAttribute(`aria-hidden`,`true`),t.style.cssText=`position:absolute;width:0;height:0;overflow:hidden`,e.body.appendChild(t));let r=t.dataset.sets?t.dataset.sets.split(`,`):[],i=Object.keys(l).filter(e=>!r.includes(e));i.length&&(t.insertAdjacentHTML(`beforeend`,`<defs>${i.map(e=>l[e].defs||``).join(``)}</defs>`),t.dataset.sets=[...r,...i].join(`,`))}let le=typeof matchMedia==`function`&&matchMedia(`(prefers-reduced-motion: reduce)`).matches;function T(t,r,i={}){let a=t.ownerDocument;ce(a);let o=1,s=[0,0],c=e,l=r,f=null,p=null,m=null,h={},g=``,_=new Map,v=null,y=[],b=``,x=0,ee=e=>oe(e.tree).map(({n:e})=>`${e.id}:${e.part}`).join(`|`);function te(){for(let e of _.values())e.svg.remove();_.clear();for(let{n:e,path:r}of oe(l.tree).reverse()){let i=u[e.part],o=a.createElementNS(n,`svg`);o.setAttribute(`viewBox`,i.box.join(` `)),o.setAttribute(`overflow`,`visible`),o.innerHTML=i.svg(),o.style.position=`absolute`,o.style.overflow=`visible`,o.dataset.id=e.id;let s={};for(let e of o.querySelectorAll(`[data-p]`))s[e.dataset.p]=e;t.appendChild(o);let c={svg:o,n:e,path:r,part:i,parts:s,cache:{}};_.set(e.id,c),i.init?.(s,c)}g=ee(l),S(),re(),p&&ie(p)}function ne(e){if(l=e,ee(e)!==g){te();return}let t=new Map(oe(e.tree).map(e=>[e.n.id,e]));for(let e of _.values()){let n=t.get(e.n.id);e.n=n.n,e.path=n.path}re(),p&&ie(p)}function S(){for(let e of _.values())e.parts.lbl&&h.bestLap&&(e.parts.lbl.textContent=h.bestLap)}function re(){for(let e of _.values()){let{n:t,svg:n}=e,r=w(t,c);n.style.left=`${s[0]+r.x*o}px`,n.style.top=`${s[1]+r.y*o}px`,n.style.width=`${r.w*o}px`,n.style.height=`${r.h*o}px`,n.style.opacity=String(t.o/100);for(let r of Object.keys(e.part.colors))n.style.setProperty(`--${r}`,se(t,r,l.palette));e.hidden=!e.path.every(e=>e.visible!==!1)||i.filter&&!i.filter(t),C(e)}}function C(e){let t=!0;if(!i.preview){let n=p?.state||{},r=e.n.show;t=r===`always`||r===`race`&&!!n.race||r===`roam`&&!n.race||r===`drag`&&m?.raceKind===`drag`,t&&m&&e.part.when&&(t=e.part.when(m))}let n=!e.hidden&&t;e.shown!==n&&(e.shown=n,e.svg.style.display=n?``:`none`)}function ie(e){p=e;let t=e.state||{},n=l.settings||{},r=Math.max(0,e.rpm||0),i=e.rpmMax||8e3,a=e.rpmRedline||i*.88,o=n.units===`mph`||n.units===`auto`&&e.units===`mph`,s=e.gear??0,c=a*(d(Number(n.shiftPct)||96,80,100)/100),u=f?f.nitrousMax:2,g=e.race||{},ee=t.race&&g.kind||`none`,te=e.events?.lapsCompleted||0,ne=t.race?`${g.kind}|${g.name}|${g.reverse}|${g.laps}`:``;ne!==b&&(b=ne,v=null,y=[],x=te),ne&&te>x&&(g.lastLap>0&&g.lastLap<=(g.bestLap||1/0)+.001&&y.length>160&&(v=y),y=[],x=te);let S=null;if(ne&&g.laps>1&&g.lapTime>=0&&!t.countdown){let e=Math.floor(d((g.progress||0)-Math.floor(g.progress||0),0,.9999)*200);y[e]===void 0&&(y[e]=g.lapTime),v&&v[e]!==void 0&&(S=g.lapTime-v[e])}e.previewDelta!==void 0&&e.previewDelta!==null&&(S=e.previewDelta),m={c:e,st:t,info:f,settings:n,labels:h,reduced:le,raceKind:ee,theme:l.theme,t:(typeof performance<`u`?performance.now():Date.now())/1e3,rpm:r,rpmMax:i,redline:a,shiftAt:c,shift:s>0&&r>=c&&(!f||s<(f.gears||9)),mph:o,unitText:o?`MPH`:`KM/H`,speed:Math.round(Math.max(0,e.speed||0)*(o?2.236936:3.6)),gear:s,gearText:s<0?`R`:s===0?`N`:String(s),hasNos:u>0,nos:d((e.nitrous||0)/2,0,1),nosOn:!!e.nitrousOn,dialMax:Math.max(6e3,Math.ceil(i/1e3)*1e3),nosRaw:d(e.nitrous||0,0,2),turbo:!!e.turbo,boost:d(((e.boost||0)+1)/2,0,1),boostRel:d((e.boost||0)/(f?.boostMax>0?f.boostMax:1),0,1),sigL:!!(e.signals?.lit&&(e.signals.left||e.signals.hazards)),sigR:!!(e.signals?.lit&&(e.signals.right||e.signals.hazards)),beam:e.lights??1,delta:S};for(let e of _.values())e.part.update&&e.part.update(e.parts,m,e),C(e)}return te(),{nodes:_,sync:ne,update:ie,setInfo(e){f=e},setLabels(e){h={...e},S()},setOpts(e){Object.assign(i,e),re()},place(t,n,r){o=t,s=n,c=(r??e*t)/t,re()},rect(e){let t=_.get(e);return t?w(t.n,c):null},destroy(){for(let e of _.values())e.svg.remove();_.clear()}}}globalThis.WidgetGarageRuntime={REF_W:e,REF_H:t,ROLES:r,KINDS:a,SHOW:o,ANCHORS:s,SETS:l,PARTS:u,BLANK_PALETTE:i,addSet:x,partsOf:ee,element:S,folder:re,costumeFolder:C,newDesign:ie,cleanDesign:ae,flat:oe,colorOf:se,rectOf:w,createHud:T,newId:ne,h:{clamp:d,f1:f,pt:p,arc:m,TRI:`M0 -9 L10 7.5 L-10 7.5 Z`,at:h,seg7:_,setSeg7:v,attr:y,text:b}}})(),(function(){let e=globalThis.WidgetGarageRuntime,{clamp:t,f1:n,pt:r,attr:i,text:a}=e.h,o=.4648,s=[1631.952,805.836],c=e=>[+(s[0]+e[0]*o).toFixed(1),+(s[1]+e[1]*o).toFixed(1)],l=e=>({k:o,at:c(e.box),...e}),u=e=>{let t=[7500,8500,9500,10500].find(t=>t>=e.rpmMax-1)||10500;return{tex:t,top:t-500}},d=(e,t)=>90+226*Math.max(0,e)/t,f=-114,p=`font-family="Arial Black, Arial, sans-serif" font-weight="900" font-style="italic"`,m=(e,t)=>`${n(e)} ${n(t)}`,h=(e,t,i,a,o,s,c)=>{let[l,u]=r(e,t,i,o),[d,f]=r(e,t,a,o);return`<line x1="${n(l)}" y1="${n(u)}" x2="${n(d)}" y2="${n(f)}" stroke="${c}" stroke-width="${s}" stroke-linecap="round"/>`},g=(e,t,n,i,a,o,s,c)=>{let l=[],u=[];for(let d=i;d<=a+.01;d+=3){let i=d<=c?0:(d-c)/(a-c);l.push(m(...r(e,t,n,d))),u.push(m(...r(e,t,n-(o+(s-o)*i),d)))}return`M${l.join(` L`)} L${u.reverse().join(` L`)} Z`},_=(e,t,r,i)=>`<text x="${n(e)}" y="${n(t+i*.36)}" text-anchor="middle" font-size="${i}">${r}</text>`,v=`
+  <script type="module" crossorigin>var e=(e,t)=>()=>(t||(e((t={exports:{}}).exports,t,t.exports),e=null),t.exports);(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))n(e);new MutationObserver(e=>{for(let t of e)if(t.type===`childList`)for(let e of t.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&n(e)}).observe(document,{childList:!0,subtree:!0});function t(e){let t={};return e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t}function n(e){if(e.ep)return;e.ep=!0;let n=t(e);fetch(e.href,n)}})(),(function(){let e=1920,t=1080,n=`http://www.w3.org/2000/svg`,r=[`base`,`dark`,`line`,`light`,`text`,`accent`,`warn`,`glow`,`nitro`],i={base:`#9aa0a8`,dark:`#08090a`,line:`#111316`,light:`#ffffff`,text:`#eeeeee`,accent:`#ff7a1a`,warn:`#e0261a`,glow:`#ff3b26`,nitro:`#3cb4ff`},a=[`speed`,`gear`,`rpm`,`nitrous`,`boost`,`delta`,`shift`,`lamps`],o=[`always`,`race`,`roam`,`drag`],s=[`auto`,`l`,`c`,`r`],c=/^#[0-9a-f]{6}$/i,l={},u={},d=(e,t,n)=>Math.min(n,Math.max(t,e)),f=e=>(Math.round(e*10)/10).toString(),p=(e,t,n,r)=>[e+n*Math.cos(r*Math.PI/180),t+n*Math.sin(r*Math.PI/180)],m=(e,t,n,r,i)=>{let[a,o]=p(e,t,n,r),s=Math.max(1,Math.ceil((i-r)/120)),c=`M${f(a)} ${f(o)}`;for(let a=1;a<=s;a++){let[o,l]=p(e,t,n,r+(i-r)*a/s);c+=`A${n} ${n} 0 0 1 ${f(o)} ${f(l)}`}return c},h=(e,t,n,r)=>{let[i,a]=p(e,t,n,r);return`translate(${f(i)} ${f(a)}) rotate(${f(r-90)})`},g={0:`abcdef`,1:`bc`,2:`abdeg`,3:`abcdg`,4:`bcfg`,5:`acdfg`,6:`acdefg`,7:`abc`,8:`abcdefg`,9:`abcdfg`,"-":`g`," ":``,N:`ceg`,R:`eg`,P:`abefg`,E:`adefg`,L:`def`,H:`bcefg`};function _(e,t,n,r,i,a,o,s=.12){let c=i*.2,l=c/2,u=c*.12,d=``;for(let c=0;c<t;c++){let t=n+c*(i+o),p=t+i,m=r,h=r+a,g=r+a/2,_=(e,t)=>`${f(e+(h-t)*s)},${f(t)}`,v=(e,t,n)=>[_(e,n),_(e+l,n-l),_(t-l,n-l),_(t,n),_(t-l,n+l),_(e+l,n+l)].join(` `),y=(e,t,n)=>[_(e,t),_(e+l,t+l),_(e+l,n-l),_(e,n),_(e-l,n-l),_(e-l,t+l)].join(` `),b={a:v(t+l+u,p-l-u,m+l),g:v(t+l+u,p-l-u,g),d:v(t+l+u,p-l-u,h-l),f:y(t+l,m+l+u,g-u),b:y(p-l,m+l+u,g-u),e:y(t+l,g+u,h-l-u),c:y(p-l,g+u,h-l-u)};for(let[t,n]of Object.entries(b))d+=`<polygon data-p="${e}${c}${t}" points="${n}" opacity="0.1"/>`}return d}function v(e,t,n,r){let i=String(r).slice(-n).padStart(n,` `);for(let r=0;r<n;r++){let n=i[r].toUpperCase(),a=`${t}${r}`;if(e.cache[a]===n)continue;e.cache[a]=n;let o=g[n]??``;for(let t of`abcdefg`)e.parts[`${a}${t}`]?.setAttribute(`opacity`,o.includes(t)?`1`:`0.1`)}}function y(e,t,n,r,i){let a=`${t}:${r}`;n&&e.cache[a]!==i&&(e.cache[a]=i,n.setAttribute(r,i))}function b(e,t,n,r){n&&e.cache[t]!==r&&(e.cache[t]=r,n.textContent=r)}function x(e){l[e.id]=e;for(let[t,n]of Object.entries(e.parts))u[`${e.id}/${t}`]={k:1,anchor:`auto`,...n,set:e.id,key:t,id:`${e.id}/${t}`}}let ee=e=>Object.values(u).filter(t=>t.set===e),te=0,ne=()=>`n${Date.now().toString(36)}${(te++).toString(36)}`;function S(e,t){let n=u[e],r={};for(let[e,[i]]of Object.entries(n.colors))r[e]=t&&i?t[i]??null:null;return{id:ne(),type:`el`,part:e,x:n.at[0],y:n.at[1],s:100,o:100,visible:!0,locked:!1,show:`always`,anchor:n.anchor,colors:r}}function re(e,t,n){return{id:ne(),type:`folder`,key:e,open:!0,visible:!0,locked:!1,children:t,...n}}let C=(e,t)=>re(`folder.costume`,t.map(t=>S(`${e}/${t}`)),{costume:!0});function ie(e,t){let n=l[e];if(!n)return{app:`widget-garage`,version:2,name:``,base:``,theme:``,palette:{...i},settings:{units:`auto`,shiftPct:96,nosPct:!0,hotkey:`K`},tree:[]};let r=n.themes?.[t]?t:Object.keys(n.themes||{})[0]||``,a=n.themes?.[r]||{},o=t=>typeof t==`string`?S(`${e}/${t}`):t.costume?a.costume?.length?C(e,a.costume):null:re(t.folder,t.children.map(o).filter(Boolean));return{app:`widget-garage`,version:2,name:``,base:e,theme:r,palette:{...n.palette,...a.palette||{}},settings:{units:`auto`,shiftPct:96,nosPct:!0,hotkey:`K`},tree:n.layout.map(o).filter(Boolean)}}function ae(n){if(!n||n.app!==`widget-garage`)throw Error(`not a design`);let a=n.version===1||!n.version&&n.style,f=a?`kitty`:l[n.base]?n.base:``,p=l[f]||{palette:i,themes:{}},m=a?{pirate:`pirate`,nerd:`nerd`}[n.style]||`original`:n.theme;p.themes?.[m]||(m=Object.keys(p.themes||{})[0]||``);let h=(e,t,n,r)=>Number.isFinite(+e)?d(+e,t,n):r,g=(e,t)=>typeof e==`string`?e.slice(0,t):void 0,_=new Set,v=(n,r)=>{if(!n||r>8)return null;if(n.type===`folder`){let e=!!n.costume||n.key===`folder.costume`;return{id:ne(),type:`folder`,key:g(n.key,40),name:g(n.name,60),open:n.open!==!1,visible:n.visible!==!1,locked:!!n.locked,...e?{costume:!0}:{},children:(Array.isArray(n.children)?n.children:[]).flatMap(e=>v(e,r+1)).filter(Boolean)}}let i=a?`kitty/${n.kind}`:n.part,d=u[i],[f,p]=String(i).split(`/`),m=!d&&n.type===`el`&&l[f]?.split?.[p];if(m){let i=h(n.s,20,400,100)/100,a=h(n.x,-1920,2*e,m.at[0]),o=h(n.y,-1080,2*t,m.at[1]);return m.parts.map(e=>u[`${f}/${e}`]).filter(Boolean).map(e=>{let t=v({...n,part:e.id,kind:e.key,name:void 0,colors:{},x:a+(e.at[0]-m.at[0])*i,y:o+(e.at[1]-m.at[1])*i},r);return _.add(t),t})}if(n.type!==`el`||!d)return null;let y={};for(let[e,[,t]]of Object.entries(d.colors)){let r=n.colors?.[e];y[e]=c.test(r)&&!(a&&r.toLowerCase()===t.toLowerCase())?r.toLowerCase():null}return{id:ne(),type:`el`,part:i,name:g(n.name,60),x:h(n.x,-1920,2*e,d.at[0]),y:h(n.y,-1080,2*t,d.at[1]),s:h(n.s,20,400,100),o:h(n.o,0,100,100),visible:n.visible!==!1,locked:!!n.locked,show:o.includes(n.show)?n.show:`always`,anchor:s.includes(n.anchor)?n.anchor:d.anchor,colors:y}},y=n.settings||{},b={...p.palette};for(let e of r)c.test(n.palette?.[e])&&(b[e]=n.palette[e].toLowerCase());let x=(Array.isArray(n.tree)?n.tree:[]).flatMap(e=>v(e,0)).filter(Boolean);return p.migrateParts?.(oe(x).map(({n:e})=>e),x,_),{app:`widget-garage`,version:2,name:g(n.name,60)||``,base:f,theme:m,palette:b,settings:{units:[`auto`,`kmh`,`mph`].includes(y.units)?y.units:`auto`,shiftPct:d(+y.shiftPct||96,80,100),nosPct:y.nosPct!==!1,hotkey:/^[A-Z]$/.test(y.hotkey)?y.hotkey:`K`},tree:x}}function oe(e,t=[],n=[]){for(let r of e)r.type===`folder`?oe(r.children,[...t,r],n):n.push({n:r,path:[...t,r]});return n}let se=(e,t,n)=>{let[r,i]=u[e.part].colors[t];return e.colors?.[t]||r&&n?.[r]||i};function w(t,n=e){let r=u[t.part],i=r.box[2]*r.k*(t.s/100),a=r.box[3]*r.k*(t.s/100),o=t.anchor||`auto`;if(o===`auto`){let n=t.x+i/2;o=n<e/3?`l`:n>2*e/3?`r`:`c`}let s=n-e;return{x:t.x+(o===`l`?0:o===`r`?s:s/2),y:t.y,w:i,h:a,anchor:o}}function ce(e){let t=e.getElementById(`wg-defs`);t||(t=e.createElementNS(n,`svg`),t.id=`wg-defs`,t.setAttribute(`aria-hidden`,`true`),t.style.cssText=`position:absolute;width:0;height:0;overflow:hidden`,e.body.appendChild(t));let r=t.dataset.sets?t.dataset.sets.split(`,`):[],i=Object.keys(l).filter(e=>!r.includes(e));i.length&&(t.insertAdjacentHTML(`beforeend`,`<defs>${i.map(e=>l[e].defs||``).join(``)}</defs>`),t.dataset.sets=[...r,...i].join(`,`))}let le=typeof matchMedia==`function`&&matchMedia(`(prefers-reduced-motion: reduce)`).matches;function T(t,r,i={}){let a=t.ownerDocument;ce(a);let o=1,s=[0,0],c=e,l=r,f=null,p=null,m=null,h={},g=``,_=new Map,v=null,y=[],b=``,x=0,ee=e=>oe(e.tree).map(({n:e})=>`${e.id}:${e.part}`).join(`|`);function te(){for(let e of _.values())e.svg.remove();_.clear();for(let{n:e,path:r}of oe(l.tree).reverse()){let i=u[e.part],o=a.createElementNS(n,`svg`);o.setAttribute(`viewBox`,i.box.join(` `)),o.setAttribute(`overflow`,`visible`),o.innerHTML=i.svg(),o.style.position=`absolute`,o.style.overflow=`visible`,o.dataset.id=e.id;let s={};for(let e of o.querySelectorAll(`[data-p]`))s[e.dataset.p]=e;t.appendChild(o);let c={svg:o,n:e,path:r,part:i,parts:s,cache:{}};_.set(e.id,c),i.init?.(s,c)}g=ee(l),S(),re(),p&&ie(p)}function ne(e){if(l=e,ee(e)!==g){te();return}let t=new Map(oe(e.tree).map(e=>[e.n.id,e]));for(let e of _.values()){let n=t.get(e.n.id);e.n=n.n,e.path=n.path}re(),p&&ie(p)}function S(){for(let e of _.values())e.parts.lbl&&h.bestLap&&(e.parts.lbl.textContent=h.bestLap)}function re(){for(let e of _.values()){let{n:t,svg:n}=e,r=w(t,c);n.style.left=`${s[0]+r.x*o}px`,n.style.top=`${s[1]+r.y*o}px`,n.style.width=`${r.w*o}px`,n.style.height=`${r.h*o}px`,n.style.opacity=String(t.o/100);for(let r of Object.keys(e.part.colors))n.style.setProperty(`--${r}`,se(t,r,l.palette));e.hidden=!e.path.every(e=>e.visible!==!1)||i.filter&&!i.filter(t),C(e)}}function C(e){let t=!0;if(!i.preview){let n=p?.state||{},r=e.n.show;t=r===`always`||r===`race`&&!!n.race||r===`roam`&&!n.race||r===`drag`&&m?.raceKind===`drag`,t&&m&&e.part.when&&(t=e.part.when(m))}let n=!e.hidden&&t;e.shown!==n&&(e.shown=n,e.svg.style.display=n?``:`none`)}function ie(e){p=e;let t=e.state||{},n=l.settings||{},r=Math.max(0,e.rpm||0),i=e.rpmMax||8e3,a=e.rpmRedline||i*.88,o=n.units===`mph`||n.units===`auto`&&e.units===`mph`,s=e.gear??0,c=a*(d(Number(n.shiftPct)||96,80,100)/100),u=f?f.nitrousMax:2,g=e.race||{},ee=t.race&&g.kind||`none`,te=e.events?.lapsCompleted||0,ne=t.race?`${g.kind}|${g.name}|${g.reverse}|${g.laps}`:``;ne!==b&&(b=ne,v=null,y=[],x=te),ne&&te>x&&(g.lastLap>0&&g.lastLap<=(g.bestLap||1/0)+.001&&y.length>160&&(v=y),y=[],x=te);let S=null;if(ne&&g.laps>1&&g.lapTime>=0&&!t.countdown){let e=Math.floor(d((g.progress||0)-Math.floor(g.progress||0),0,.9999)*200);y[e]===void 0&&(y[e]=g.lapTime),v&&v[e]!==void 0&&(S=g.lapTime-v[e])}e.previewDelta!==void 0&&e.previewDelta!==null&&(S=e.previewDelta),m={c:e,st:t,info:f,settings:n,labels:h,reduced:le,raceKind:ee,theme:l.theme,t:(typeof performance<`u`?performance.now():Date.now())/1e3,rpm:r,rpmMax:i,redline:a,shiftAt:c,shift:s>0&&r>=c&&(!f||s<(f.gears||9)),mph:o,unitText:o?`MPH`:`KM/H`,speed:Math.round(Math.max(0,e.speed||0)*(o?2.236936:3.6)),gear:s,gearText:s<0?`R`:s===0?`N`:String(s),hasNos:u>0,nos:d((e.nitrous||0)/2,0,1),nosOn:!!e.nitrousOn,dialMax:Math.max(6e3,Math.ceil(i/1e3)*1e3),nosRaw:d(e.nitrous||0,0,2),turbo:!!e.turbo,boost:d(((e.boost||0)+1)/2,0,1),boostRel:d((e.boost||0)/(f?.boostMax>0?f.boostMax:1),0,1),sigL:!!(e.signals?.lit&&(e.signals.left||e.signals.hazards)),sigR:!!(e.signals?.lit&&(e.signals.right||e.signals.hazards)),beam:e.lights??1,delta:S};for(let e of _.values())e.part.update&&e.part.update(e.parts,m,e),C(e)}return te(),{nodes:_,sync:ne,update:ie,setInfo(e){f=e},setLabels(e){h={...e},S()},setOpts(e){Object.assign(i,e),re()},place(t,n,r){o=t,s=n,c=(r??e*t)/t,re()},rect(e){let t=_.get(e);return t?w(t.n,c):null},destroy(){for(let e of _.values())e.svg.remove();_.clear()}}}globalThis.WidgetGarageRuntime={REF_W:e,REF_H:t,ROLES:r,KINDS:a,SHOW:o,ANCHORS:s,SETS:l,PARTS:u,BLANK_PALETTE:i,addSet:x,partsOf:ee,element:S,folder:re,costumeFolder:C,newDesign:ie,cleanDesign:ae,flat:oe,colorOf:se,rectOf:w,createHud:T,newId:ne,h:{clamp:d,f1:f,pt:p,arc:m,TRI:`M0 -9 L10 7.5 L-10 7.5 Z`,at:h,seg7:_,setSeg7:v,attr:y,text:b}}})(),(function(){let e=globalThis.WidgetGarageRuntime,{clamp:t,f1:n,pt:r,attr:i,text:a}=e.h,o=.4648,s=[1631.952,805.836],c=e=>[+(s[0]+e[0]*o).toFixed(1),+(s[1]+e[1]*o).toFixed(1)],l=e=>({k:o,at:c(e.box),...e}),u=e=>{let t=[7500,8500,9500,10500].find(t=>t>=e.rpmMax-1)||10500;return{tex:t,top:t-500}},d=(e,t)=>90+226*Math.max(0,e)/t,f=-114,p=`font-family="Arial Black, Arial, sans-serif" font-weight="900" font-style="italic"`,m=(e,t)=>`${n(e)} ${n(t)}`,h=(e,t,i,a,o,s,c)=>{let[l,u]=r(e,t,i,o),[d,f]=r(e,t,a,o);return`<line x1="${n(l)}" y1="${n(u)}" x2="${n(d)}" y2="${n(f)}" stroke="${c}" stroke-width="${s}" stroke-linecap="round"/>`},g=(e,t,n,i,a,o,s,c)=>{let l=[],u=[];for(let d=i;d<=a+.01;d+=3){let i=d<=c?0:(d-c)/(a-c);l.push(m(...r(e,t,n,d))),u.push(m(...r(e,t,n-(o+(s-o)*i),d)))}return`M${l.join(` L`)} L${u.reverse().join(` L`)} Z`},_=(e,t,r,i)=>`<text x="${n(e)}" y="${n(t+i*.36)}" text-anchor="middle" font-size="${i}">${r}</text>`,v=`
     <clipPath id="ac-bdisc"><circle cx="${f}" cy="386" r="117"/></clipPath>`,y={face:l({kind:`deco`,box:[2,2,504,504],colors:{face:[`dark`,`#666666`],frame:[`base`,`#9a9a9a`],fill:[`light`,`#e8e8e8`],line:[null,`#2a2a2a`]},svg:()=>`<circle cx="254" cy="254" r="250" fill="var(--face)"/>
         <g stroke="var(--line)" stroke-width="3.5">
           <path d="M17 171L229 233Q284 248 289 287L321 495A250 250 0 0 1 17 171Z" fill="var(--frame)"/>
@@ -47583,400 +47583,407 @@ Object.assign(globalThis.WidgetGarageRuntime.SETS["tribal"].palettes, {"red":{"a
 
 // More colour presets (release 1: five besides the original).
 Object.assign(globalThis.WidgetGarageRuntime.SETS["wedge"].palettes, {"gold":{"accent":"#d4a017","nitro":"#d4a017","glow":"#ffc23d"},"green":{"accent":"#6cc21f","nitro":"#6cc21f","glow":"#b6ff5a"}});
-`,Tt=`// Widget Garage runtime, core: draws a design (a tree of folders and parts) and feeds it the game's telemetry.\r
-// The editor and every downloaded widget run this same code, so the editor shows what the game shows.\r
-// Classic script on purpose (no import/export): the widget download puts its text into the widget as it is.\r
-// Tachos ("sets") live in sets/*.js and register themselves with addSet().\r
-(function () {\r
-  'use strict';\r
-\r
-  // Positions are pixels of a 1920x1080 picture; other sizes scale with the picture's height.\r
-  const REF_W = 1920;\r
-  const REF_H = 1080;\r
-  const NS = 'http://www.w3.org/2000/svg';\r
-  // Colour roles of a palette: every part colour that follows the palette names one of these.\r
-  const ROLES = ['base', 'dark', 'line', 'light', 'text', 'accent', 'warn', 'glow', 'nitro'];\r
-  // A palette for a project that starts without a tacho.\r
-  const BLANK_PALETTE = { base: '#9aa0a8', dark: '#08090a', line: '#111316', light: '#ffffff', text: '#eeeeee', accent: '#ff7a1a', warn: '#e0261a', glow: '#ff3b26', nitro: '#3cb4ff' };\r
-  // Kinds that can be swapped between tachos (every part of a kind goes and comes together).\r
-  const KINDS = ['speed', 'gear', 'rpm', 'nitrous', 'boost', 'delta', 'shift', 'lamps'];\r
-  const SHOW = ['always', 'race', 'roam', 'drag'];\r
-  const ANCHORS = ['auto', 'l', 'c', 'r'];\r
-  const COLOR = /^#[0-9a-f]{6}$/i;\r
-\r
-  const SETS = {};\r
-  const PARTS = {};\r
-\r
-  // ---------- Drawing helpers for the sets ----------\r
-  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));\r
-  const f1 = (v) => (Math.round(v * 10) / 10).toString();\r
-  const pt = (cx, cy, r, deg) => [cx + r * Math.cos((deg * Math.PI) / 180), cy + r * Math.sin((deg * Math.PI) / 180)];\r
-  const arc = (cx, cy, r, a0, a1) => {\r
-    const [x0, y0] = pt(cx, cy, r, a0);\r
-    const [x1, y1] = pt(cx, cy, r, a1);\r
-    return \`M\${f1(x0)} \${f1(y0)}A\${r} \${r} 0 \${a1 - a0 > 180 ? 1 : 0} 1 \${f1(x1)} \${f1(y1)}\`;\r
-  };\r
-  const TRI = 'M0 -9 L10 7.5 L-10 7.5 Z';\r
-  const at = (cx, cy, r, a) => { const [x, y] = pt(cx, cy, r, a); return \`translate(\${f1(x)} \${f1(y)}) rotate(\${f1(a - 90)})\`; };\r
-\r
-  // Seven segment digits: \`count\` cells, segments a..g as polygons named <prefix><cell><segment>.\r
-  const SEG_ON = {\r
-    0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg',\r
-    '-': 'g', ' ': '', N: 'ceg', R: 'eg', P: 'abefg', E: 'adefg', L: 'def', H: 'bcefg',\r
-  };\r
-  function seg7(prefix, count, x, y, w, h, gap, skew = 0.12) {\r
-    const t = w * 0.2, t2 = t / 2, g = t * 0.12;\r
-    let out = '';\r
-    for (let i = 0; i < count; i++) {\r
-      const x0 = x + i * (w + gap), x1 = x0 + w, y0 = y, y1 = y + h, ym = y + h / 2;\r
-      const sk = (px, py) => \`\${f1(px + (y1 - py) * skew)},\${f1(py)}\`;\r
-      const H = (xa, xb, yy) => [sk(xa, yy), sk(xa + t2, yy - t2), sk(xb - t2, yy - t2), sk(xb, yy), sk(xb - t2, yy + t2), sk(xa + t2, yy + t2)].join(' ');\r
-      const V = (xx, ya, yb) => [sk(xx, ya), sk(xx + t2, ya + t2), sk(xx + t2, yb - t2), sk(xx, yb), sk(xx - t2, yb - t2), sk(xx - t2, ya + t2)].join(' ');\r
-      const segs = {\r
-        a: H(x0 + t2 + g, x1 - t2 - g, y0 + t2), g: H(x0 + t2 + g, x1 - t2 - g, ym), d: H(x0 + t2 + g, x1 - t2 - g, y1 - t2),\r
-        f: V(x0 + t2, y0 + t2 + g, ym - g), b: V(x1 - t2, y0 + t2 + g, ym - g), e: V(x0 + t2, ym + g, y1 - t2 - g), c: V(x1 - t2, ym + g, y1 - t2 - g),\r
-      };\r
-      for (const [s, p] of Object.entries(segs)) out += \`<polygon data-p="\${prefix}\${i}\${s}" points="\${p}" opacity="0.1"/>\`;\r
-    }\r
-    return out;\r
-  }\r
-  /** Lights the cells for \`text\` (right aligned). Unknown characters stay dark. */\r
-  function setSeg7(v, prefix, count, text) {\r
-    const s = String(text).slice(-count).padStart(count, ' ');\r
-    for (let i = 0; i < count; i++) {\r
-      const ch = s[i].toUpperCase();\r
-      const key = \`\${prefix}\${i}\`;\r
-      if (v.cache[key] === ch) continue;\r
-      v.cache[key] = ch;\r
-      const on = SEG_ON[ch] ?? '';\r
-      for (const seg of 'abcdefg') v.parts[\`\${key}\${seg}\`]?.setAttribute('opacity', on.includes(seg) ? '1' : '0.1');\r
-    }\r
-  }\r
-  /** Sets an attribute only when it changes (the car message comes 60 times a second). */\r
-  function attr(v, key, el, name, value) {\r
-    const k = \`\${key}:\${name}\`;\r
-    if (!el || v.cache[k] === value) return;\r
-    v.cache[k] = value;\r
-    el.setAttribute(name, value);\r
-  }\r
-  function text(v, key, el, value) {\r
-    if (!el || v.cache[key] === value) return;\r
-    v.cache[key] = value;\r
-    el.textContent = value;\r
-  }\r
-\r
-  // ---------- Sets and parts ----------\r
-  /**\r
-   * A set (a tacho) brings: id, name, defs (gradients etc.), palette (role -> colour), palettes (presets for the simple\r
-   * mode), themes (id -> { palette, costume: [part keys] }), layout (the layer tree of a new design) and parts.\r
-   * A part: kind, box [x, y, w, h] in its own units, k (reference pixels per unit), at [x, y] (where the box sits on\r
-   * the 1920x1080 picture), colors (key -> [role or null, default]), svg(), update(parts, ctx, node), when(ctx).\r
-   */\r
-  function addSet(set) {\r
-    SETS[set.id] = set;\r
-    for (const [key, p] of Object.entries(set.parts)) PARTS[\`\${set.id}/\${key}\`] = { k: 1, anchor: 'auto', ...p, set: set.id, key, id: \`\${set.id}/\${key}\` };\r
-  }\r
-  const partsOf = (setId) => Object.values(PARTS).filter((p) => p.set === setId);\r
-\r
-  // ---------- Designs ----------\r
-  let uid = 0;\r
-  const newId = () => \`n\${Date.now().toString(36)}\${(uid++).toString(36)}\`;\r
-\r
-  /** A new element of a part. \`palette\`: store the colours explicitly (a part from another tacho keeps its look). */\r
-  function element(partId, palette) {\r
-    const p = PARTS[partId];\r
-    const colors = {};\r
-    for (const [key, [role]] of Object.entries(p.colors)) colors[key] = palette && role ? palette[role] ?? null : null;\r
-    return { id: newId(), type: 'el', part: partId, x: p.at[0], y: p.at[1], s: 100, o: 100, visible: true, locked: false, show: 'always', anchor: p.anchor, colors };\r
-  }\r
-  function folder(key, children, extra) {\r
-    return { id: newId(), type: 'folder', key, open: true, visible: true, locked: false, children, ...extra };\r
-  }\r
-  const costumeFolder = (setId, keys) => folder('folder.costume', keys.map((k) => element(\`\${setId}/\${k}\`)), { costume: true });\r
-  /** A new design from a tacho and one of its themes; without a tacho (setId '') an empty project. */\r
-  function newDesign(setId, themeId) {\r
-    const set = SETS[setId];\r
-    if (!set) {\r
-      return { app: 'widget-garage', version: 2, name: '', base: '', theme: '', palette: { ...BLANK_PALETTE },\r
-        settings: { units: 'auto', shiftPct: 96, nosPct: true, hotkey: 'K' }, tree: [] };\r
-    }\r
-    const theme = set.themes?.[themeId] ? themeId : Object.keys(set.themes || {})[0] || '';\r
-    const th = set.themes?.[theme] || {};\r
-    const build = (spec) => {\r
-      if (typeof spec === 'string') return element(\`\${setId}/\${spec}\`);\r
-      // An empty costume folder would only clutter the layers: it comes with the first theme that has one.\r
-      if (spec.costume) return th.costume?.length ? costumeFolder(setId, th.costume) : null;\r
-      return folder(spec.folder, spec.children.map(build).filter(Boolean));\r
-    };\r
-    return {\r
-      app: 'widget-garage', version: 2, name: '', base: setId, theme,\r
-      palette: { ...set.palette, ...(th.palette || {}) },\r
-      settings: { units: 'auto', shiftPct: 96, nosPct: true, hotkey: 'K' },\r
-      tree: set.layout.map(build).filter(Boolean),\r
-    };\r
-  }\r
-\r
-  // Only what the app knows gets through: a design file from someone else can carry nothing else.\r
-  // Version 1 files (Kitty only, \`kind\` and \`style\`) are turned into version 2.\r
-  function cleanDesign(d) {\r
-    if (!d || d.app !== 'widget-garage') throw new Error('not a design');\r
-    const v1 = d.version === 1 || (!d.version && d.style);\r
-    const base = v1 ? 'kitty' : SETS[d.base] ? d.base : '';\r
-    const set = SETS[base] || { palette: BLANK_PALETTE, themes: {} };\r
-    let theme = v1 ? ({ pirate: 'pirate', nerd: 'nerd' }[d.style] || 'original') : d.theme;\r
-    if (!set.themes?.[theme]) theme = Object.keys(set.themes || {})[0] || '';\r
-    const num = (v, lo, hi, dflt) => (Number.isFinite(+v) ? clamp(+v, lo, hi) : dflt);\r
-    const str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : undefined);\r
-    const replacements = new Set();\r
-    const clean = (n, depth) => {\r
-      if (!n || depth > 8) return null;\r
-      if (n.type === 'folder') {\r
-        const costume = !!n.costume || n.key === 'folder.costume';\r
-        return { id: newId(), type: 'folder', key: str(n.key, 40), name: str(n.name, 60), open: n.open !== false, visible: n.visible !== false,\r
-          locked: !!n.locked, ...(costume ? { costume: true } : {}), children: (Array.isArray(n.children) ? n.children : []).flatMap((c) => clean(c, depth + 1)).filter(Boolean) };\r
-      }\r
-      const partId = v1 ? \`kitty/\${n.kind}\` : n.part;\r
-      const p = PARTS[partId];\r
-      // A part a set later split into several (\`split: { old: { at, parts } }\`) becomes those parts, same place and size.\r
-      const [sid, skey] = String(partId).split('/');\r
-      const sp = !p && n.type === 'el' && SETS[sid]?.split?.[skey];\r
-      if (sp) {\r
-        const f = num(n.s, 20, 400, 100) / 100, ox = num(n.x, -REF_W, 2 * REF_W, sp.at[0]), oy = num(n.y, -REF_H, 2 * REF_H, sp.at[1]);\r
-        return sp.parts.map((k) => PARTS[\`\${sid}/\${k}\`]).filter(Boolean).map((q) => {\r
-          const part = clean({ ...n, part: q.id, kind: q.key, name: undefined, colors: {},\r
-            x: ox + (q.at[0] - sp.at[0]) * f, y: oy + (q.at[1] - sp.at[1]) * f }, depth);\r
-          replacements.add(part);\r
-          return part;\r
-        });\r
-      }\r
-      if (n.type !== 'el' || !p) return null;\r
-      const colors = {};\r
-      for (const [key, [, dflt]] of Object.entries(p.colors)) {\r
-        const c = n.colors?.[key];\r
-        // Version 1 stored every colour; one equal to the default follows the palette from now on.\r
-        colors[key] = COLOR.test(c) && !(v1 && c.toLowerCase() === dflt.toLowerCase()) ? c.toLowerCase() : null;\r
-      }\r
-      return { id: newId(), type: 'el', part: partId, name: str(n.name, 60),\r
-        x: num(n.x, -REF_W, 2 * REF_W, p.at[0]), y: num(n.y, -REF_H, 2 * REF_H, p.at[1]), s: num(n.s, 20, 400, 100), o: num(n.o, 0, 100, 100),\r
-        visible: n.visible !== false, locked: !!n.locked, show: SHOW.includes(n.show) ? n.show : 'always',\r
-        anchor: ANCHORS.includes(n.anchor) ? n.anchor : p.anchor, colors };\r
-    };\r
-    const s = d.settings || {};\r
-    const palette = { ...set.palette };\r
-    for (const r of ROLES) if (COLOR.test(d.palette?.[r])) palette[r] = d.palette[r].toLowerCase();\r
-    const tree = (Array.isArray(d.tree) ? d.tree : []).flatMap((n) => clean(n, 0)).filter(Boolean);\r
-    set.migrateParts?.(flat(tree).map(({ n }) => n), tree, replacements);\r
-    return {\r
-      app: 'widget-garage', version: 2, name: str(d.name, 60) || '', base, theme, palette,\r
-      settings: { units: ['auto', 'kmh', 'mph'].includes(s.units) ? s.units : 'auto', shiftPct: clamp(+s.shiftPct || 96, 80, 100),\r
-        nosPct: s.nosPct !== false, hotkey: /^[A-Z]$/.test(s.hotkey) ? s.hotkey : 'K' },\r
-      tree,\r
-    };\r
-  }\r
-\r
-  function flat(list, path = [], out = []) {\r
-    for (const n of list) {\r
-      if (n.type === 'folder') flat(n.children, [...path, n], out);\r
-      else out.push({ n, path: [...path, n] });\r
-    }\r
-    return out;\r
-  }\r
-  const colorOf = (n, key, palette) => {\r
-    const [role, dflt] = PARTS[n.part].colors[key];\r
-    return n.colors?.[key] || (role && palette?.[role]) || dflt;\r
-  };\r
-\r
-  /**\r
-   * Where an element sits on a picture \`worldW\` reference pixels wide (1920 for 16:9): x, y, w, h in reference pixels.\r
-   * On wider or narrower pictures an element keeps its distance to the side it hangs on (anchor; auto = nearest).\r
-   */\r
-  function rectOf(n, worldW = REF_W) {\r
-    const p = PARTS[n.part];\r
-    const w = p.box[2] * p.k * (n.s / 100), h = p.box[3] * p.k * (n.s / 100);\r
-    let a = n.anchor || 'auto';\r
-    if (a === 'auto') { const cx = n.x + w / 2; a = cx < REF_W / 3 ? 'l' : cx > (2 * REF_W) / 3 ? 'r' : 'c'; }\r
-    const extra = worldW - REF_W;\r
-    return { x: n.x + (a === 'l' ? 0 : a === 'r' ? extra : extra / 2), y: n.y, w, h, anchor: a };\r
-  }\r
-\r
-  // ---------- Drawing ----------\r
-  function ensureDefs(doc) {\r
-    let defs = doc.getElementById('wg-defs');\r
-    if (!defs) {\r
-      // Gradients and clips once per page, outside every HUD: a clip inside a hidden part of the page stops working.\r
-      defs = doc.createElementNS(NS, 'svg');\r
-      defs.id = 'wg-defs';\r
-      defs.setAttribute('aria-hidden', 'true');\r
-      defs.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';\r
-      doc.body.appendChild(defs);\r
-    }\r
-    const have = defs.dataset.sets ? defs.dataset.sets.split(',') : [];\r
-    const missing = Object.keys(SETS).filter((s) => !have.includes(s));\r
-    if (missing.length) {\r
-      defs.insertAdjacentHTML('beforeend', \`<defs>\${missing.map((s) => SETS[s].defs || '').join('')}</defs>\`);\r
-      defs.dataset.sets = [...have, ...missing].join(',');\r
-    }\r
-  }\r
-\r
-  const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;\r
-\r
-  function createHud(root, design, opts = {}) {\r
-    const doc = root.ownerDocument;\r
-    ensureDefs(doc);\r
-    let unit = 1;\r
-    let off = [0, 0];\r
-    let worldW = REF_W;       // width of the picture in reference pixels\r
-    let current = design;\r
-    let info = null;\r
-    let last = null;\r
-    let ctx = null;\r
-    let labels = {};\r
-    let sig = '';\r
-    const nodes = new Map();\r
-\r
-    // Lap delta: the time at the same point of the best lap.\r
-    const STEPS = 200;\r
-    let best = null, cur = [], lapKey = '', lastLaps = 0;\r
-\r
-    const signature = (d) => flat(d.tree).map(({ n }) => \`\${n.id}:\${n.part}\`).join('|');\r
-    function build() {\r
-      for (const v of nodes.values()) v.svg.remove();\r
-      nodes.clear();\r
-      // The top of the layer list is in front: draw from the bottom up.\r
-      for (const { n, path } of flat(current.tree).reverse()) {\r
-        const part = PARTS[n.part];\r
-        const svg = doc.createElementNS(NS, 'svg');\r
-        svg.setAttribute('viewBox', part.box.join(' '));\r
-        svg.setAttribute('overflow', 'visible');\r
-        svg.innerHTML = part.svg();\r
-        svg.style.position = 'absolute';\r
-        svg.style.overflow = 'visible';\r
-        svg.dataset.id = n.id;\r
-        const parts = {};\r
-        for (const p of svg.querySelectorAll('[data-p]')) parts[p.dataset.p] = p;\r
-        root.appendChild(svg);\r
-        const v = { svg, n, path, part, parts, cache: {} };\r
-        nodes.set(n.id, v);\r
-        part.init?.(parts, v);\r
-      }\r
-      sig = signature(current);\r
-      applyLabels();\r
-      style();\r
-      if (last) update(last);\r
-    }\r
-    function sync(d) {\r
-      current = d;\r
-      if (signature(d) !== sig) { build(); return; }\r
-      const byId = new Map(flat(d.tree).map((x) => [x.n.id, x]));\r
-      for (const v of nodes.values()) { const x = byId.get(v.n.id); v.n = x.n; v.path = x.path; }\r
-      style();\r
-      if (last) update(last);\r
-    }\r
-    function applyLabels() { for (const v of nodes.values()) if (v.parts.lbl && labels.bestLap) v.parts.lbl.textContent = labels.bestLap; }\r
-    function style() {\r
-      for (const v of nodes.values()) {\r
-        const { n, svg } = v;\r
-        const r = rectOf(n, worldW);\r
-        svg.style.left = \`\${off[0] + r.x * unit}px\`;\r
-        svg.style.top = \`\${off[1] + r.y * unit}px\`;\r
-        svg.style.width = \`\${r.w * unit}px\`;\r
-        svg.style.height = \`\${r.h * unit}px\`;\r
-        svg.style.opacity = String(n.o / 100);\r
-        for (const key of Object.keys(v.part.colors)) svg.style.setProperty(\`--\${key}\`, colorOf(n, key, current.palette));\r
-        v.hidden = !v.path.every((x) => x.visible !== false) || (opts.filter && !opts.filter(n));\r
-        applyShow(v);\r
-      }\r
-    }\r
-    function applyShow(v) {\r
-      let ok = true;\r
-      if (!opts.preview) {\r
-        const st = last?.state || {};\r
-        const s = v.n.show;\r
-        ok = s === 'always' || (s === 'race' && !!st.race) || (s === 'roam' && !st.race) || (s === 'drag' && ctx?.raceKind === 'drag');\r
-        if (ok && ctx && v.part.when) ok = v.part.when(ctx);\r
-      }\r
-      const show = !v.hidden && ok;\r
-      if (v.shown !== show) { v.shown = show; v.svg.style.display = show ? '' : 'none'; }\r
-    }\r
-\r
-    function update(c) {\r
-      last = c;\r
-      const st = c.state || {};\r
-      const settings = current.settings || {};\r
-      const rpm = Math.max(0, c.rpm || 0);\r
-      const rpmMax = c.rpmMax || 8000;\r
-      const redline = c.rpmRedline || rpmMax * 0.88;\r
-      const mph = settings.units === 'mph' || (settings.units === 'auto' && c.units === 'mph');\r
-      const gear = c.gear ?? 0;\r
-      const shiftAt = redline * (clamp(Number(settings.shiftPct) || 96, 80, 100) / 100);\r
-      const nosMax = info ? info.nitrousMax : 2;\r
-      const r = c.race || {};\r
-      const raceKind = st.race ? r.kind || 'none' : 'none';\r
-\r
-      // Lap delta bookkeeping runs even while no part shows it.\r
-      const done = c.events?.lapsCompleted || 0;\r
-      const key = st.race ? \`\${r.kind}|\${r.name}|\${r.reverse}|\${r.laps}\` : '';\r
-      if (key !== lapKey) { lapKey = key; best = null; cur = []; lastLaps = done; }\r
-      if (key && done > lastLaps) {\r
-        if (r.lastLap > 0 && r.lastLap <= (r.bestLap || Infinity) + 1e-3 && cur.length > STEPS * 0.8) best = cur;\r
-        cur = []; lastLaps = done;\r
-      }\r
-      let delta = null;\r
-      if (key && r.laps > 1 && r.lapTime >= 0 && !st.countdown) {\r
-        const k = Math.floor(clamp((r.progress || 0) - Math.floor(r.progress || 0), 0, 0.9999) * STEPS);\r
-        if (cur[k] === undefined) cur[k] = r.lapTime;\r
-        if (best && best[k] !== undefined) delta = r.lapTime - best[k];\r
-      }\r
-      if (c.previewDelta !== undefined && c.previewDelta !== null) delta = c.previewDelta;\r
-\r
-      ctx = {\r
-        c, st, info, settings, labels, reduced, raceKind, theme: current.theme,\r
-        t: (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000,\r
-        rpm, rpmMax, redline, shiftAt,\r
-        shift: gear > 0 && rpm >= shiftAt && (!info || gear < (info.gears || 9)),\r
-        mph, unitText: mph ? 'MPH' : 'KM/H',\r
-        speed: Math.round(Math.max(0, c.speed || 0) * (mph ? 2.236936 : 3.6)),\r
-        gear, gearText: gear < 0 ? 'R' : gear === 0 ? 'N' : String(gear),\r
-        hasNos: nosMax > 0, nos: clamp((c.nitrous || 0) / 2, 0, 1), nosOn: !!c.nitrousOn,\r
-        // dialMax: a whole thousand above the engine's top, for scales that count in thousands.\r
-        dialMax: Math.max(6000, Math.ceil(rpmMax / 1000) * 1000),\r
-        nosRaw: clamp(c.nitrous || 0, 0, 2),\r
-        // boost: vacuum to full as 0..1 (the cat's paw); boostRel: 0 to the car's highest boost.\r
-        turbo: !!c.turbo, boost: clamp(((c.boost || 0) + 1) / 2, 0, 1),\r
-        boostRel: clamp((c.boost || 0) / (info?.boostMax > 0 ? info.boostMax : 1), 0, 1),\r
-        sigL: !!(c.signals?.lit && (c.signals.left || c.signals.hazards)),\r
-        sigR: !!(c.signals?.lit && (c.signals.right || c.signals.hazards)),\r
-        beam: c.lights ?? 1,\r
-        delta,\r
-      };\r
-      for (const v of nodes.values()) {\r
-        if (v.part.update) v.part.update(v.parts, ctx, v);\r
-        applyShow(v);\r
-      }\r
-    }\r
-\r
-    build();\r
-    return {\r
-      nodes,\r
-      sync,\r
-      update,\r
-      setInfo(m) { info = m; },\r
-      setLabels(l) { labels = { ...l }; applyLabels(); },\r
-      setOpts(o) { Object.assign(opts, o); style(); },\r
-      /** u: screen pixels per reference pixel; o: where the picture starts; w: picture width in screen pixels. */\r
-      place(u, o, w) { unit = u; off = o; worldW = (w ?? REF_W * u) / u; style(); },\r
-      rect(id) { const v = nodes.get(id); return v ? rectOf(v.n, worldW) : null; },\r
-      destroy() { for (const v of nodes.values()) v.svg.remove(); nodes.clear(); },\r
-    };\r
-  }\r
-\r
-  const api = {\r
-    REF_W, REF_H, ROLES, KINDS, SHOW, ANCHORS, SETS, PARTS, BLANK_PALETTE,\r
-    addSet, partsOf, element, folder, costumeFolder, newDesign, cleanDesign, flat, colorOf, rectOf, createHud, newId,\r
-    h: { clamp, f1, pt, arc, TRI, at, seg7, setSeg7, attr, text },\r
-  };\r
-  globalThis.WidgetGarageRuntime = api;\r
-})();\r
+`,Tt=`// Widget Garage runtime, core: draws a design (a tree of folders and parts) and feeds it the game's telemetry.
+// The editor and every downloaded widget run this same code, so the editor shows what the game shows.
+// Classic script on purpose (no import/export): the widget download puts its text into the widget as it is.
+// Tachos ("sets") live in sets/*.js and register themselves with addSet().
+(function () {
+  'use strict';
+
+  // Positions are pixels of a 1920x1080 picture; other sizes scale with the picture's height.
+  const REF_W = 1920;
+  const REF_H = 1080;
+  const NS = 'http://www.w3.org/2000/svg';
+  // Colour roles of a palette: every part colour that follows the palette names one of these.
+  const ROLES = ['base', 'dark', 'line', 'light', 'text', 'accent', 'warn', 'glow', 'nitro'];
+  // A palette for a project that starts without a tacho.
+  const BLANK_PALETTE = { base: '#9aa0a8', dark: '#08090a', line: '#111316', light: '#ffffff', text: '#eeeeee', accent: '#ff7a1a', warn: '#e0261a', glow: '#ff3b26', nitro: '#3cb4ff' };
+  // Kinds that can be swapped between tachos (every part of a kind goes and comes together).
+  const KINDS = ['speed', 'gear', 'rpm', 'nitrous', 'boost', 'delta', 'shift', 'lamps'];
+  const SHOW = ['always', 'race', 'roam', 'drag'];
+  const ANCHORS = ['auto', 'l', 'c', 'r'];
+  const COLOR = /^#[0-9a-f]{6}$/i;
+
+  const SETS = {};
+  const PARTS = {};
+
+  // ---------- Drawing helpers for the sets ----------
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const f1 = (v) => (Math.round(v * 10) / 10).toString();
+  const pt = (cx, cy, r, deg) => [cx + r * Math.cos((deg * Math.PI) / 180), cy + r * Math.sin((deg * Math.PI) / 180)];
+  const arc = (cx, cy, r, a0, a1) => {
+    const [x0, y0] = pt(cx, cy, r, a0);
+    // Near half a circle the two possible arcs swap and rounding makes the line jump: long arcs go in pieces of
+    // at most 120 degrees, so each piece is unambiguous.
+    const n = Math.max(1, Math.ceil((a1 - a0) / 120));
+    let d = \`M\${f1(x0)} \${f1(y0)}\`;
+    for (let i = 1; i <= n; i++) {
+      const [x, y] = pt(cx, cy, r, a0 + ((a1 - a0) * i) / n);
+      d += \`A\${r} \${r} 0 0 1 \${f1(x)} \${f1(y)}\`;
+    }
+    return d;
+  };
+  const TRI = 'M0 -9 L10 7.5 L-10 7.5 Z';
+  const at = (cx, cy, r, a) => { const [x, y] = pt(cx, cy, r, a); return \`translate(\${f1(x)} \${f1(y)}) rotate(\${f1(a - 90)})\`; };
+
+  // Seven segment digits: \`count\` cells, segments a..g as polygons named <prefix><cell><segment>.
+  const SEG_ON = {
+    0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg',
+    '-': 'g', ' ': '', N: 'ceg', R: 'eg', P: 'abefg', E: 'adefg', L: 'def', H: 'bcefg',
+  };
+  function seg7(prefix, count, x, y, w, h, gap, skew = 0.12) {
+    const t = w * 0.2, t2 = t / 2, g = t * 0.12;
+    let out = '';
+    for (let i = 0; i < count; i++) {
+      const x0 = x + i * (w + gap), x1 = x0 + w, y0 = y, y1 = y + h, ym = y + h / 2;
+      const sk = (px, py) => \`\${f1(px + (y1 - py) * skew)},\${f1(py)}\`;
+      const H = (xa, xb, yy) => [sk(xa, yy), sk(xa + t2, yy - t2), sk(xb - t2, yy - t2), sk(xb, yy), sk(xb - t2, yy + t2), sk(xa + t2, yy + t2)].join(' ');
+      const V = (xx, ya, yb) => [sk(xx, ya), sk(xx + t2, ya + t2), sk(xx + t2, yb - t2), sk(xx, yb), sk(xx - t2, yb - t2), sk(xx - t2, ya + t2)].join(' ');
+      const segs = {
+        a: H(x0 + t2 + g, x1 - t2 - g, y0 + t2), g: H(x0 + t2 + g, x1 - t2 - g, ym), d: H(x0 + t2 + g, x1 - t2 - g, y1 - t2),
+        f: V(x0 + t2, y0 + t2 + g, ym - g), b: V(x1 - t2, y0 + t2 + g, ym - g), e: V(x0 + t2, ym + g, y1 - t2 - g), c: V(x1 - t2, ym + g, y1 - t2 - g),
+      };
+      for (const [s, p] of Object.entries(segs)) out += \`<polygon data-p="\${prefix}\${i}\${s}" points="\${p}" opacity="0.1"/>\`;
+    }
+    return out;
+  }
+  /** Lights the cells for \`text\` (right aligned). Unknown characters stay dark. */
+  function setSeg7(v, prefix, count, text) {
+    const s = String(text).slice(-count).padStart(count, ' ');
+    for (let i = 0; i < count; i++) {
+      const ch = s[i].toUpperCase();
+      const key = \`\${prefix}\${i}\`;
+      if (v.cache[key] === ch) continue;
+      v.cache[key] = ch;
+      const on = SEG_ON[ch] ?? '';
+      for (const seg of 'abcdefg') v.parts[\`\${key}\${seg}\`]?.setAttribute('opacity', on.includes(seg) ? '1' : '0.1');
+    }
+  }
+  /** Sets an attribute only when it changes (the car message comes 60 times a second). */
+  function attr(v, key, el, name, value) {
+    const k = \`\${key}:\${name}\`;
+    if (!el || v.cache[k] === value) return;
+    v.cache[k] = value;
+    el.setAttribute(name, value);
+  }
+  function text(v, key, el, value) {
+    if (!el || v.cache[key] === value) return;
+    v.cache[key] = value;
+    el.textContent = value;
+  }
+
+  // ---------- Sets and parts ----------
+  /**
+   * A set (a tacho) brings: id, name, defs (gradients etc.), palette (role -> colour), palettes (presets for the simple
+   * mode), themes (id -> { palette, costume: [part keys] }), layout (the layer tree of a new design) and parts.
+   * A part: kind, box [x, y, w, h] in its own units, k (reference pixels per unit), at [x, y] (where the box sits on
+   * the 1920x1080 picture), colors (key -> [role or null, default]), svg(), update(parts, ctx, node), when(ctx).
+   */
+  function addSet(set) {
+    SETS[set.id] = set;
+    for (const [key, p] of Object.entries(set.parts)) PARTS[\`\${set.id}/\${key}\`] = { k: 1, anchor: 'auto', ...p, set: set.id, key, id: \`\${set.id}/\${key}\` };
+  }
+  const partsOf = (setId) => Object.values(PARTS).filter((p) => p.set === setId);
+
+  // ---------- Designs ----------
+  let uid = 0;
+  const newId = () => \`n\${Date.now().toString(36)}\${(uid++).toString(36)}\`;
+
+  /** A new element of a part. \`palette\`: store the colours explicitly (a part from another tacho keeps its look). */
+  function element(partId, palette) {
+    const p = PARTS[partId];
+    const colors = {};
+    for (const [key, [role]] of Object.entries(p.colors)) colors[key] = palette && role ? palette[role] ?? null : null;
+    return { id: newId(), type: 'el', part: partId, x: p.at[0], y: p.at[1], s: 100, o: 100, visible: true, locked: false, show: 'always', anchor: p.anchor, colors };
+  }
+  function folder(key, children, extra) {
+    return { id: newId(), type: 'folder', key, open: true, visible: true, locked: false, children, ...extra };
+  }
+  const costumeFolder = (setId, keys) => folder('folder.costume', keys.map((k) => element(\`\${setId}/\${k}\`)), { costume: true });
+  /** A new design from a tacho and one of its themes; without a tacho (setId '') an empty project. */
+  function newDesign(setId, themeId) {
+    const set = SETS[setId];
+    if (!set) {
+      return { app: 'widget-garage', version: 2, name: '', base: '', theme: '', palette: { ...BLANK_PALETTE },
+        settings: { units: 'auto', shiftPct: 96, nosPct: true, hotkey: 'K' }, tree: [] };
+    }
+    const theme = set.themes?.[themeId] ? themeId : Object.keys(set.themes || {})[0] || '';
+    const th = set.themes?.[theme] || {};
+    const build = (spec) => {
+      if (typeof spec === 'string') return element(\`\${setId}/\${spec}\`);
+      // An empty costume folder would only clutter the layers: it comes with the first theme that has one.
+      if (spec.costume) return th.costume?.length ? costumeFolder(setId, th.costume) : null;
+      return folder(spec.folder, spec.children.map(build).filter(Boolean));
+    };
+    return {
+      app: 'widget-garage', version: 2, name: '', base: setId, theme,
+      palette: { ...set.palette, ...(th.palette || {}) },
+      settings: { units: 'auto', shiftPct: 96, nosPct: true, hotkey: 'K' },
+      tree: set.layout.map(build).filter(Boolean),
+    };
+  }
+
+  // Only what the app knows gets through: a design file from someone else can carry nothing else.
+  // Version 1 files (Kitty only, \`kind\` and \`style\`) are turned into version 2.
+  function cleanDesign(d) {
+    if (!d || d.app !== 'widget-garage') throw new Error('not a design');
+    const v1 = d.version === 1 || (!d.version && d.style);
+    const base = v1 ? 'kitty' : SETS[d.base] ? d.base : '';
+    const set = SETS[base] || { palette: BLANK_PALETTE, themes: {} };
+    let theme = v1 ? ({ pirate: 'pirate', nerd: 'nerd' }[d.style] || 'original') : d.theme;
+    if (!set.themes?.[theme]) theme = Object.keys(set.themes || {})[0] || '';
+    const num = (v, lo, hi, dflt) => (Number.isFinite(+v) ? clamp(+v, lo, hi) : dflt);
+    const str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : undefined);
+    const replacements = new Set();
+    const clean = (n, depth) => {
+      if (!n || depth > 8) return null;
+      if (n.type === 'folder') {
+        const costume = !!n.costume || n.key === 'folder.costume';
+        return { id: newId(), type: 'folder', key: str(n.key, 40), name: str(n.name, 60), open: n.open !== false, visible: n.visible !== false,
+          locked: !!n.locked, ...(costume ? { costume: true } : {}), children: (Array.isArray(n.children) ? n.children : []).flatMap((c) => clean(c, depth + 1)).filter(Boolean) };
+      }
+      const partId = v1 ? \`kitty/\${n.kind}\` : n.part;
+      const p = PARTS[partId];
+      // A part a set later split into several (\`split: { old: { at, parts } }\`) becomes those parts, same place and size.
+      const [sid, skey] = String(partId).split('/');
+      const sp = !p && n.type === 'el' && SETS[sid]?.split?.[skey];
+      if (sp) {
+        const f = num(n.s, 20, 400, 100) / 100, ox = num(n.x, -REF_W, 2 * REF_W, sp.at[0]), oy = num(n.y, -REF_H, 2 * REF_H, sp.at[1]);
+        return sp.parts.map((k) => PARTS[\`\${sid}/\${k}\`]).filter(Boolean).map((q) => {
+          const part = clean({ ...n, part: q.id, kind: q.key, name: undefined, colors: {},
+            x: ox + (q.at[0] - sp.at[0]) * f, y: oy + (q.at[1] - sp.at[1]) * f }, depth);
+          replacements.add(part);
+          return part;
+        });
+      }
+      if (n.type !== 'el' || !p) return null;
+      const colors = {};
+      for (const [key, [, dflt]] of Object.entries(p.colors)) {
+        const c = n.colors?.[key];
+        // Version 1 stored every colour; one equal to the default follows the palette from now on.
+        colors[key] = COLOR.test(c) && !(v1 && c.toLowerCase() === dflt.toLowerCase()) ? c.toLowerCase() : null;
+      }
+      return { id: newId(), type: 'el', part: partId, name: str(n.name, 60),
+        x: num(n.x, -REF_W, 2 * REF_W, p.at[0]), y: num(n.y, -REF_H, 2 * REF_H, p.at[1]), s: num(n.s, 20, 400, 100), o: num(n.o, 0, 100, 100),
+        visible: n.visible !== false, locked: !!n.locked, show: SHOW.includes(n.show) ? n.show : 'always',
+        anchor: ANCHORS.includes(n.anchor) ? n.anchor : p.anchor, colors };
+    };
+    const s = d.settings || {};
+    const palette = { ...set.palette };
+    for (const r of ROLES) if (COLOR.test(d.palette?.[r])) palette[r] = d.palette[r].toLowerCase();
+    const tree = (Array.isArray(d.tree) ? d.tree : []).flatMap((n) => clean(n, 0)).filter(Boolean);
+    set.migrateParts?.(flat(tree).map(({ n }) => n), tree, replacements);
+    return {
+      app: 'widget-garage', version: 2, name: str(d.name, 60) || '', base, theme, palette,
+      settings: { units: ['auto', 'kmh', 'mph'].includes(s.units) ? s.units : 'auto', shiftPct: clamp(+s.shiftPct || 96, 80, 100),
+        nosPct: s.nosPct !== false, hotkey: /^[A-Z]$/.test(s.hotkey) ? s.hotkey : 'K' },
+      tree,
+    };
+  }
+
+  function flat(list, path = [], out = []) {
+    for (const n of list) {
+      if (n.type === 'folder') flat(n.children, [...path, n], out);
+      else out.push({ n, path: [...path, n] });
+    }
+    return out;
+  }
+  const colorOf = (n, key, palette) => {
+    const [role, dflt] = PARTS[n.part].colors[key];
+    return n.colors?.[key] || (role && palette?.[role]) || dflt;
+  };
+
+  /**
+   * Where an element sits on a picture \`worldW\` reference pixels wide (1920 for 16:9): x, y, w, h in reference pixels.
+   * On wider or narrower pictures an element keeps its distance to the side it hangs on (anchor; auto = nearest).
+   */
+  function rectOf(n, worldW = REF_W) {
+    const p = PARTS[n.part];
+    const w = p.box[2] * p.k * (n.s / 100), h = p.box[3] * p.k * (n.s / 100);
+    let a = n.anchor || 'auto';
+    if (a === 'auto') { const cx = n.x + w / 2; a = cx < REF_W / 3 ? 'l' : cx > (2 * REF_W) / 3 ? 'r' : 'c'; }
+    const extra = worldW - REF_W;
+    return { x: n.x + (a === 'l' ? 0 : a === 'r' ? extra : extra / 2), y: n.y, w, h, anchor: a };
+  }
+
+  // ---------- Drawing ----------
+  function ensureDefs(doc) {
+    let defs = doc.getElementById('wg-defs');
+    if (!defs) {
+      // Gradients and clips once per page, outside every HUD: a clip inside a hidden part of the page stops working.
+      defs = doc.createElementNS(NS, 'svg');
+      defs.id = 'wg-defs';
+      defs.setAttribute('aria-hidden', 'true');
+      defs.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+      doc.body.appendChild(defs);
+    }
+    const have = defs.dataset.sets ? defs.dataset.sets.split(',') : [];
+    const missing = Object.keys(SETS).filter((s) => !have.includes(s));
+    if (missing.length) {
+      defs.insertAdjacentHTML('beforeend', \`<defs>\${missing.map((s) => SETS[s].defs || '').join('')}</defs>\`);
+      defs.dataset.sets = [...have, ...missing].join(',');
+    }
+  }
+
+  const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function createHud(root, design, opts = {}) {
+    const doc = root.ownerDocument;
+    ensureDefs(doc);
+    let unit = 1;
+    let off = [0, 0];
+    let worldW = REF_W;       // width of the picture in reference pixels
+    let current = design;
+    let info = null;
+    let last = null;
+    let ctx = null;
+    let labels = {};
+    let sig = '';
+    const nodes = new Map();
+
+    // Lap delta: the time at the same point of the best lap.
+    const STEPS = 200;
+    let best = null, cur = [], lapKey = '', lastLaps = 0;
+
+    const signature = (d) => flat(d.tree).map(({ n }) => \`\${n.id}:\${n.part}\`).join('|');
+    function build() {
+      for (const v of nodes.values()) v.svg.remove();
+      nodes.clear();
+      // The top of the layer list is in front: draw from the bottom up.
+      for (const { n, path } of flat(current.tree).reverse()) {
+        const part = PARTS[n.part];
+        const svg = doc.createElementNS(NS, 'svg');
+        svg.setAttribute('viewBox', part.box.join(' '));
+        svg.setAttribute('overflow', 'visible');
+        svg.innerHTML = part.svg();
+        svg.style.position = 'absolute';
+        svg.style.overflow = 'visible';
+        svg.dataset.id = n.id;
+        const parts = {};
+        for (const p of svg.querySelectorAll('[data-p]')) parts[p.dataset.p] = p;
+        root.appendChild(svg);
+        const v = { svg, n, path, part, parts, cache: {} };
+        nodes.set(n.id, v);
+        part.init?.(parts, v);
+      }
+      sig = signature(current);
+      applyLabels();
+      style();
+      if (last) update(last);
+    }
+    function sync(d) {
+      current = d;
+      if (signature(d) !== sig) { build(); return; }
+      const byId = new Map(flat(d.tree).map((x) => [x.n.id, x]));
+      for (const v of nodes.values()) { const x = byId.get(v.n.id); v.n = x.n; v.path = x.path; }
+      style();
+      if (last) update(last);
+    }
+    function applyLabels() { for (const v of nodes.values()) if (v.parts.lbl && labels.bestLap) v.parts.lbl.textContent = labels.bestLap; }
+    function style() {
+      for (const v of nodes.values()) {
+        const { n, svg } = v;
+        const r = rectOf(n, worldW);
+        svg.style.left = \`\${off[0] + r.x * unit}px\`;
+        svg.style.top = \`\${off[1] + r.y * unit}px\`;
+        svg.style.width = \`\${r.w * unit}px\`;
+        svg.style.height = \`\${r.h * unit}px\`;
+        svg.style.opacity = String(n.o / 100);
+        for (const key of Object.keys(v.part.colors)) svg.style.setProperty(\`--\${key}\`, colorOf(n, key, current.palette));
+        v.hidden = !v.path.every((x) => x.visible !== false) || (opts.filter && !opts.filter(n));
+        applyShow(v);
+      }
+    }
+    function applyShow(v) {
+      let ok = true;
+      if (!opts.preview) {
+        const st = last?.state || {};
+        const s = v.n.show;
+        ok = s === 'always' || (s === 'race' && !!st.race) || (s === 'roam' && !st.race) || (s === 'drag' && ctx?.raceKind === 'drag');
+        if (ok && ctx && v.part.when) ok = v.part.when(ctx);
+      }
+      const show = !v.hidden && ok;
+      if (v.shown !== show) { v.shown = show; v.svg.style.display = show ? '' : 'none'; }
+    }
+
+    function update(c) {
+      last = c;
+      const st = c.state || {};
+      const settings = current.settings || {};
+      const rpm = Math.max(0, c.rpm || 0);
+      const rpmMax = c.rpmMax || 8000;
+      const redline = c.rpmRedline || rpmMax * 0.88;
+      const mph = settings.units === 'mph' || (settings.units === 'auto' && c.units === 'mph');
+      const gear = c.gear ?? 0;
+      const shiftAt = redline * (clamp(Number(settings.shiftPct) || 96, 80, 100) / 100);
+      const nosMax = info ? info.nitrousMax : 2;
+      const r = c.race || {};
+      const raceKind = st.race ? r.kind || 'none' : 'none';
+
+      // Lap delta bookkeeping runs even while no part shows it.
+      const done = c.events?.lapsCompleted || 0;
+      const key = st.race ? \`\${r.kind}|\${r.name}|\${r.reverse}|\${r.laps}\` : '';
+      if (key !== lapKey) { lapKey = key; best = null; cur = []; lastLaps = done; }
+      if (key && done > lastLaps) {
+        if (r.lastLap > 0 && r.lastLap <= (r.bestLap || Infinity) + 1e-3 && cur.length > STEPS * 0.8) best = cur;
+        cur = []; lastLaps = done;
+      }
+      let delta = null;
+      if (key && r.laps > 1 && r.lapTime >= 0 && !st.countdown) {
+        const k = Math.floor(clamp((r.progress || 0) - Math.floor(r.progress || 0), 0, 0.9999) * STEPS);
+        if (cur[k] === undefined) cur[k] = r.lapTime;
+        if (best && best[k] !== undefined) delta = r.lapTime - best[k];
+      }
+      if (c.previewDelta !== undefined && c.previewDelta !== null) delta = c.previewDelta;
+
+      ctx = {
+        c, st, info, settings, labels, reduced, raceKind, theme: current.theme,
+        t: (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000,
+        rpm, rpmMax, redline, shiftAt,
+        shift: gear > 0 && rpm >= shiftAt && (!info || gear < (info.gears || 9)),
+        mph, unitText: mph ? 'MPH' : 'KM/H',
+        speed: Math.round(Math.max(0, c.speed || 0) * (mph ? 2.236936 : 3.6)),
+        gear, gearText: gear < 0 ? 'R' : gear === 0 ? 'N' : String(gear),
+        hasNos: nosMax > 0, nos: clamp((c.nitrous || 0) / 2, 0, 1), nosOn: !!c.nitrousOn,
+        // dialMax: a whole thousand above the engine's top, for scales that count in thousands.
+        dialMax: Math.max(6000, Math.ceil(rpmMax / 1000) * 1000),
+        nosRaw: clamp(c.nitrous || 0, 0, 2),
+        // boost: vacuum to full as 0..1 (the cat's paw); boostRel: 0 to the car's highest boost.
+        turbo: !!c.turbo, boost: clamp(((c.boost || 0) + 1) / 2, 0, 1),
+        boostRel: clamp((c.boost || 0) / (info?.boostMax > 0 ? info.boostMax : 1), 0, 1),
+        sigL: !!(c.signals?.lit && (c.signals.left || c.signals.hazards)),
+        sigR: !!(c.signals?.lit && (c.signals.right || c.signals.hazards)),
+        beam: c.lights ?? 1,
+        delta,
+      };
+      for (const v of nodes.values()) {
+        if (v.part.update) v.part.update(v.parts, ctx, v);
+        applyShow(v);
+      }
+    }
+
+    build();
+    return {
+      nodes,
+      sync,
+      update,
+      setInfo(m) { info = m; },
+      setLabels(l) { labels = { ...l }; applyLabels(); },
+      setOpts(o) { Object.assign(opts, o); style(); },
+      /** u: screen pixels per reference pixel; o: where the picture starts; w: picture width in screen pixels. */
+      place(u, o, w) { unit = u; off = o; worldW = (w ?? REF_W * u) / u; style(); },
+      rect(id) { const v = nodes.get(id); return v ? rectOf(v.n, worldW) : null; },
+      destroy() { for (const v of nodes.values()) v.svg.remove(); nodes.clear(); },
+    };
+  }
+
+  const api = {
+    REF_W, REF_H, ROLES, KINDS, SHOW, ANCHORS, SETS, PARTS, BLANK_PALETTE,
+    addSet, partsOf, element, folder, costumeFolder, newDesign, cleanDesign, flat, colorOf, rectOf, createHud, newId,
+    h: { clamp, f1, pt, arc, TRI, at, seg7, setSeg7, attr, text },
+  };
+  globalThis.WidgetGarageRuntime = api;
+})();
 `,Et=Object.assign({"../runtime/sets/arc.js":Qe,"../runtime/sets/bronze.js":$e,"../runtime/sets/carbon.js":et,"../runtime/sets/cyberpulse.js":tt,"../runtime/sets/ember.js":nt,"../runtime/sets/flames.js":rt,"../runtime/sets/haze.js":it,"../runtime/sets/kitsunespirit.js":at,"../runtime/sets/kitty.js":ot,"../runtime/sets/lunastar.js":st,"../runtime/sets/mechastrike.js":ct,"../runtime/sets/oceandragon.js":lt,"../runtime/sets/oem.js":ut,"../runtime/sets/outline.js":dt,"../runtime/sets/prismglitch.js":ft,"../runtime/sets/pro.js":pt,"../runtime/sets/propeller.js":mt,"../runtime/sets/ravenblade.js":ht,"../runtime/sets/ring.js":gt,"../runtime/sets/sakurasamurai.js":_t,"../runtime/sets/smoke.js":vt,"../runtime/sets/sparkle.js":yt,"../runtime/sets/starlight.js":bt,"../runtime/sets/thunderspirit.js":xt,"../runtime/sets/tougeracer.js":St,"../runtime/sets/tribal.js":Ct,"../runtime/sets/wedge.js":wt}),Dt={};for(let[e,t]of Object.entries(Et))Dt[e.split(`/`).pop().replace(`.js`,``)]=t;var Ot={core:Tt,sets:Dt},kt=e=>({bestLap:e(`delta.label`)}),At=(e,t)=>Ye(e,Ot,kt(t));function jt(e,t){Xe(`${Ge(Je(e))}.html`,At(e,t),`text/html`)}var Mt=()=>globalThis.WidgetGarageRuntime,Nt=`./`,Pt=[`kitty`,`smoke`,`flames`,`tribal`,`wedge`,`outline`,`bronze`,`propeller`,`arc`,`carbon`,`sparkle`,`haze`,`ring`,`starlight`,`ember`,`oem`,`pro`],Ft=[`prismglitch`,`kitty`,`raccoon`,`fox`,`bluecarbon`,`retro`,`orangealloy`,`cluster`,`cyancircuit`,`sakurasamurai`,`classic`,`timemachine`,`initiald`,`ember`,`kitsunespirit`,`ivorybrass`,`crtgreen`],It=e=>Pt.includes(e.id)?`game`:e.order>=49&&e.order<=57||e.id===`prismglitch`?`anime`:e.order>=40&&e.id!==`crtgreen`?`tuning`:`own`,Lt=[`all`,`game`,`tuning`,`anime`,`own`];function Rt(){let e=e=>Ft.includes(e.id)?Ft.indexOf(e.id):100+(e.order??99);return Object.values(Mt().SETS).sort((t,n)=>e(t)-e(n))}var zt=(e,t)=>Se(Mt().newDesign(e,t),`delta`,``),F=e=>Object.keys(e.themes||{});function Bt(e,t){let n=ve(e,t);return e===`bluecarbon`&&n.glow||n.accent||n.line||`#adb6c5`}var Vt={folder:`M3 19V5h7l2 3h9v11H3Z M3 11h18`,heart:`M12 21S2 15 2 8.5C2 3 8 1.7 12 6.5 16 1.7 22 3 22 8.5 22 15 12 21 12 21Z`,help:`M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM9.1 9a3 3 0 1 1 4.5 2.6C12.2 12.3 12 12.9 12 14m0 3h.01`,right:`M5 12h14m-6-6 6 6-6 6`,prev:`m15 6-6 6 6 6`,next:`m9 6 6 6-6 6`,pause:`M8 5h2v14H8zM15 5h2v14h-2z`,play:`M7 4v16l12-8Z`,expand:`M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5`,shrink:`M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5`,search:`M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5`,grid:`M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z`,list:`M3 5h2m4 0h12M3 12h2m4 0h12M3 19h2m4 0h12`,plus:`M4 12h16M12 4v16`,check:`m5 12 5 5L20 6`,close:`M5 5l14 14M19 5 5 19`,menu:`M5 11h.5v1H5zM12 11h.5v1H12zM19 11h.5v1H19z`,download:`M12 3v12m-5-5 5 5 5-5M4 20h16`},Ht=({n:e})=>(0,P.jsx)(`svg`,{"aria-hidden":`true`,className:`i`,viewBox:`0 0 24 24`,children:(0,P.jsx)(`path`,{d:Vt[e]})});function Ut({design:e}){let t=(0,l.useRef)(null),[n,r]=(0,l.useState)(!1);return(0,l.useEffect)(()=>{let e=new IntersectionObserver(([t])=>{t.isIntersecting&&(r(!0),e.disconnect())},{rootMargin:`300px`});return e.observe(t.current),()=>e.disconnect()},[]),(0,P.jsx)(`span`,{className:`thumb`,"aria-hidden":`true`,ref:t,children:n&&(0,P.jsx)(Ne,{design:e,sim:se,bg:`none`,pad:.08,fps:30})})}function Wt(e,t,n,r,i,a){(0,l.useLayoutEffect)(()=>{if(!a)return;let o=t.current,s=e.current.style,c=0,l=0,u=()=>{l=0;let e=Math.max(0,i.current.getBoundingClientRect().bottom),t=Math.min(1,Math.max(0,scrollY-(r.current.offsetTop-e))/(c/2));s.setProperty(`--top`,`${e}px`),s.setProperty(`--p`,t.toFixed(4)),s.setProperty(`--sh`,`${(c-t*c/2).toFixed(1)}px`),o.classList.toggle(`slim`,t>.5)},d=()=>{o.classList.add(`measuring`),c=o.offsetHeight,o.classList.remove(`measuring`),s.setProperty(`--h0`,`${c}px`),s.setProperty(`--cb`,`${n.current.offsetHeight}px`),u()},f=()=>{l||=requestAnimationFrame(u)};return addEventListener(`scroll`,f,{passive:!0}),addEventListener(`resize`,d),d(),()=>{removeEventListener(`scroll`,f),removeEventListener(`resize`,d),cancelAnimationFrame(l)}},[a])}function Gt({set:e,chosen:t,fav:n,t:r,onPick:i,onFav:a}){let o=(0,l.useMemo)(()=>zt(e.id,F(e)[0]),[e.id]);return(0,P.jsxs)(`article`,{className:`card ${t?`chosen`:``}`,style:{"--tone":Bt(e.id,F(e)[0])},children:[(0,P.jsxs)(`button`,{className:`pick`,"aria-pressed":t,onClick:()=>i(e),children:[(0,P.jsxs)(`span`,{className:`picture`,children:[(0,P.jsx)(Ut,{design:o}),t&&(0,P.jsx)(`span`,{className:`check`,children:(0,P.jsx)(Ht,{n:`check`})})]}),(0,P.jsxs)(`span`,{className:`meta`,children:[(0,P.jsxs)(`span`,{children:[(0,P.jsx)(`strong`,{children:e.name}),(0,P.jsx)(`small`,{children:r(`filter.${It(e)}`)})]}),(0,P.jsx)(`span`,{className:`dots`,children:F(e).map(t=>(0,P.jsx)(`i`,{className:`dot`,style:{"--color":Bt(e.id,t)}},t))})]})]}),(0,P.jsx)(`button`,{className:`save`,"aria-pressed":n,title:r(n?`start.unfav`:`start.fav`),"aria-label":r(n?`start.unfav`:`start.fav`),onClick:()=>a(e.id),children:(0,P.jsx)(Ht,{n:`heart`})})]})}function Kt({e,t,api:n,onMenu:r}){let i=e.design;return(0,P.jsxs)(`article`,{className:`card`,style:{"--tone":Bt(i.base,i.theme)},children:[(0,P.jsxs)(`button`,{className:`pick`,onClick:()=>n.open(e.id),children:[(0,P.jsx)(`span`,{className:`picture`,children:i.tree.length?(0,P.jsx)(Ut,{design:i}):(0,P.jsx)(`span`,{className:`thumb`,"aria-hidden":`true`})}),(0,P.jsxs)(`span`,{className:`meta`,children:[(0,P.jsxs)(`span`,{children:[(0,P.jsx)(`strong`,{children:Je(i)}),(0,P.jsx)(`small`,{children:t(`card.open`)})]}),(0,P.jsx)(`span`,{className:`dots`,children:(0,P.jsx)(Ht,{n:`right`})})]})]}),(0,P.jsx)(`button`,{className:`menu`,title:t(`card.menu`),"aria-label":t(`card.menu`),onClick:()=>r(e),children:(0,P.jsx)(Ht,{n:`menu`})})]})}function qt({store:e,api:t,t:n,langSelect:r,missing:i}){let a=(0,l.useMemo)(Rt,[]),[o,s]=(0,l.useState)(`catalog`),[c,u]=(0,l.useState)(`all`),[d,f]=(0,l.useState)(``),[p,m]=(0,l.useState)(`grid`),[h,g]=(0,l.useState)(a[0]),[_,v]=(0,l.useState)(F(a[0])[0]),[y,b]=(0,l.useState)(()=>matchMedia(`(prefers-reduced-motion: reduce)`).matches),[x,ee]=(0,l.useState)(!1),[te,ne]=(0,l.useState)(i?n(`msg.notFound`):``),[S,re]=(0,l.useState)(!1),[C,ie]=(0,l.useState)(null),[ae,oe]=(0,l.useState)(!1),w=e.favorites||[],ce=(0,l.useRef)(null),le=(0,l.useRef)(null),T=(0,l.useRef)(null),E=(0,l.useRef)(null),ue=(0,l.useRef)(null),de=(0,l.useRef)(null),D=o===`projects`;Wt(ce,T,E,ue,le,!D);let O=d.trim().toLowerCase(),k=D?[...e.designs].sort((e,t)=>t.updated-e.updated).filter(e=>Je(e.design).toLowerCase().includes(O)):a.filter(e=>(o!==`favorites`||w.includes(e.id))&&(c===`all`||It(e)===c)&&[e.name,e.id,n(`filter.${It(e)}`)].join(` `).toLowerCase().includes(O)),fe=!D&&k.includes(h)?k:a,pe=(e,t)=>{g(e),v(t||F(e)[0])},me=e=>pe(fe[(fe.indexOf(h)+e+fe.length)%fe.length]),he=(0,l.useMemo)(()=>zt(h.id,_),[h.id,_]),ge=(0,l.useMemo)(()=>kt(n),[n]),_e=e=>t.setFavorites(w.includes(e)?w.filter(t=>t!==e):[...w,e]),ve=e=>t.open(t.create(e)),ye=async e=>{e&&!await t.importFile(e)&&ne(n(`msg.bad`))},be=n(`set.desc.${h.id}`),A=n(w.includes(h.id)?`start.unfav`:`start.fav`);(0,l.useEffect)(()=>{let e=e=>{de.current?.open||e.target.matches(`input,select,textarea`)||e.ctrlKey||e.altKey||e.metaKey||(e.key===`Escape`&&x&&ee(!1),D||e.key!==`ArrowLeft`&&e.key!==`ArrowRight`||me(e.key===`ArrowRight`?1:-1))};return addEventListener(`keydown`,e),()=>removeEventListener(`keydown`,e)}),(0,l.useEffect)(()=>{let e=de.current;C||ae?e.open||e.showModal():e.open&&e.close()},[C,ae]),(0,l.useEffect)(()=>(document.body.style.overflow=x?`hidden`:`auto`,()=>{document.body.style.overflow=``}),[x]);let j=e=>{s(e),u(`all`),f(``),scrollTo({top:0})},xe=e=>{u(e);let t=a.filter(t=>e===`all`||It(t)===e);t.includes(h)||pe(t[0])},Se=e=>{T.current.classList.contains(`slim`)&&!e.target.closest(`button,a,input,select,label`)&&scrollTo({top:0,behavior:y?`auto`:`smooth`})},Ce=()=>{ie(null),oe(!1)},we=e=>()=>{Ce(),e()};return(0,P.jsxs)(`div`,{className:`nd`,ref:ce,style:{"--scene":`url(${Nt}bg.webp)`},onDragOver:e=>{e.dataTransfer.types.includes(`Files`)&&(e.preventDefault(),re(!0))},onDragLeave:e=>{e.currentTarget===e.target&&re(!1)},onDrop:e=>{e.preventDefault(),re(!1),ye(e.dataTransfer.files[0])},children:[(0,P.jsxs)(`header`,{className:`inner`,ref:le,children:[(0,P.jsx)(`button`,{className:`brand`,onClick:()=>{j(`catalog`),pe(a[0])},children:(0,P.jsx)(Re,{label:`Widget Garage`,className:`logo`})}),(0,P.jsx)(`nav`,{className:`nav`,children:[[`catalog`,`nav.catalog`],[`projects`,`start.projects`,e.designs.length],[`favorites`,`nav.favorites`,w.length||``]].map(([e,t,r])=>(0,P.jsxs)(`button`,{"aria-pressed":o===e,onClick:()=>j(e),children:[n(t),r!==void 0&&r!==``&&(0,P.jsx)(`span`,{className:`num`,children:r})]},e))}),(0,P.jsxs)(`div`,{className:`tools`,children:[(0,P.jsx)(`button`,{className:`help`,title:n(`start.howto`),"aria-label":n(`start.howto`),onClick:()=>oe(!0),children:(0,P.jsx)(Ht,{n:`help`})}),(0,P.jsxs)(`button`,{className:`btn`,onClick:async()=>ye(await Ze(`.json,application/json`)),children:[(0,P.jsx)(Ht,{n:`folder`}),(0,P.jsx)(`span`,{children:n(`nav.open`)})]}),r]})]}),!D&&(0,P.jsxs)(P.Fragment,{children:[(0,P.jsx)(`div`,{className:`stage-spacer`,ref:ue}),(0,P.jsxs)(`section`,{className:`stage ${x?`big`:``}`,ref:T,onClick:Se,children:[(0,P.jsxs)(`div`,{className:`copy`,children:[(0,P.jsxs)(`div`,{className:`label`,children:[(0,P.jsx)(`i`,{className:`slashes`}),(0,P.jsxs)(`span`,{children:[n(`filter.${It(h)}`),`  /  `,n(`start.live`)]})]}),(0,P.jsx)(`h1`,{children:h.name}),(0,P.jsx)(`p`,{className:`desc`,children:be.startsWith(`set.desc.`)?``:be}),(0,P.jsx)(`div`,{className:`theme`,children:F(h).map(e=>(0,P.jsxs)(`button`,{"aria-pressed":_===e,onClick:()=>v(e),children:[(0,P.jsx)(`i`,{className:`dot`,style:{"--color":Bt(h.id,e)}}),n(`theme.${e}`)]},e))}),(0,P.jsxs)(`div`,{className:`actions`,children:[(0,P.jsxs)(`button`,{className:`btn primary`,onClick:()=>jt(he,n),children:[(0,P.jsx)(Ht,{n:`download`}),n(`start.download`)]}),(0,P.jsxs)(`button`,{className:`ghost`,onClick:()=>ve(zt(h.id,_)),children:[n(`start.customize`),(0,P.jsx)(Ht,{n:`right`})]}),(0,P.jsx)(`button`,{className:`btn save`,"aria-pressed":w.includes(h.id),title:A,"aria-label":A,onClick:()=>_e(h.id),children:(0,P.jsx)(Ht,{n:`heart`})})]}),(0,P.jsx)(Ue,{set:h,t:n})]}),(0,P.jsx)(`div`,{className:`display`,"aria-hidden":`true`,children:(0,P.jsx)(Ne,{design:he,sim:se,bg:`none`,pad:.045,fps:y?.001:30,labels:ge},h.id)}),(0,P.jsxs)(`div`,{className:`paging`,children:[(0,P.jsx)(`button`,{className:`glass`,title:n(`start.prev`),"aria-label":n(`start.prev`),disabled:fe.length<2,onClick:()=>me(-1),children:(0,P.jsx)(Ht,{n:`prev`})}),(0,P.jsxs)(`div`,{className:`ticker`,children:[String(fe.indexOf(h)+1).padStart(2,`0`),(0,P.jsx)(`em`,{}),(0,P.jsx)(`span`,{children:String(fe.length).padStart(2,`0`)})]}),(0,P.jsx)(`button`,{className:`glass`,title:n(`start.next`),"aria-label":n(`start.next`),disabled:fe.length<2,onClick:()=>me(1),children:(0,P.jsx)(Ht,{n:`next`})})]}),(0,P.jsxs)(`div`,{className:`view`,children:[(0,P.jsx)(`span`,{className:`live ${y?`off`:``}`,children:n(y?`start.paused`:`start.live`).toUpperCase()}),(0,P.jsx)(`button`,{className:`glass`,title:n(y?`start.play`:`start.pause`),"aria-label":n(y?`start.play`:`start.pause`),onClick:()=>b(!y),children:(0,P.jsx)(Ht,{n:y?`play`:`pause`})}),(0,P.jsx)(`button`,{className:`glass`,title:n(x?`start.small`:`start.big`),"aria-label":n(x?`start.small`:`start.big`),onClick:()=>ee(!x),children:(0,P.jsx)(Ht,{n:x?`shrink`:`expand`})})]})]}),(0,P.jsx)(`div`,{className:`catbar`,ref:E,children:(0,P.jsxs)(`div`,{className:`filters`,children:[(0,P.jsx)(`div`,{className:`groups`,children:Lt.filter(e=>e===`all`||a.some(t=>It(t)===e)).map(e=>(0,P.jsx)(`button`,{className:`filter`,"aria-pressed":c===e,onClick:()=>xe(e),children:n(`filter.${e}`)},e))}),(0,P.jsxs)(`button`,{className:`blank`,onClick:()=>ve(Mt().newDesign(``)),children:[(0,P.jsx)(Ht,{n:`plus`}),n(`start.blank`)]})]})})]}),(0,P.jsxs)(`main`,{className:`inner`,style:D?{paddingTop:32}:void 0,children:[te&&(0,P.jsxs)(`p`,{className:`error`,role:`alert`,children:[te,` `,(0,P.jsx)(`button`,{className:`btn`,onClick:()=>ne(``),children:n(`exp.close`)})]}),(0,P.jsxs)(`div`,{className:`toolbar`,children:[(0,P.jsxs)(`div`,{className:`catalogtitle`,children:[(0,P.jsx)(`h2`,{children:n(D?`start.projects`:o===`favorites`?`nav.favorites`:`nav.catalog`)}),(0,P.jsx)(`span`,{className:`num`,children:k.length})]}),(0,P.jsxs)(`div`,{className:`right`,children:[(0,P.jsxs)(`label`,{className:`search`,children:[(0,P.jsx)(Ht,{n:`search`}),(0,P.jsx)(`input`,{type:`search`,autoComplete:`off`,value:d,onChange:e=>f(e.target.value),placeholder:n(D?`start.search`:`start.searchSets`),"aria-label":n(D?`start.search`:`start.searchSets`)})]}),(0,P.jsx)(`div`,{className:`modes`,children:[[`grid`,`start.gridView`],[`list`,`start.listView`]].map(([e,t])=>(0,P.jsx)(`button`,{"aria-pressed":p===e,title:n(t),"aria-label":n(t),onClick:()=>m(e),children:(0,P.jsx)(Ht,{n:e})},e))})]})]}),(0,P.jsxs)(`div`,{className:`grid ${p===`list`?`list`:``}`,"aria-live":`polite`,children:[D?k.map(e=>(0,P.jsx)(Kt,{e,t:n,api:t,onMenu:ie},e.id)):k.map(e=>(0,P.jsx)(Gt,{set:e,chosen:e.id===h.id,fav:w.includes(e.id),t:n,onPick:pe,onFav:_e},e.id)),!k.length&&(0,P.jsxs)(`div`,{className:`nothing`,children:[n(o===`favorites`&&!w.length?`start.noFav`:D&&!d?`start.none`:`start.noMatch`),(0,P.jsx)(`br`,{}),(d||c!==`all`)&&(0,P.jsx)(`button`,{className:`btn`,onClick:()=>{f(``),u(`all`)},children:n(`start.all`)})]})]}),(0,P.jsxs)(`section`,{className:`howto`,children:[(0,P.jsx)(`h2`,{children:n(`start.howto`)}),(0,P.jsx)(`ol`,{children:[1,2,3].map(e=>(0,P.jsxs)(`li`,{children:[(0,P.jsx)(`b`,{children:e}),n(`howto.${e}`)]},e))})]}),(0,P.jsxs)(`footer`,{className:`foot`,children:[(0,P.jsxs)(`button`,{onClick:()=>oe(!0),children:[(0,P.jsx)(Ht,{n:`help`}),n(`start.howto`)]}),(0,P.jsx)(`span`,{children:n(`start.drop`)})]})]}),(0,P.jsxs)(`dialog`,{ref:de,onClose:Ce,children:[(0,P.jsxs)(`div`,{className:`modalhead`,children:[(0,P.jsx)(`h2`,{children:C?Je(C.design):n(`start.howto`)}),(0,P.jsx)(`button`,{className:`small`,"aria-label":n(`exp.close`),onClick:Ce,children:(0,P.jsx)(Ht,{n:`close`})})]}),ae&&(0,P.jsx)(`ol`,{children:[1,2,3].map(e=>(0,P.jsx)(`li`,{children:n(`howto.${e}`)},e))}),C&&(0,P.jsxs)(P.Fragment,{children:[(0,P.jsx)(`button`,{className:`item`,onClick:we(()=>t.open(C.id)),children:n(`card.open`)}),(0,P.jsx)(`button`,{className:`item`,onClick:we(()=>{let e=prompt(n(`card.rename`),Je(C.design));e!==null&&t.update(C.id,{...C.design,name:e.slice(0,60)})}),children:n(`card.rename`)}),(0,P.jsx)(`button`,{className:`item`,onClick:we(()=>t.create({...structuredClone(C.design),name:n(`card.copy`,{name:Je(C.design)}).slice(0,60)})),children:n(`card.duplicate`)}),(0,P.jsx)(`button`,{className:`item`,onClick:we(()=>jt(C.design,n)),children:n(`card.widget`)}),(0,P.jsx)(`button`,{className:`item`,onClick:we(()=>{confirm(n(`confirm.delete`))&&t.remove(C.id)}),children:n(`card.delete`)})]})]}),S&&(0,P.jsx)(`div`,{className:`dropzone`,children:(0,P.jsx)(`span`,{children:n(`start.drop`)})})]})}var Jt=()=>globalThis.WidgetGarageRuntime,I=[60,80,100,120,150],Yt=[`base`,`line`,`text`,`accent`,`warn`,`nitro`];function Xt({design:e,change:t,onTheme:n,sim:r,t:i}){let a=Jt().SETS[e.base],o=Object.keys(a?.themes||{}),s=Object.keys(a?.palettes||{}),c=ye(e),u=M(e),[d,f]=(0,l.useState)(!1),p=e=>t(t=>N(t,e/M(t)),{key:`set-size`});return(0,P.jsxs)(`div`,{className:`sv`,children:[(0,P.jsxs)(`section`,{className:`sv-stage`,children:[(0,P.jsx)(Ne,{design:e,fit:d?`screen`:`set`,pad:d?0:.12,bg:`game`,sim:r,labels:kt(i)},d?`screen`:`set`),(0,P.jsxs)(`div`,{className:`sv-view`,role:`group`,"aria-label":i(`view.title`),children:[(0,P.jsx)(`button`,{"aria-pressed":!d,onClick:()=>f(!1),children:i(`view.set`)}),(0,P.jsx)(`button`,{"aria-pressed":d,onClick:()=>f(!0),children:i(`view.screen`)})]})]}),(0,P.jsxs)(`aside`,{className:`sv-panel`,children:[(0,P.jsx)(`h2`,{children:a?.name||e.name}),o.length>1&&(0,P.jsxs)(`section`,{children:[(0,P.jsx)(`h3`,{children:i(`simple.theme`)}),(0,P.jsx)(`div`,{className:`sv-chars`,children:o.map(t=>(0,P.jsxs)(`button`,{"aria-pressed":e.theme===t,onClick:()=>n(t),children:[(0,P.jsx)(We,{setId:e.base,theme:t,size:34}),(0,P.jsx)(`span`,{children:i(`theme.${t}`)})]},t))})]}),s.length>1&&(0,P.jsxs)(`section`,{children:[(0,P.jsx)(`h3`,{children:i(`simple.colors`)}),(0,P.jsx)(`div`,{className:`sv-colors`,children:s.map(n=>{let r=be(e,n).palette;return(0,P.jsxs)(`button`,{"aria-pressed":c===n,onClick:()=>t(be(e,n)),title:i(`pal.${n}`),children:[(0,P.jsx)(`span`,{className:`sv-chip`,style:{"--a":r.base,"--b":r.accent,"--c":r.nitro,"--d":r.text}}),(0,P.jsx)(`span`,{children:i(`pal.${n}`)})]},n)})}),(0,P.jsxs)(`details`,{className:`sv-own`,children:[(0,P.jsx)(`summary`,{children:i(`simple.own`)}),(0,P.jsx)(`div`,{className:`sv-roles`,children:Yt.map(n=>(0,P.jsxs)(`label`,{children:[(0,P.jsx)(`input`,{type:`color`,value:e.palette[n],onChange:e=>t(t=>({...t,palette:{...t.palette,[n]:e.target.value}}),{key:`pal-${n}`})}),(0,P.jsx)(`span`,{children:i(`role.${n}`)})]},n))})]})]}),(0,P.jsxs)(`section`,{children:[(0,P.jsxs)(`h3`,{children:[i(`simple.size`),` `,(0,P.jsxs)(`b`,{children:[u,` %`]})]}),(0,P.jsx)(`input`,{className:`sv-range`,type:`range`,min:`40`,max:`200`,value:u,"aria-label":i(`simple.size`),onChange:e=>p(+e.target.value)}),(0,P.jsx)(`div`,{className:`sv-sizes`,children:I.map(e=>(0,P.jsxs)(`button`,{"aria-pressed":Math.abs(u-e)<2,onClick:()=>p(e),children:[e,` %`]},e))})]}),(0,P.jsxs)(`div`,{className:`sv-go`,children:[(0,P.jsxs)(`button`,{className:`sv-download`,onClick:()=>jt(e,i),children:[(0,P.jsx)(Be,{name:`download`,size:20}),i(`start.download`)]}),(0,P.jsx)(`ol`,{className:`sv-howto`,children:[1,2,3].map(e=>(0,P.jsx)(`li`,{children:i(`howto.${e}`)},e))})]})]})]})}function Zt(e,t){let n=new Set;for(let r of t){let t=ce(e.tree,r);if(t){if(t.type===`el`)n.add(t);else for(let e of w(t.children))e.type===`el`&&n.add(e)}}return[...n]}var Qt=()=>globalThis.WidgetGarageRuntime,$t=(e,t)=>e.name||(e.type===`folder`?t(e.key||`folder.new`):t(`el.${Qt().PARTS[e.part]?.key}`));function en(e,t,n){e(e=>{let n=structuredClone(e);for(let e of t){let t=ce(n.tree,e);if(!t||t.locked)continue;let r=le(n.tree,e)?.children??n.tree;r.splice(r.indexOf(t),1)}return n}),n([])}var tn=()=>globalThis.WidgetGarageRuntime;function nn({design:e,change:t,t:n,onClose:r,onShow:i}){let a=(0,l.useRef)(null);(0,l.useEffect)(()=>{a.current.showModal()},[]);let o=(0,l.useMemo)(()=>Oe(e),[e]),s=(0,l.useMemo)(()=>(new Blob([At(e,n)]).size/1024).toFixed(0),[e,n]),c=e.settings;return(0,P.jsxs)(`dialog`,{ref:a,className:`export`,onClose:r,onCancel:r,"aria-labelledby":`exp-title`,children:[(0,P.jsxs)(`header`,{children:[(0,P.jsx)(`h3`,{id:`exp-title`,children:n(`exp.title`)}),(0,P.jsx)(`span`,{className:`sp`}),(0,P.jsx)(`button`,{className:`icon`,"aria-label":n(`exp.close`),onClick:()=>a.current.close(),children:(0,P.jsx)(Be,{name:`close`})})]}),(0,P.jsxs)(`div`,{className:`exbody`,children:[(0,P.jsxs)(`div`,{className:`row`,children:[(0,P.jsx)(`label`,{htmlFor:`e-name`,children:n(`props.name`)}),(0,P.jsx)(`input`,{id:`e-name`,type:`text`,maxLength:60,value:e.name,placeholder:tn().SETS[e.base]?.name||`Tacho`,onChange:e=>t(t=>({...t,name:e.target.value}),{key:`name`})})]}),(0,P.jsxs)(`div`,{className:`row`,children:[(0,P.jsx)(`label`,{htmlFor:`e-key`,children:n(`props.hotkey`)}),(0,P.jsxs)(`div`,{className:`ctl`,children:[(0,P.jsx)(`span`,{className:`val`,children:`Alt +`}),(0,P.jsx)(`input`,{id:`e-key`,className:`key`,type:`text`,maxLength:1,value:c.hotkey,onChange:e=>{let n=e.target.value.toUpperCase();/^[A-Z]$/.test(n)&&t(e=>({...e,settings:{...e.settings,hotkey:n}}))}})]})]}),(0,P.jsxs)(`div`,{className:`row`,children:[(0,P.jsx)(`label`,{children:n(`exp.size`)}),(0,P.jsxs)(`span`,{className:`val`,children:[s,` KB`]})]}),(0,P.jsx)(`h5`,{children:n(`exp.checks`)}),o.length===0?(0,P.jsxs)(`p`,{className:`ok`,children:[(0,P.jsx)(Be,{name:`check`,size:16}),n(`exp.ok`)]}):(0,P.jsx)(`ul`,{className:`checks`,children:o.map((t,r)=>{let o=ce(e.tree,t.id);return(0,P.jsxs)(`li`,{children:[(0,P.jsx)(Be,{name:`warn`,size:15}),(0,P.jsx)(`span`,{children:n(`check.${t.type}`,{part:o?$t(o,n):``})}),i&&(0,P.jsx)(`button`,{className:`link`,onClick:()=>{a.current.close(),i(t.id)},children:n(`exp.show`)})]},r)})}),o.length>0&&(0,P.jsx)(`p`,{className:`hint`,children:n(`exp.checksHint`)}),(0,P.jsxs)(`button`,{className:`primary big`,onClick:()=>jt(e,n),children:[(0,P.jsx)(Be,{name:`download`}),n(`foot.widget`)]}),(0,P.jsx)(`h5`,{children:n(`exp.steps`)}),(0,P.jsxs)(`ol`,{className:`steps small`,children:[(0,P.jsxs)(`li`,{children:[(0,P.jsx)(`span`,{className:`stepic`,children:(0,P.jsx)(Be,{name:`download`,size:24})}),(0,P.jsx)(`p`,{children:n(`howto.1`)})]}),(0,P.jsxs)(`li`,{children:[(0,P.jsx)(`span`,{className:`stepic`,children:(0,P.jsx)(Be,{name:`game`,size:24})}),(0,P.jsx)(`p`,{children:n(`howto.2`)})]}),(0,P.jsxs)(`li`,{children:[(0,P.jsx)(`span`,{className:`stepic`,children:(0,P.jsx)(Be,{name:`eyeOff`,size:24})}),(0,P.jsx)(`p`,{children:n(`howto.3`)})]})]})]})]})}var rn=()=>globalThis.WidgetGarageRuntime;function an({entry:e,store:t,api:n,t:r,langSelect:i}){let[a,o]=(0,l.useState)(e.design),s=(0,l.useRef)(e.design),c=(0,l.useRef)([]),u=(0,l.useRef)([]),d=(0,l.useRef)({key:null,t:0}),[,f]=(0,l.useState)(0),[p,m]=(0,l.useState)([]),[h,g]=(0,l.useState)(`set`),[_,v]=(0,l.useState)(null),[y,b]=(0,l.useState)(`16:9`),[x,ee]=(0,l.useState)(`game`),[te,ne]=(0,l.useState)(!1),[S,re]=(0,l.useState)(!0),[C,ae]=(0,l.useState)(!1),[oe,se]=(0,l.useState)(`select`),[w,le]=(0,l.useState)(ie),[T,E]=(0,l.useState)(null),[ue,de]=(0,l.useState)(!1),[D,O]=(0,l.useState)(!1),[k,fe]=(0,l.useState)(null),[pe,me]=(0,l.useState)(!0),[he,ge]=(0,l.useState)(null),[_e,ve]=(0,l.useState)(``),ye=p.filter(e=>ce(a.tree,e)),be=(0,l.useCallback)(e=>m(e),[]),A=(0,l.useCallback)((e,t={})=>{let n=s.current,r=typeof e==`function`?e(n):e;if(!r||r===n)return;let i=Date.now(),a=t.key&&d.current.key===t.key&&i-d.current.t<1500;t.commit!==!1&&!a&&(c.current.push(n),c.current.length>100&&c.current.shift(),u.current=[]),d.current={key:t.key||null,t:i},s.current=r,o(r)},[]);(0,l.useCallback)(()=>{c.current.push(s.current),c.current.length>100&&c.current.shift(),u.current=[],d.current={key:null,t:0},f(e=>e+1)},[]);let Se=(0,l.useCallback)(()=>{c.current.length&&(u.current.push(s.current),s.current=c.current.pop(),d.current={key:null,t:0},o(s.current))},[]),Ce=(0,l.useCallback)(()=>{u.current.length&&(c.current.push(s.current),s.current=u.current.pop(),o(s.current))},[]),we=(0,l.useRef)(e.design),M=a!==we.current,N=(0,l.useCallback)(()=>{n.update(e.id,s.current),we.current=s.current,me(e=>!e)},[e.id]),De=(0,l.useRef)(!1);De.current=M,(0,l.useEffect)(()=>{let e=e=>{De.current&&(e.preventDefault(),e.returnValue=``)};return n.setGuard(()=>!De.current||confirm(r(`msg.leaveUnsaved`))),addEventListener(`beforeunload`,e),()=>{removeEventListener(`beforeunload`,e),n.setGuard(null)}},[]);let Oe=n.home,ke=e=>{e!==a.theme&&(!j(a)||confirm(r(`msg.themeConfirm`)))&&A(xe(a,e))},Ae=()=>{let e=Ee(s.current,ye);A(e.design),be(e.ids)},je=()=>en(A,ye,be);(0,l.useEffect)(()=>{let e=e=>{let t=/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable,n=e.key.toLowerCase(),r=e.ctrlKey||e.metaKey;e.key===`Escape`?k?fe(null):T?E(null):_?v(null):t||be([]):t||D||(r&&n===`z`&&!e.shiftKey?(e.preventDefault(),Se()):r&&(n===`y`||n===`z`&&e.shiftKey)&&(e.preventDefault(),Ce()))};return addEventListener(`keydown`,e),()=>removeEventListener(`keydown`,e)});let Me=c.current.length>0,Ne=u.current.length>0;return(0,P.jsxs)(`div`,{className:`page editor is-simple`,onClick:()=>k&&fe(null),children:[(0,P.jsxs)(`header`,{className:`top`,children:[(0,P.jsx)(`button`,{className:`logo plain`,onClick:Oe,title:r(`nav.back`),children:(0,P.jsx)(`h1`,{children:(0,P.jsx)(Re,{label:`Widget Garage`,className:`logomark`})})}),(0,P.jsxs)(`button`,{className:`ghost`,onClick:Oe,children:[(0,P.jsx)(Be,{name:`back`,size:14}),r(`nav.back`)]}),(0,P.jsx)(`input`,{className:`dname`,type:`text`,maxLength:60,value:a.name,placeholder:Je(a),"aria-label":r(`props.name`),onChange:e=>A(t=>({...t,name:e.target.value}),{key:`name`})}),(0,P.jsxs)(`button`,{className:`saved ${M?`dirty`:`ok`}`,onClick:N,disabled:!M,title:`${r(`ed.save`)} (Ctrl+S)`,"aria-live":`polite`,children:[(0,P.jsx)(Be,{name:`check`,size:14}),r(M?`ed.save`:`ed.saved`)]}),(0,P.jsx)(`button`,{className:`icon`,onClick:Se,disabled:!Me,title:r(`tool.undo`),"aria-label":r(`tool.undo`),children:(0,P.jsx)(Be,{name:`undo`})}),(0,P.jsx)(`button`,{className:`icon`,onClick:Ce,disabled:!Ne,title:r(`tool.redo`),"aria-label":r(`tool.redo`),children:(0,P.jsx)(Be,{name:`redo`})}),(0,P.jsx)(`span`,{className:`sp`}),!1,(0,P.jsxs)(`button`,{className:`primary`,onClick:()=>O(!0),children:[(0,P.jsx)(Be,{name:`game`}),r(`ed.toGame`)]}),i]}),(0,P.jsx)(Xt,{design:a,change:A,onTheme:ke,sim:w,t:r}),k&&(()=>{let e=ce(a.tree,k.id);if(!e)return null;let t=rn().PARTS[e.part];return(0,P.jsxs)(`div`,{className:`ctxmenu`,role:`menu`,style:{left:k.x,top:k.y},onClick:e=>e.stopPropagation(),children:[rn().KINDS.includes(t.kind)&&(0,P.jsxs)(`button`,{role:`menuitem`,onClick:()=>{E({type:`swap`,kind:t.kind}),fe(null)},children:[(0,P.jsx)(Be,{name:`swap`,size:15}),r(`props.swap`)]}),(0,P.jsxs)(`button`,{role:`menuitem`,onClick:()=>{Ae(),fe(null)},children:[(0,P.jsx)(Be,{name:`copy`,size:15}),r(`props.duplicate`)]}),(0,P.jsxs)(`button`,{role:`menuitem`,onClick:()=>{A(Te(a,Zt(a,ye).map(e=>e.id))),fe(null)},children:[(0,P.jsx)(Be,{name:`palette`,size:15}),r(`props.adapt`)]}),(0,P.jsxs)(`button`,{role:`menuitem`,onClick:()=>{v(e.id),fe(null)},children:[(0,P.jsx)(Be,{name:`fit`,size:15}),r(`view.part`)]}),(0,P.jsxs)(`button`,{role:`menuitem`,onClick:()=>{A(e=>{let t=structuredClone(e);for(let e of Zt(t,ye))e.locked=!0;return t}),fe(null)},children:[(0,P.jsx)(Be,{name:`lock`,size:15}),r(`layers.lock`)]}),(0,P.jsxs)(`button`,{role:`menuitem`,className:`danger`,onClick:()=>{je(),fe(null)},children:[(0,P.jsx)(Be,{name:`trash`,size:15}),r(`props.delete`)]})]})})(),D&&(0,P.jsx)(nn,{design:a,change:A,t:r,onClose:()=>O(!1),onShow:void 0})]})}var on=()=>globalThis.WidgetGarageRuntime,sn=()=>{let e=location.hash.match(/^#\/edit\/([\w-]+)/);return e?{page:`edit`,id:e[1]}:{page:`start`}};function cn(){let[e,t]=(0,l.useState)(v),[n,r]=(0,l.useState)(sn),i=(0,l.useRef)(null),a=e.lang||m(),o=(0,l.useMemo)(()=>h(a),[a]);(0,l.useEffect)(()=>{y(e)},[e]),(0,l.useEffect)(()=>{let e=location.hash,t=()=>{location.hash!==e&&i.current&&!i.current()?history.replaceState(null,``,e):(e=location.hash,r(sn()))};return addEventListener(`hashchange`,t),()=>removeEventListener(`hashchange`,t)},[]),(0,l.useEffect)(()=>{document.documentElement.lang=a},[a]);let s=(0,l.useMemo)(()=>({create(e){let n={id:b(),updated:Date.now(),design:e};return t(e=>({...e,designs:[...e.designs,n]})),n.id},open(e){location.hash=`#/edit/${e}`},home(){location.hash=`#/`},update(e,n){t(t=>({...t,designs:t.designs.map(t=>t.id===e?{...t,design:n,updated:Date.now()}:t)}))},remove(e){t(t=>({...t,designs:t.designs.filter(t=>t.id!==e)}))},setGuard(e){i.current=e},setMode(e){t(t=>({...t,mode:e}))},setFavorites(e){t(t=>({...t,favorites:e}))},async importFile(e){try{let t=on().cleanDesign(JSON.parse(await e.text())),n=s.create(t);return s.open(n),!0}catch{return!1}}}),[]),c=(0,l.useCallback)(e=>t(t=>({...t,lang:e})),[]),u=(0,P.jsxs)(`label`,{className:`lang`,children:[(0,P.jsx)(`span`,{className:`sr`,children:o(`nav.lang`)}),(0,P.jsx)(`select`,{value:a,onChange:e=>c(e.target.value),children:d.map(e=>(0,P.jsx)(`option`,{value:e.code,children:e.name},e.code))})]}),f=n.page===`edit`?e.designs.find(e=>e.id===n.id):null;return n.page===`edit`&&f?(0,P.jsx)(an,{entry:f,store:e,api:s,t:o,lang:a,langSelect:u},f.id):(0,P.jsx)(qt,{store:e,api:s,t:o,lang:a,langSelect:u,missing:n.page===`edit`})}(0,u.createRoot)(document.getElementById(`root`)).render((0,P.jsx)(cn,{}));</script>
   <style rel="stylesheet" crossorigin>.nd{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark;--bg:#101215;--panel:#1b1e23;--line:#31363f;--dim:#a1a7b0;--acc:#ff7a1a;--fg:#f4f5f7;--inset:max(4.4vw,(100vw - 1640px)/2)}.nd *{box-sizing:border-box}.nd h1,.nd h2,.nd p{margin:0}.nd{background:var(--bg);color:var(--fg);font:14px/1.45 Segoe UI,system-ui,sans-serif}.nd button,.nd input,.nd select{font:inherit;color:inherit}.nd button,.nd select{cursor:pointer}.nd button{background:0 0;border:0;justify-content:center;align-items:center;gap:9px;padding:0;transition:background .15s,color .15s,border-color .15s;display:inline-flex}.nd button:focus-visible,.nd select:focus-visible,.nd input:focus-visible{outline-offset:3px;outline:2px solid #ffac6f}.nd button:hover{color:#fff}.nd button:disabled{opacity:.42;cursor:default}.nd svg.i{stroke:currentColor;fill:none;stroke-width:1.75px;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;width:19px;height:19px;display:block}.nd{min-height:100vh}.nd [hidden]{display:none!important}.nd .inner{padding-inline:var(--inset)}.nd header{background:#101216;border-bottom:1px solid #ffffff14;align-items:center;gap:clamp(20px,4.5vw,90px);height:74px;display:flex}.nd .brand{letter-spacing:-.9px;white-space:nowrap;gap:9px;font:italic 1000 21px/1 Arial Black,Segoe UI,sans-serif}.nd .brand b{color:var(--acc)}.nd .brand>svg{width:41px;height:30px}.nd .nav,.nd .tools,.nd .flex,.nd .opts,.nd .modes,.nd .theme,.nd .actions,.nd .ticker,.nd .paging,.nd .view,.nd .groups,.nd .right,.nd .filters,.nd .catalogtitle,.nd .toolbar,.nd .foot,.nd .label,.nd .modalhead{align-items:center;display:flex}.nd .nav{gap:clamp(17px,2.1vw,42px);height:100%}.nd .nav button{color:#a6abb4;white-space:nowrap;height:100%;font-size:14px;font-weight:600;position:relative}.nd .nav button[aria-pressed=true],.nd .nav button:hover{color:#fff}.nd .nav button[aria-pressed=true]:after{content:"";background:var(--acc);height:3px;position:absolute;inset:auto 0 0}.nd .num{color:#c3c6cd;background:#292d34;border-radius:6px;justify-content:center;align-items:center;min-width:22px;height:21px;padding-inline:6px;font:600 12px/1 Segoe UI;display:inline-flex}.nd .tools{white-space:nowrap;gap:20px;margin-left:auto}.nd .btn{background:#202329;border:1px solid #3b4048;border-radius:8px;height:40px;padding:0 16px;font-weight:600}.nd .btn:hover,.nd .small:hover,.nd .modes button:hover,.nd .filter:hover,.nd .theme button:hover{background:#32363e;border-color:#626975}.nd .small{border-radius:8px;width:38px;height:38px}.nd option{background:#16191e}.nd .tools .help{color:#b4bac2;width:25px}.nd .stage{isolation:isolate;background:#080b0f;border-bottom:1px solid #292d33;height:clamp(348px,26.5vw,470px);position:relative;overflow:hidden}.nd .stage:before,.nd .stage:after{content:"";z-index:-1;position:absolute;inset:0}.nd .stage:before{background:var(--scene) center 51%/cover no-repeat}.nd .stage:after{background:linear-gradient(90deg,#080a0efa 0%,#080a0ed6 15%,#080a0e1a 41%,#0000 60%,#080b104d 71%,#080b10b0 100%),linear-gradient(#070a0f33,#0000 20% 69%,#07090ecc)}.nd .copy{left:var(--inset);width:32%;max-width:530px;position:absolute;top:49%;transform:translateY(-50%)}.nd .label{color:#ff8b38;letter-spacing:2.1px;text-transform:uppercase;gap:11px;font-size:11.5px;font-weight:750}.nd .slashes{background:repeating-linear-gradient(90deg,var(--acc) 0 5px,transparent 5px 9px);width:25px;height:13px;margin-left:3px;display:inline-block;transform:skew(-22deg)}.nd h1{letter-spacing:.4px;text-transform:uppercase;transform-origin:0 100%;white-space:nowrap;text-shadow:0 2px 14px #0005;width:max-content;max-width:none;margin:13px 0 11px;font:clamp(48px,4.28vw,84px)/1.07 Impact,Arial Narrow,sans-serif;transform:skew(-9deg)}.nd .copy p{color:#d0d4da;text-wrap:pretty;max-width:min(24.5vw,375px);font-size:clamp(14px,1vw,17px);line-height:1.5}.nd .theme{flex-wrap:wrap;gap:9px;margin:21px 0 26px}.nd .theme button{color:#c5cad1;background:#14171dc9;border:1px solid #ffffff3b;border-radius:7px;gap:7px;padding:7px 12px 8px;font-size:13px;font-weight:550;line-height:18px}.nd .theme [aria-pressed=true]{color:#fff;border-color:var(--acc);background:#3c251a99}.nd .dot{background:var(--color);border-radius:50%;flex:none;width:12px;height:12px;display:inline-block;box-shadow:inset 0 0 0 1px #fff3}.nd .actions{gap:10px}.nd .primary{background:var(--acc);color:#110f0d;border:0;gap:20px;height:47px;padding:0 23px;font-size:15px;font-weight:700}.nd .primary:hover{color:#0a0c0f;background:#ff943e}.nd .actions .save{background:#16191bbd;border-color:#ffffff40;width:47px;height:47px;padding:0}.nd .actions .save:hover{background:#34373c}.nd .save[aria-pressed=true] .i{fill:var(--acc);color:var(--acc)}.nd .save .i{width:21px;height:21px}.nd .display{right:var(--inset);filter:drop-shadow(0 6px 12px #000b);width:26.8%;height:72%;top:12%;position:absolute!important}.nd .paging,.nd .view{gap:10px;position:absolute;bottom:19px}.nd .paging{gap:17px;left:50%;transform:translate(-50%)}.nd .view{right:var(--inset);color:#e4e6ed}.nd .glass{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;background:#101419ac;border:1px solid #ffffff36;border-radius:50%;width:34px;height:34px}.nd .glass:hover{background:#383d45}.nd .glass .i{width:17px;height:17px}.nd .ticker{letter-spacing:1.6px;font-variant-numeric:tabular-nums;gap:9px;font:600 13px/1 Segoe UI}.nd .ticker em{background:#d1d2d3;width:1px;height:12px;transform:skew(-19deg)}.nd .ticker span{color:#b5b8bf}.nd .live{letter-spacing:1.4px;align-items:center;gap:7px;margin-right:5px;font-size:11px;font-weight:700;display:flex}.nd .live:before{content:"";background:#76e5ac;border-radius:50%;width:7px;height:7px;box-shadow:0 0 9px #56eb9d6b}.nd .live.off:before{box-shadow:none;background:#999}.nd .stage.big{z-index:20;height:100dvh;position:fixed;inset:0}.nd .big:before{background-size:cover}.nd .big .copy,.nd .big .paging{display:none}.nd .big .display{width:44%;height:70%;top:20%;right:5%}.nd .big:after{background:linear-gradient(#0000 60%,#000a)}.nd main{padding-top:32px;padding-bottom:24px}.nd .toolbar,.nd .filters,.nd .foot,.nd .modalhead{justify-content:space-between;gap:14px}.nd .catalogtitle{gap:12px}.nd .catalogtitle .num{color:#c2c8ce;min-width:30px;height:25px;font-size:13px}.nd h2{letter-spacing:-.85px;font-size:28px;font-weight:720;line-height:1.2}.nd .right{gap:12px}.nd .search{color:#9da3ad;background:#181b20;border:1px solid #34383f;border-radius:8px;align-items:center;gap:9px;width:clamp(190px,17vw,310px);height:40px;padding:0 12px;display:flex}.nd .search:focus-within{border-color:var(--acc)}.nd .search input{color:#f5f6fa;background:0 0;border:none;outline:none;width:100%;min-width:0;padding:0;font-size:14px}.nd .search input::placeholder{color:#959ba6}.nd .search .i{width:17px}.nd .modes{background:#181b20;border:1px solid #34383f;border-radius:8px;gap:3px;padding:3px}.nd .modes button{color:#9299a4;border-radius:5px;width:34px;height:32px}.nd .modes .i{width:17px}.nd .modes button[aria-pressed=true]{color:#fff;background:#373d45}.nd .filters{margin:20px 0 19px}.nd .groups{flex-wrap:wrap;gap:9px}.nd .filter{color:#b9bec7;white-space:nowrap;background:#1a1d22;border:1px solid #30343b;border-radius:7px;padding:7px 15px;font-size:13px;font-weight:600}.nd .filter[aria-pressed=true]{color:#ff923f;background:#ff7a1a1c;border-color:#ba5b1d}.nd .blank{color:#d0d4dc;white-space:nowrap;gap:7px;font-size:14px;font-weight:600}.nd .blank .i{color:var(--acc);width:18px}.nd .blank:hover{color:var(--acc)}.nd .grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;display:grid}.nd .card{--tone:#adb6c5;background:var(--panel);border:1px solid #2d323a;border-radius:12px;min-width:0;transition:border-color .15s,background-color .15s;position:relative;overflow:hidden}.nd .card:hover{border-color:#69737f}.nd .card.chosen{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.nd .card .pick{text-align:left;width:100%;display:block}.nd .pick:focus-visible{outline-offset:-4px}.nd .picture{isolation:isolate;background:radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--tone) 12%,#171a20),transparent 82%),linear-gradient(120deg,#1d2027,#15181e);height:clamp(157px,11.8vw,218px);display:block;position:relative;overflow:hidden}.nd .picture:after{content:"";z-index:-1;background-image:radial-gradient(#fff1 .8px,#0000 .95px);background-size:13px 13px;position:absolute;inset:0;-webkit-mask-image:linear-gradient(110deg,#0008,#0000 45%,#0007);mask-image:linear-gradient(110deg,#0008,#0000 45%,#0007)}.nd .thumb{filter:drop-shadow(0 5px 6px #0005);transition:transform .2s;display:block;inset:11px 15px 6px;position:absolute!important}.nd .card:hover .thumb{transform:scale(1.035)}.nd .card>.save,.nd .menu{color:#a9afb9;z-index:2;background:#12151a44;border-radius:7px;width:31px;height:31px;position:absolute;top:8px;right:8px}.nd .card>.save:hover,.nd .menu:hover{color:#fff;background:#353a42}.nd .card>.save .i{width:17px;height:17px}.nd .check{background:var(--acc);color:#121417;border-radius:50%;place-items:center;width:21px;height:21px;display:grid;position:absolute;top:13px;left:13px}.nd .check .i{stroke-width:3px;width:14px;height:14px}.nd .meta{border-top:1px solid #ffffff0f;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px 15px;display:flex}.nd .meta strong{letter-spacing:-.2px;overflow-wrap:anywhere;font-size:15px;font-weight:650;line-height:1.3;display:block}.nd .meta small{color:#9ba2ad;margin-top:3px;font-size:12px;line-height:1.3;display:block}.nd .dots{gap:4px;display:flex}.nd .dots .dot{width:10px;height:10px}.nd .list{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.nd .list .pick{align-items:center;display:flex}.nd .list .picture{flex-shrink:0;width:32%;height:109px}.nd .list .meta{border:none;flex:1;min-width:0;padding-right:50px}.nd .list .save,.nd .list .menu{top:calc(50% - 15px)}.nd .nothing{text-align:center;color:#bdc4cd;grid-column:1/-1;padding:55px 20px}.nd .nothing button{margin:18px auto 0}.nd .foot{color:#9ca4af;border-top:1px solid #2a2e36;margin-top:42px;padding:23px 0}.nd .foot button{font-weight:600}.nd .foot span{letter-spacing:.8px;font-size:12px}.nd .modalhead{margin-bottom:20px}.nd dialog{color:inherit;background:#1b1e24;border:1px solid #3e424b;border-radius:15px;width:min(460px,92vw);padding:25px;box-shadow:0 26px 80px #0009}.nd dialog::backdrop{-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);background:#030409b0}.nd dialog h2{font-size:23px}.nd dialog ol{padding-left:23px;line-height:1.65}.nd dialog li{margin:13px 0;padding-left:6px}.nd dialog li::marker{color:var(--acc);font-weight:700}.nd dialog .item{border-radius:6px;justify-content:flex-start;width:100%;padding:12px}.nd dialog .item:hover{background:#ffffff0b}.nd dialog input{background:#11141a;border:1px solid #494e55;border-radius:7px;width:100%;margin:0 0 16px;padding:12px}@media (width>=1850px){.nd .grid:not(.list){grid-template-columns:repeat(6,minmax(0,1fr))}.nd .stage:before{background-size:1850px}.nd .stage:after{background:linear-gradient(90deg,#090b10 0%,#0000 44% 56%,#090b10),linear-gradient(#0000 69%,#07090ecc)}}@media (width<=1250px){.nd{--inset:3.5vw}.nd .grid:not(.list){grid-template-columns:repeat(4,minmax(0,1fr))}.nd .nav{gap:20px}.nd header{gap:30px}.nd .brand{font-size:18px}.nd .tools{gap:14px}.nd .picture{height:166px}.nd .theme{gap:6px;margin:17px 0 21px}.nd .theme button{padding:6px 9px}.nd .copy{width:35%}.nd .copy p{max-width:29vw}.nd .stage:after{background:linear-gradient(90deg,#090b10 0%,#090b10d4 19%,#0000 49%,#080b100f 64%,#080b10bf 100%),linear-gradient(#0000 69%,#07090ecc)}}@media (width<=1050px){.nd header{gap:20px}.nd .tools .btn{width:40px;padding:0}.nd .tools .btn span,.nd .nav .i{display:none}.nd .nav button{font-size:13px}.nd .nav{gap:15px}.nd .theme button{padding:6px;font-size:12px}.nd .grid{gap:13px}.nd .meta{padding:13px}.nd .theme{margin:15px 0}.nd .copy{width:40%}.nd h1{font-size:46px}.nd .copy p{max-width:32vw}.nd .stage:before{background-size:cover}.nd .stage{height:325px}.nd .picture{height:146px}.nd .dots{gap:3px}.nd .dots .dot{width:8px;height:8px}}@media (width<=850px){.nd .grid:not(.list){grid-template-columns:repeat(3,minmax(0,1fr))}.nd header{flex-wrap:wrap;align-content:space-between;gap:0;height:108px;padding-top:12px}.nd .nav{flex-basis:100%;order:3;gap:26px;height:46px}.nd .nav .i{display:block}.nd .tools .btn{width:auto;padding:0 12px}.nd .tools .btn span{display:inline}.nd .stage{height:314px}.nd .copy p{max-width:37vw;font-size:13px}.nd .copy{width:45%}.nd .stage:before{background-position:44%}.nd .stage:after{background:linear-gradient(90deg,#090b10f7,#090b10b3 30%,#0000 60%,#080b10aa),linear-gradient(#0000 69%,#07090ecc)}.nd .display{width:32%;top:11%;right:2%}.nd .view,.nd .paging{bottom:12px}.nd h1{font-size:42px}.nd .groups{gap:6px}.nd .filter{padding:7px 10px}.nd .list{grid-template-columns:1fr}.nd .blank{font-size:13px}.nd .primary{height:42px;padding:0 15px;font-size:14px}.nd .actions .save{width:42px;height:42px}.nd h2{font-size:24px}.nd .filters{margin:16px 0}.nd .toolbar{flex-wrap:wrap}.nd .meta strong{font-size:14px}}@media (width<=650px){.nd{--inset:4vw}.nd .brand{gap:5px;font-size:16px}.nd .brand>svg{width:31px}.nd .tools{gap:12px}.nd .tools .btn{width:35px;height:35px;padding:0}.nd .tools .btn span,.nd .tools .help,.nd .nav .i{display:none}.nd .nav{justify-content:space-between;gap:6px}.nd .nav button{gap:5px}.nd .num{min-width:17px;height:18px;padding:0 4px;font-size:11px}.nd header{height:101px}.nd .grid:not(.list){grid-template-columns:repeat(2,minmax(0,1fr))}.nd .stage{height:425px}.nd .stage:before{background-position:64% 48%;background-size:cover;height:58%}.nd .stage:after{background:linear-gradient(#0000 34%,#0e1116 56% 100%),linear-gradient(90deg,#0000 46%,#0b0d1280)}.nd .copy{width:92%;max-width:none;top:auto;bottom:20px;transform:none}.nd .copy p{display:none}.nd .label{letter-spacing:1.65px;font-size:10px}.nd .copy h1{margin:8px 0 12px;font-size:39px}.nd .theme{gap:8px;margin:11px 0 16px}.nd .theme button{padding:6px 10px}.nd .paging{left:auto;right:var(--inset);gap:6px;bottom:152px;transform:none}.nd .ticker{display:none}.nd .view{top:13px;bottom:auto;left:var(--inset);gap:6px;right:auto}.nd .view .live{display:none}.nd .glass{width:32px;height:32px}.nd .display{width:46%;height:36%;top:10%;right:2%}.nd .actions .primary{flex:1}.nd .big .display{width:80%;height:45%;top:40%}.nd .big:before{background-position:52%;height:100%}.nd main{padding-top:22px}.nd .toolbar{grid-template-columns:1fr auto;gap:15px;display:grid}.nd .catalogtitle{gap:8px}.nd .catalogtitle h2{font-size:22px}.nd .catalogtitle .num{min-width:23px;height:21px;font-size:12px}.nd .right{grid-area:2/1/auto/-1}.nd .search{flex:1}.nd .filters{margin:12px 0 17px}.nd .groups{scrollbar-width:none;flex-wrap:nowrap;max-width:100%;padding-block:3px;overflow-x:auto}.nd .filter{font-size:12px}.nd .blank{gap:3px;font-size:12px}.nd .grid{gap:11px}.nd .meta{padding:10px 11px}.nd .dots{display:none}.nd .meta small{font-size:11px}.nd .picture{height:clamp(123px,34vw,190px)}.nd .thumb{inset:18px 7px 3px}.nd .card>.save,.nd .menu{background:0 0;width:27px;height:27px;top:4px;right:4px}.nd .check{width:17px;height:17px;top:9px;left:9px}.nd .foot span{display:none}.nd .foot{justify-content:center}.nd .list .picture{width:36%}.nd .list .meta{padding-left:16px}.nd .list .thumb{inset:5px}.nd .list .check{top:4px;left:4px}}@media (prefers-reduced-motion:reduce){.nd *{transition:none!important}}@media (width<=650px){.nd .groups{flex-wrap:wrap;gap:5px;width:100%;overflow:visible}.nd .filter{flex:auto;padding:7px 9px}.nd .theme{gap:5px}.nd .theme button{padding:6px 8px}.nd .copy:has(.theme button:nth-child(4)) .theme button{gap:4px;padding:6px 7px}.nd .copy:has(.theme button:nth-child(5)) .theme{scrollbar-width:none;flex-wrap:nowrap;overflow-x:auto}.nd .paging{bottom:155px}}@media (width<=374px){.nd .filter{padding:6px 5px;font-size:11.5px}.nd .groups{gap:4px}.nd .theme button{font-size:11.5px}.nd .copy:has(.theme button:nth-child(4)) .theme button{padding:6px 4px}.nd .nav button{font-size:12px}.nd .brand{font-size:15px}.nd .tools{gap:9px}.nd .blank{font-size:11px}.nd .catalogtitle h2{font-size:19px}}@media (width>=651px) and (width<=1220px){.nd .copy p{-webkit-line-clamp:3;-webkit-box-orient:vertical;display:-webkit-box;overflow:hidden}.nd .copy:has(.theme button:nth-child(5)) .theme{margin:10px 0}.nd .copy:has(.theme button:nth-child(5)) p{-webkit-line-clamp:2}}.nd .stage{left:0;right:0;top:var(--top,74px);z-index:70;position:fixed}.nd .stage:not(.measuring){height:var(--sh)}.nd .stage-spacer{height:calc(var(--h0) + var(--cb,0px) + 22px)}.nd .stage .copy{transform:translateY(-50%) scale(calc(1 - .22 * var(--p,0)));transform-origin:0}.nd .stage .copy .label,.nd .stage .desc{opacity:calc(1 - 2.2 * var(--p,0));max-height:calc((1 - var(--p,0)) * 90px);overflow:hidden}.nd .stage .paging,.nd .stage .view{opacity:calc(1 - 2.5 * var(--p,0))}.nd .stage.slim .paging,.nd .stage.slim .view,.nd .stage.slim .label,.nd .stage.slim .desc{pointer-events:none;visibility:hidden}.nd .stage .display{height:calc(72% + 14% * var(--p,0));top:calc(12% - 5% * var(--p,0))}.nd .stage:after{opacity:calc(1 - .25 * var(--p,0))}.nd .stage.slim{cursor:pointer}.nd .stage.big{height:100dvh;top:0}.nd .catbar{left:0;right:0;top:calc(var(--top,74px) + var(--sh));z-index:69;padding:0 var(--inset);background:linear-gradient(#0c0f14,#101216);border-bottom:1px solid #ffffff14;position:fixed;box-shadow:0 10px 22px -10px #000d}.nd .catbar .filters{margin:0;padding:11px 0}.nd .toolbar{margin-bottom:22px}.nd .paging{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);background:#0b0e13cc;border:1px solid #ffffff1f;border-radius:999px;gap:14px;padding:6px;bottom:22px}.nd .paging .glass{background:var(--acc);color:#111;border:0;width:46px;height:46px;transition:transform .15s,background .15s;box-shadow:0 4px 14px #ff7a1a55}.nd .paging .glass:hover{background:#ff9440;transform:scale(1.08)}.nd .paging .glass .i{stroke-width:2.6px;width:22px;height:22px}.nd .paging .ticker{color:#fff;justify-content:center;min-width:64px;font-size:14px;display:flex}.nd .actions .primary,.nd .actions .ghost{white-space:nowrap}.nd .actions .ghost{color:#fff;background:#ffffff14;border:1px solid #fff3;border-radius:8px;gap:10px;height:47px;padding:0 18px;font-weight:600}.nd .actions .ghost:hover{background:#ffffff24}.nd .error{color:#ffb4a8;margin:0 0 16px}.nd .howto ol{grid-template-columns:repeat(3,1fr);gap:18px;margin:16px 0 0;padding:0;list-style:none;display:grid}.nd .howto li{background:var(--panel);color:#c9ced6;border:1px solid #2d323a;border-radius:12px;padding:18px}.nd .howto li b{color:var(--acc);margin-bottom:6px;font-size:20px;display:block}.nd .howto h2{margin-top:40px;font-size:22px}.nd .dropzone{z-index:200;color:#fff;border:3px dashed var(--acc);background:#000b;place-items:center;font-size:20px;display:grid;position:fixed;inset:0}.nd .thumb .hudview,.nd .display .hudview{position:absolute;inset:0}@media (prefers-reduced-motion:reduce){.nd .paging .glass:hover{transform:none}}@media (width<=850px){.nd .howto ol{grid-template-columns:1fr}}.nd .tools{background:0 0;border:0;flex-direction:row;width:auto;height:auto;padding:0;position:static}.nd .tools .btn{gap:8px;width:auto;padding:0 14px}.nd .tools .help{display:inline-flex}.nd .tools .lang select{color:#fff;background:#202329;border:1px solid #3b4048;border-radius:8px;height:40px;padding:0 10px}.nd .copy .theme{box-shadow:none;background:0 0;border:0;padding:0}.nd .brand .logo{width:auto;height:36px}@media (width<=650px){.nd .brand .logo{height:30px}}@media (width<=1050px){.nd .actions{flex-wrap:wrap}.nd .actions .primary,.nd .actions .ghost{gap:10px;padding:0 14px}}@media (width>=651px) and (width<=1050px){.nd .stage .display{width:36%;right:2%}.nd .paging{left:auto;right:var(--inset);bottom:14px;transform:none}.nd .view{top:10px;bottom:auto;right:var(--inset)}.nd .view .live{display:none}.nd .view .glass{width:30px;height:30px}.nd .stage .display{top:calc(16% - 5% * var(--p,0));height:calc(68% + 14% * var(--p,0))}}.sv{color:#f4f5f7;background:#101215;flex:1;grid-template-columns:minmax(0,1fr) 380px;min-height:0;display:grid}.sv-stage{aspect-ratio:16/9;background:#080b0f;border:1px solid #2d323a;border-radius:14px;align-self:center;max-height:calc(100% - 44px);margin:22px;position:relative;overflow:hidden}.sv-panel{background:#14171c;border-left:1px solid #ffffff14;flex-direction:column;gap:24px;padding:24px 24px 20px;display:flex;overflow:auto}.sv-panel h2{text-transform:uppercase;letter-spacing:.4px;margin:0;font:34px/1.05 Impact,Arial Narrow,sans-serif;transform:skew(-9deg)}.sv-panel h3{letter-spacing:1.8px;text-transform:uppercase;color:#ff8b38;justify-content:space-between;margin:0 0 10px;font-size:12px;font-weight:750;display:flex}.sv-panel h3 b{color:#fff;letter-spacing:0;font-size:14px}.sv-panel button{font:inherit;color:#c9ced6;cursor:pointer;background:#1b1e23;border:1px solid #31363f;border-radius:10px;transition:border-color .15s,background .15s}.sv-panel button:hover{color:#fff;border-color:#626975}.sv-panel button[aria-pressed=true]{color:#fff;background:#3c251a99;border-color:#ff7a1a;box-shadow:0 0 0 1px #ff7a1a}.sv-panel button:focus-visible{outline-offset:2px;outline:2px solid #ffac6f}.sv-chars{grid-template-columns:repeat(3,1fr);gap:8px;display:grid}.sv-chars button{flex-direction:column;align-items:center;gap:6px;padding:12px 6px;font-size:13px;font-weight:600;display:flex}.sv-colors{grid-template-columns:repeat(3,1fr);gap:8px;display:grid}.sv-colors button{flex-direction:column;align-items:center;gap:7px;padding:10px 6px;font-size:12.5px;font-weight:600;display:flex}.sv-chip{background:conic-gradient(var(--a) 0 25%,var(--b) 0 50%,var(--c) 0 75%,var(--d) 0);border-radius:50%;width:42px;height:42px;box-shadow:inset 0 0 0 2px #0006,0 0 0 1px #fff2}.sv-range{accent-color:#ff7a1a;width:100%}.sv-sizes{gap:6px;margin-top:10px;display:flex}.sv-sizes button{flex:1;padding:7px 0;font-size:12.5px;font-weight:600}.sv-go{flex-direction:column;gap:14px;margin-top:auto;display:flex}.sv-panel .sv-download{color:#110f0d;background:#ff7a1a;border:0;justify-content:center;align-items:center;gap:10px;height:52px;font-size:16px;font-weight:750;display:flex}.sv-panel .sv-download:hover{color:#0a0c0f;background:#ff943e}.sv-howto{color:#a1a7b0;margin:0;padding-left:20px;font-size:12.5px;line-height:1.5}.sv-howto li::marker{color:#ff7a1a;font-weight:700}@media (width<=900px){.sv{grid-template-columns:1fr;overflow:auto}.sv-panel{border-top:1px solid #ffffff14;border-left:0}}@media (prefers-reduced-motion:reduce){.sv-panel button{transition:none}}.sv-view{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);background:#0b0e13cc;border:1px solid #ffffff1f;border-radius:9px;gap:3px;padding:3px;display:flex;position:absolute;top:12px;right:12px}.sv-view button{color:#b9bec7;cursor:pointer;background:0 0;border:0;border-radius:6px;padding:6px 12px;font:600 12.5px Segoe UI,system-ui,sans-serif}.sv-view button[aria-pressed=true]{color:#111;background:#ff7a1a}.sv-own{margin-top:10px}.sv-own summary{cursor:pointer;color:#c9ced6;padding:6px 0;font-size:13px;font-weight:600}.sv-own summary:hover{color:#fff}.sv-roles{grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px;display:grid}.sv-roles label{color:#c9ced6;cursor:pointer;background:#1b1e23;border:1px solid #31363f;border-radius:8px;align-items:center;gap:8px;padding:5px 8px;font-size:13px;display:flex}.sv-roles input{cursor:pointer;background:0 0;border:0;width:28px;height:22px;padding:0}:root{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark;--bg:#121417;--panel:#1b1e23;--panel2:#23272e;--line:#31363f;--txt:#e6e8eb;--dim:#8b929c;--acc:#ff7a1a;--sel:#2d4f7a;--danger:#ff6b5b;--ok:#6fdc8c}*{box-sizing:border-box;margin:0}html,body,#root{height:100%}body{background:var(--bg);color:var(--txt);font:13px/1.4 Segoe UI,system-ui,sans-serif;overflow:hidden}button,input,select{font:inherit;color:inherit}button{background:var(--panel2);border:1px solid var(--line);cursor:pointer;border-radius:6px;justify-content:center;align-items:center;gap:6px;padding:6px 12px;display:inline-flex}button:hover:not(:disabled){border-color:var(--acc)}button:disabled{opacity:.4;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}button.primary{background:var(--acc);border-color:var(--acc);color:#111;font-weight:600}button.primary:hover:not(:disabled){filter:brightness(1.08)}button.big{padding:10px 16px;font-size:14px}button.icon{width:30px;height:30px;padding:4px}button.ghost{color:var(--dim);background:0 0;border-color:#0000}button.link{color:var(--acc);text-underline-offset:2px;background:0 0;border:0;padding:0;text-decoration:underline}button.small{padding:2px 8px;font-size:12px}button.danger:hover:not(:disabled){border-color:var(--danger);color:var(--danger)}input[type=text],input[type=number],input[type=search],select{background:var(--panel2);border:1px solid var(--line);border-radius:6px;min-width:0;padding:4px 8px}input[type=range]{accent-color:var(--acc);min-width:0}input[type=color]{border:1px solid var(--line);background:var(--panel2);cursor:pointer;border-radius:5px;width:30px;height:24px;padding:1px}input[type=checkbox]{accent-color:var(--acc)}.sr{clip-path:inset(50%);width:1px;height:1px;position:absolute;overflow:hidden}.sp{flex:1}.hint{color:var(--dim);font-size:11px}.error{color:var(--danger)}.tag{background:var(--panel2);border:1px solid var(--line);color:var(--dim);border-radius:9px;padding:1px 7px;font-size:11px;display:inline-block}.seg{border:1px solid var(--line);border-radius:6px;display:inline-flex;overflow:hidden}.seg button{background:var(--panel2);border:0;border-radius:0;padding:5px 12px}.seg button+button{border-left:1px solid var(--line)}.seg button.on{background:var(--sel);color:#fff}.seg.small button{padding:2px 8px;font-size:12px}.check{cursor:pointer;align-items:center;gap:6px;padding:3px 0;display:flex}.val{color:var(--dim);white-space:nowrap}.page{flex-direction:column;height:100%;display:flex}header.top{border-bottom:1px solid var(--line);background:var(--panel);flex:none;align-items:center;gap:10px;height:48px;padding:0 14px;display:flex}.logo,.logo h1{letter-spacing:.04em;white-space:nowrap;font-size:16px;font-weight:700}.logo b{color:var(--acc)}.logo.plain{background:0 0;border:0;padding:0}.lang select{padding:4px 6px}.dname{width:210px;font-weight:600;background:0 0!important;border-color:#0000!important}.dname:hover,.dname:focus{border-color:var(--line)!important;background:var(--panel2)!important}.saved{color:var(--dim);align-items:center;gap:4px;min-width:90px;font-size:12px;display:inline-flex}.saved.ok{color:var(--ok);background:0 0;border-color:#0000}.saved.dirty{color:var(--acc);border:1px solid var(--acc);cursor:pointer;border-radius:6px;padding:3px 8px}.start{overflow:hidden}.startmain{flex:1;padding:26px 32px 48px;overflow:auto}.startmain>section{max-width:1400px;margin:0 auto 30px}.hero h2{margin-bottom:4px;font-size:24px}.hero .lead{color:var(--dim);max-width:760px}.hero .error{margin-top:10px}h3.sec{text-transform:uppercase;letter-spacing:.1em;color:var(--dim);margin-bottom:12px;font-size:13px;font-weight:600}.sechead{align-items:center;gap:8px;margin-bottom:12px;display:flex}.sechead h3.sec{margin:0}.sechead input{width:200px}.grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;display:grid}.grid.big{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;flex-direction:column;transition:border-color .15s,translate .15s;display:flex;overflow:visible}.card:hover{border-color:var(--acc);translate:0 -2px}.card{position:relative}.card:has(.menu){z-index:40}.card .thumb{background:#0b0c0e;border:0;border-radius:10px 10px 0 0;width:100%;height:170px;padding:0;display:block;position:relative;overflow:hidden}.card.big .thumb{height:210px}.card .info{gap:4px;padding:10px 14px 12px;display:grid}.card h3{text-overflow:ellipsis;white-space:nowrap;font-size:15px;overflow:hidden}.card .meta{color:var(--dim);font-size:12px}.card .row1{align-items:center;gap:6px;display:flex}.card .row1 h3{flex:1}.card .tags{flex-wrap:wrap;gap:4px;display:flex}.card.blank .thumb{color:var(--dim);background:repeating-linear-gradient(45deg,#1b1e23 0 12px,#202329 12px 24px);place-items:center;display:grid}.card.blank:hover .thumb{color:var(--acc)}.themes{flex-wrap:wrap;gap:6px;margin-top:4px;display:flex}.theme{background:var(--panel2);border-radius:8px;padding:3px}.theme.on{border-color:var(--acc);background:#2b2219}.theme.labeled{flex-direction:column;gap:2px;min-width:62px;padding:4px 6px;font-size:11px}.menuwrap{position:relative}.menu{z-index:30;background:var(--panel2);border:1px solid var(--line);border-radius:8px;min-width:190px;padding:4px;display:grid;position:absolute;top:32px;right:0;box-shadow:0 8px 24px #00000080}.menu button,.ctxmenu button{background:0 0;border:0;border-radius:5px;justify-content:flex-start;padding:6px 10px}.menu button:hover,.ctxmenu button:hover{background:var(--sel)}.none{color:var(--dim)}.steps{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;padding:0;list-style:none;display:grid}.steps li{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:70px;padding:14px 14px 14px 64px;position:relative}.steps .stepic{background:var(--panel2);width:38px;height:38px;color:var(--acc);border-radius:50%;place-items:center;display:grid;position:absolute;top:14px;left:14px}.steps b{color:var(--dim);font-size:11px}.steps.small li{min-height:50px;padding:10px 10px 10px 50px}.steps.small .stepic{width:30px;height:30px;top:10px;left:10px}.howto .hint{margin-top:10px}.dropzone{z-index:50;border:2px dashed var(--acc);color:var(--acc);pointer-events:none;background:#121417e0;border-radius:14px;place-content:center;justify-items:center;gap:10px;font-size:16px;display:grid;position:fixed;inset:12px}.hudview{position:absolute;inset:0;overflow:hidden}.pic{background-size:100% 100%;position:absolute}.pic.bg-checker,.work .pic.bg-checker{background:repeating-conic-gradient(#2a2e34 0 25%, #23262b 0 50%) 0 0 / 16px 16px}.pic.bg-none{background:0 0}.hudroot{position:absolute;inset:0}.hudroot svg{pointer-events:none}.hudroot.editable svg>*{pointer-events:visiblePainted;cursor:move}.editor .body{flex:1;grid-template-columns:52px 1fr 310px;min-height:0;display:grid}.tools{background:var(--panel);border-right:1px solid var(--line);flex-direction:column;align-items:center;gap:6px;padding:8px 0;display:flex}.tools button{width:38px;height:38px;padding:0}.tools button.on{border-color:var(--acc);color:var(--acc)}.tools hr{border:0;border-top:1px solid var(--line);width:28px;margin:2px 0}.center{grid-template-rows:1fr auto;min-width:0;min-height:0;display:grid;position:relative}.work{touch-action:none;-webkit-user-select:none;user-select:none;background:#0b0c0e;position:relative;overflow:hidden}.work.tool-pan,.work.panning,.work.readonly{cursor:grab}.work.panning{cursor:grabbing}.work .stage{box-shadow:0 0 0 1px var(--line), 0 10px 40px #0009}.gridlines{pointer-events:none;background-image:linear-gradient(#ffffff17 1px,#0000 1px),linear-gradient(90deg,#ffffff17 1px,#0000 1px);position:absolute;inset:0}.overlay{pointer-events:none;position:absolute;top:0;left:0;overflow:visible}.overlay .selbox{fill:none;stroke:var(--acc);stroke-width:1.5px}.overlay .selbox.locked{stroke:var(--dim);stroke-dasharray:4 3}.overlay .groupbox{fill:none;stroke:var(--acc);stroke-width:1px;stroke-dasharray:5 4}.overlay .handle{fill:var(--acc);stroke:#111;pointer-events:all;cursor:nwse-resize}.overlay .marquee{fill:#2d4f7a40;stroke:#6ea0de;stroke-dasharray:4 3}.overlay .guide{stroke:#ff3df2;stroke-width:1px}.overlay .zones circle,.overlay .zones rect{fill:#ffffff0f;stroke:#fff;stroke-opacity:.6;stroke-dasharray:6 4}.overlay .zones text{fill:#fff;opacity:.8;font-size:12px}.viewbar{z-index:5;border:1px solid var(--line);background:#1b1e23eb;border-radius:8px;align-items:center;gap:6px;padding:4px;display:flex;position:absolute;top:10px;left:50%;translate:-50%}.viewbar select,.viewbar .zoomval{padding:3px 8px;font-size:12px}.viewbar .zoomval{min-width:64px}.viewbar .icon{width:28px;height:28px}.testbar{background:var(--panel);border-top:1px solid var(--line);flex-wrap:wrap;align-items:center;gap:12px;padding:6px 12px;font-size:12px;display:flex}.testbar .play.on{border-color:var(--acc);color:var(--acc)}.sl{align-items:center;gap:6px;display:inline-flex}.sl span{color:var(--dim)}.sl input[type=range]{width:80px}.sl b{font-variant-numeric:tabular-nums;min-width:34px;font-weight:500}.sl.wide{grid-template-columns:auto 1fr auto;width:100%;margin-top:8px;display:grid}.sl.wide input{width:100%}.side{background:var(--panel);border-left:1px solid var(--line);flex-direction:column;min-height:0;display:flex}.sidescroll{flex:50%;min-height:120px;overflow:auto}.is-simple .sidescroll{flex:auto}.side h4{text-transform:uppercase;letter-spacing:.1em;color:var(--dim);align-items:center;gap:6px;padding:10px 12px 6px;font-size:11px;display:flex}.side h4 .tag{text-transform:none;letter-spacing:0}.side h5{text-transform:uppercase;letter-spacing:.08em;color:var(--dim);align-items:center;gap:6px;margin:12px 0 6px;font-size:11px;font-weight:600;display:flex}.props{padding:0 12px 12px}.props h4{padding-left:0;padding-right:0}.row{grid-template-columns:84px 1fr;align-items:center;gap:8px;padding:3px 0;display:grid}.row>label{color:var(--dim);font-size:12px}.row .ctl{align-items:center;gap:6px;min-width:0;display:flex}.row .ctl input[type=range],.row .ctl input[type=text]{flex:1}.xy{color:var(--dim);align-items:center;gap:4px;display:inline-flex}.xy input{width:70px}input.pct{width:58px}input.key{text-align:center;text-transform:uppercase;width:36px}.presets{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-bottom:8px;display:grid}.preset{flex-direction:column;gap:3px;padding:5px;font-size:11px}.preset.on{border-color:var(--acc)}.preset .dots{gap:2px;display:flex}.preset .dots i{border:1px solid #00000080;border-radius:50%;width:12px;height:12px}.roles{grid-template-columns:1fr 1fr;gap:4px 8px;display:grid}.role{cursor:pointer;align-items:center;gap:6px;font-size:12px;display:flex}.color{grid-template-columns:34px 1fr auto;align-items:center;gap:6px;padding:2px 0;display:grid}.color .cname{font-size:12px}.color .bound{color:var(--dim);border:1px dashed var(--line);border-radius:9px;padding:0 6px;font-size:11px}.acts{flex-wrap:wrap;gap:6px;margin-top:10px;display:flex}.simple{padding:4px 12px 16px}.simple section{border-bottom:1px solid var(--line);padding-bottom:10px}.simple section:last-child{border:0}.corners{border:1px solid var(--line);aspect-ratio:16/9;background:#0b0c0e;border-radius:8px;grid-template-columns:repeat(3,1fr);gap:6px;width:180px;padding:6px;display:grid}.corner{background:0 0;border-color:#0000;height:auto;padding:0;position:relative}.corner i{background:var(--dim);border-radius:2px;width:14px;height:10px;position:absolute}.corner.c-tl i,.corner.c-bl i{left:3px}.corner.c-tr i,.corner.c-br i{right:3px}.corner.c-tc i,.corner.c-bc i{left:calc(50% - 7px)}.corner.c-tl i,.corner.c-tc i,.corner.c-tr i{top:3px}.corner.c-bl i,.corner.c-bc i,.corner.c-br i{bottom:3px}.corner.on i{background:var(--acc)}.corner:hover i{background:var(--txt)}.swaps{gap:4px;display:grid}.swaprow{grid-template-columns:58px 1fr 118px;align-items:center;gap:8px;display:grid}.kthumb{border:1px solid var(--line);border-radius:5px;width:58px;height:34px;display:block;position:relative!important}.kthumb.empty{background:var(--panel2)}.kname{font-size:12px}.go{gap:8px;margin-top:12px;display:grid}.layers{border-top:1px solid var(--line);flex-direction:column;flex:50%;min-height:140px;display:flex}.lsearch{margin:0 12px 6px}.layers .list{flex:1;padding-bottom:8px;overflow:auto}.layer{height:30px;padding:0 8px 0 calc(6px + var(--d,0) * 16px);cursor:grab;border-top:1px solid #0000;border-bottom:1px solid #0000;align-items:center;gap:4px;display:flex}.layer:hover{background:var(--panel2)}.layer.sel{background:var(--sel)}.layer.hid .nm{opacity:.45}.layer button{width:22px;height:22px;color:var(--dim);background:0 0;border:0;padding:2px}.layer button:hover{color:var(--txt)}.layer .eye.off{opacity:.5}.layer .lock{opacity:.35}.layer .lock.on,.layer:hover .lock{opacity:1}.layer .tw{flex:none;width:16px}.layer .ic{color:var(--dim);flex:none}.layer .nm{white-space:nowrap;text-overflow:ellipsis;flex:1;overflow:hidden}.layer.folder .nm{font-weight:600}.layer .badge{color:var(--dim);border:1px solid var(--line);border-radius:4px;padding:0 3px;font-size:9px;font-weight:700}.layer .rename{flex:1;height:22px;padding:1px 4px}.layer.drop-into{outline:1px solid var(--acc);background:#3a2a14}.layer.drop-before{border-top-color:var(--acc)}.layer.drop-after{border-bottom-color:var(--acc)}.layer.drop-out{box-shadow:inset 3px 0 0 var(--acc)}.layers .hint{padding:8px 12px}.foot{border-top:1px solid var(--line);flex:none;gap:6px;padding:10px 12px;display:grid}.foot .two{grid-template-columns:1fr 1fr;gap:6px;display:grid}.library{z-index:8;border:1px solid var(--line);background:#1b1e23f7;border-radius:10px;flex-direction:column;width:min(640px,100% - 24px);display:flex;position:absolute;top:56px;bottom:52px;left:12px;box-shadow:0 12px 40px #0009}.library header{border-bottom:1px solid var(--line);flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;display:flex}.library header h3{font-size:14px}.library header input[type=search]{width:150px}.library>.hint{padding:6px 12px 0}.library .groups{padding:8px 12px 14px;overflow:auto}.library section h4{text-transform:uppercase;letter-spacing:.1em;color:var(--dim);margin:10px 0 6px;font-size:11px}.library .parts{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;padding:8px 12px;display:grid}.library .groups .parts{padding:0}.part{text-align:center;cursor:grab;grid-template-rows:78px auto auto;place-items:start stretch;gap:2px;padding:4px 4px 6px;display:grid}.part .hudview{border-radius:5px;height:78px;position:relative}.part .pname{font-size:12px;line-height:1.2}.part .psub{color:var(--dim);font-size:10px}.part.off .offic{height:78px;color:var(--dim);place-items:center;display:grid}.swapcard.on .part{border-color:var(--acc)}.ctxmenu{z-index:40;background:var(--panel2);border:1px solid var(--line);border-radius:8px;min-width:200px;padding:4px;display:grid;position:fixed;box-shadow:0 8px 24px #00000080}dialog.export{background:var(--panel);width:min(560px,94vw);max-height:90vh;color:var(--txt);border:1px solid var(--line);border-radius:12px;margin:auto;padding:0}dialog.export::backdrop{background:#0009}dialog.export header{border-bottom:1px solid var(--line);align-items:center;padding:12px 16px;display:flex}dialog.export h3{font-size:16px}.exbody{gap:6px;padding:12px 16px 16px;display:grid}.exbody .row{grid-template-columns:170px 1fr}.exbody h5{text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-top:10px;font-size:11px}.exbody .ok{color:var(--ok);align-items:center;gap:6px;display:flex}.checks{gap:4px;padding:0;list-style:none;display:grid}.checks li{color:#ffc46b;align-items:center;gap:6px;display:flex}.checks li span{color:var(--txt);flex:1}.exbody>button.primary{margin-top:8px}@media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{translate:none}}@media (width<=1000px){.editor .body{grid-template-columns:52px 1fr 270px}.dname{width:130px}}.row .ctl input.key{flex:none;width:40px}.startmain>.error{max-width:1400px;margin:0 auto 14px}.sec .count,.seg .count{color:var(--dim);margin-left:4px;font-weight:400}.grid.row{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));grid-auto-rows:auto}.showroom{background:var(--panel);border:1px solid var(--line);border-radius:12px;grid-template-columns:minmax(0,1fr) 320px;gap:0;display:grid;overflow:hidden}.showroom .stage{aspect-ratio:16/7;background:#0b0c0e;max-height:400px;position:relative}.showroom .pick{border-left:1px solid var(--line);flex-direction:column;gap:10px;padding:22px;display:flex}.showroom .kicker{color:var(--acc);letter-spacing:1.5px;text-transform:uppercase;font-size:11px;font-weight:600}.showroom h3{font-size:26px;line-height:1.1}.showroom .meta{color:var(--dim)}.showroom .themes{margin:4px 0 6px}.showroom .primary.big{justify-content:center;margin-top:auto;padding:11px 14px;font-size:14px}.showroom .ghost{justify-content:center}.gallery-head{margin:16px 0 10px}.gallery-head .hint{color:var(--dim);font-size:12px}.tiles{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;display:grid}.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;flex-direction:column;align-items:stretch;gap:6px;padding:8px;display:flex}.tile:hover{border-color:#4a515c}.tile.on{border-color:var(--acc);background:#2b2219}.tile .tthumb{aspect-ratio:1;background:radial-gradient(circle at 50% 40%,#2a2e35,#15171b);border-radius:7px;display:block;position:relative;overflow:hidden}.tile .tname{text-align:center;white-space:nowrap;text-overflow:ellipsis;font-size:12px;font-weight:600;overflow:hidden}@media (width<=900px){.showroom{grid-template-columns:1fr}.showroom .pick{border-left:0;border-top:1px solid var(--line)}}.credit{color:var(--dim);margin:2px 0 4px;font-size:12px}.credit a{color:var(--txt)}.credit a:hover{color:var(--acc)}.logomark{width:auto;height:30px;display:block}
 /*$vite$:1*/</style>
