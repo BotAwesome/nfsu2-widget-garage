@@ -1,5 +1,6 @@
-// Simple editor: the tacho over the game picture, and only three choices beside it: character, colour, size.
-// Then download. Everything else (place, single parts, own colours) is the advanced editor's job.
+// Simple editor: the tacho over the game picture (zoomed onto the widget, or the whole screen), and beside it
+// character, colour (presets or own colours) and size. Then download.
+import { useState } from 'react';
 import { HudView } from './HudView.jsx';
 import { Icon } from './Icons.jsx';
 import { ThemeSymbol } from './Shared.jsx';
@@ -9,6 +10,7 @@ import './simple.css';
 
 const R = () => globalThis.WidgetGarageRuntime;
 const SIZES = [60, 80, 100, 120, 150];
+const ROLES = ['base', 'line', 'text', 'accent', 'warn', 'nitro'];
 
 export function SimpleView({ design, change, onTheme, sim, t }) {
   const set = R().SETS[design.base];
@@ -16,11 +18,16 @@ export function SimpleView({ design, change, onTheme, sim, t }) {
   const palettes = Object.keys(set?.palettes || {});
   const preset = presetOf(design);
   const size = setSize(design);
+  const [whole, setWhole] = useState(false);
   const resize = (pct) => change((d) => scaleSet(d, pct / setSize(d)), { key: 'set-size' });
   return (
     <div className="sv">
-      <section className="sv-stage" aria-hidden="true">
-        <HudView design={design} fit="screen" pad={0} bg="game" sim={sim} labels={labelsOf(t)} />
+      <section className="sv-stage">
+        <HudView key={whole ? 'screen' : 'set'} design={design} fit={whole ? 'screen' : 'set'} pad={whole ? 0 : 0.12} bg="game" sim={sim} labels={labelsOf(t)} />
+        <div className="sv-view" role="group" aria-label={t('view.title')}>
+          <button aria-pressed={!whole} onClick={() => setWhole(false)}>{t('view.set')}</button>
+          <button aria-pressed={whole} onClick={() => setWhole(true)}>{t('view.screen')}</button>
+        </div>
       </section>
       <aside className="sv-panel">
         <h2>{set?.name || design.name}</h2>
@@ -50,6 +57,17 @@ export function SimpleView({ design, change, onTheme, sim, t }) {
                 );
               })}
             </div>
+            <details className="sv-own">
+              <summary>{t('simple.own')}</summary>
+              <div className="sv-roles">
+                {ROLES.map((r) => (
+                  <label key={r}>
+                    <input type="color" value={design.palette[r]} onChange={(e) => change((d) => ({ ...d, palette: { ...d.palette, [r]: e.target.value } }), { key: `pal-${r}` })} />
+                    <span>{t(`role.${r}`)}</span>
+                  </label>
+                ))}
+              </div>
+            </details>
           </section>
         )}
         <section>

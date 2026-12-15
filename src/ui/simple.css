@@ -24,3 +24,12 @@
 .sv-howto li::marker{color:#ff7a1a;font-weight:700}
 @media(max-width:900px){.sv{grid-template-columns:1fr;overflow:auto}.sv-panel{border-left:0;border-top:1px solid #ffffff14}}
 @media(prefers-reduced-motion:reduce){.sv-panel button{transition:none}}
+.sv-view{position:absolute;top:12px;right:12px;display:flex;gap:3px;padding:3px;border-radius:9px;background:#0b0e13cc;border:1px solid #ffffff1f;backdrop-filter:blur(8px)}
+.sv-view button{font:600 12.5px 'Segoe UI',system-ui,sans-serif;color:#b9bec7;background:none;border:0;border-radius:6px;padding:6px 12px;cursor:pointer}
+.sv-view button[aria-pressed=true]{background:#ff7a1a;color:#111}
+.sv-own{margin-top:10px}
+.sv-own summary{cursor:pointer;color:#c9ced6;font-size:13px;font-weight:600;padding:6px 0}
+.sv-own summary:hover{color:#fff}
+.sv-roles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+.sv-roles label{display:flex;align-items:center;gap:8px;font-size:13px;color:#c9ced6;background:#1b1e23;border:1px solid #31363f;border-radius:8px;padding:5px 8px;cursor:pointer}
+.sv-roles input{width:28px;height:22px;border:0;padding:0;background:none;cursor:pointer}

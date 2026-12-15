@@ -17,7 +17,7 @@ const BASE = import.meta.env.BASE_URL;
 
 // The game's own gauge packs (Kitty is pack 03); the first ones shown; categories.
 const GAME = ['kitty', 'smoke', 'flames', 'tribal', 'wedge', 'outline', 'bronze', 'propeller', 'arc', 'carbon', 'sparkle', 'haze', 'ring', 'starlight', 'ember', 'oem', 'pro'];
-const FIRST = ['prismglitch', 'kitty', 'bluecarbon', 'retro', 'orangealloy', 'cluster', 'cyancircuit', 'sakurasamurai', 'classic', 'timemachine', 'initiald', 'ember', 'kitsunespirit', 'ivorybrass', 'crtgreen'];
+const FIRST = ['prismglitch', 'kitty', 'raccoon', 'fox', 'bluecarbon', 'retro', 'orangealloy', 'cluster', 'cyancircuit', 'sakurasamurai', 'classic', 'timemachine', 'initiald', 'ember', 'kitsunespirit', 'ivorybrass', 'crtgreen'];
 const groupOf = (s) => GAME.includes(s.id) ? 'game'
   : (s.order >= 49 && s.order <= 57) || s.id === 'prismglitch' ? 'anime'
   : s.order >= 40 && s.id !== 'crtgreen' ? 'tuning' : 'own';
