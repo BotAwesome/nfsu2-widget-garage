@@ -109,3 +109,10 @@ test('fonts and turning pass cleanDesign only in a safe form, and only fonts in 
   assert.equal(all(bad.tree)[0].font, undefined);
   assert.equal(all(bad.tree)[0].r, 180);
 });
+
+test('the Kitty shift light is a drag part: a new one shows only in drag races', () => {
+  const n = R.element('kitty/shift');
+  assert.equal(R.PARTS['kitty/shift'].kind, 'shift');
+  assert.equal(n.show, 'drag');
+  assert.equal(R.element('kitty/speed').show, 'always');
+});

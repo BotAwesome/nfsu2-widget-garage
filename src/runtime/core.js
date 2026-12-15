@@ -114,7 +114,7 @@
     const p = PARTS[partId];
     const colors = {};
     for (const [key, [role]] of Object.entries(p.colors)) colors[key] = palette && role ? palette[role] ?? null : null;
-    return { id: newId(), type: 'el', part: partId, x: p.at[0], y: p.at[1], s: 100, o: 100, visible: true, locked: false, show: 'always', anchor: p.anchor, colors };
+    return { id: newId(), type: 'el', part: partId, x: p.at[0], y: p.at[1], s: 100, o: 100, visible: true, locked: false, show: p.show || 'always', anchor: p.anchor, colors };
   }
   function folder(key, children, extra) {
     return { id: newId(), type: 'folder', key, open: true, visible: true, locked: false, children, ...extra };

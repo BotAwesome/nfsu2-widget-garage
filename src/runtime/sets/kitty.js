@@ -197,6 +197,37 @@
       when: (c) => c.delta !== null,
     }),
 
+    // Shift light for drag races: a cat's head with seven toe beans. They light up one by one towards the shift
+    // point; at the shift point all of them turn to the shift colour and stay lit (nothing blinks).
+    shift: part({
+      kind: 'shift', box: [8, -250, 492, 166], show: 'drag',
+      colors: { bubble: ['dark', '#0b0d0b'], line: ['light', '#ffffff'], ear: [null, '#ffffff'],
+        green: [null, '#6fe07a'], mid: [null, '#ffd23a'], red: ['warn', '#e0261a'], shift: ['glow', '#ff3b26'] },
+      svg: () => {
+        const ear = (m) => {
+          const X = (x) => f1(m ? 508 - x : x);
+          return `<path d="M${X(34)} -140 L${X(80)} -242 L${X(156)} -164 Z" fill="var(--bubble)" stroke="var(--line)" stroke-width="10" stroke-linejoin="round"/>
+            <path data-p="e${m ? 1 : 0}" d="M${X(62)} -168 L${X(84)} -218 L${X(128)} -172 Z" fill="var(--ear)"/>`;
+        };
+        let beans = '';
+        for (let i = 0; i < 7; i++) {
+          const col = i < 3 ? 'green' : i < 5 ? 'mid' : 'red';
+          beans += `<ellipse data-p="b${i}" cx="${254 + (i - 3) * 62}" cy="-131" rx="22" ry="25" fill="var(--${col})" opacity="0.15"/>`;
+        }
+        return `${ear(0)}${ear(1)}<rect x="18" y="-178" width="472" height="92" rx="46" fill="var(--bubble)" stroke="var(--line)" stroke-width="10"/>${beans}`;
+      },
+      update(p, c, v) {
+        // From 60 % of the shift point the beans fill up; at the shift point all are lit in the shift colour.
+        const from = c.shiftAt * 0.6;
+        const lit = c.shift ? 7 : Math.ceil(clamp((c.rpm - from) / (c.shiftAt - from), 0, 1) * 7);
+        for (let i = 0; i < 7; i++) {
+          attr(v, `b${i}`, p[`b${i}`], 'opacity', i < lit ? '1' : '0.15');
+          attr(v, `f${i}`, p[`b${i}`], 'fill', c.shift ? 'var(--shift)' : `var(--${i < 3 ? 'green' : i < 5 ? 'mid' : 'red'})`);
+        }
+        for (const e of ['e0', 'e1']) attr(v, e, p[e], 'fill', c.shift ? 'var(--shift)' : 'var(--ear)');
+      },
+    }),
+
     // ---------- Costumes ----------
     // Eyes sit at 62,195 (left) and 246,254 (right), the top of the head near 124,31.
     patch: part({
