@@ -80,7 +80,6 @@
       svg: () => `<g stroke-linecap="round" stroke-linejoin="round">
         <path clip-path="${GLASS}" d="M252 258 Q300 262 330 236 Q352 212 372 180 Q386 152 412 148 L489 148 A255 255 0 0 1 252 509 Z" fill="var(--panel)" fill-opacity="0.8"/>
         <path d="M341 133 Q377 111 426 121 Q420 165 377 198Z" fill="var(--ear)" stroke="#050505" stroke-width="8"/>
-        <path d="M379 148 H417Q403 175 378 190L371 176Z" fill="#313431"/>
         <path d="M349 202L345 213L327 232Z" fill="var(--ear)"/></g>`,
     }),
     scale: part({
