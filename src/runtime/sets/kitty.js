@@ -257,11 +257,17 @@
     palette,
     // Colour schemes for the simple mode: only what differs from the original.
     palettes: {
+      // Eight presets. Fur, field and lines carry the mood; red zone and nitrous are the accents.
+      // Original: the game. Mitternacht: analogous blue-violet. Sonnenuntergang: analogous warm. Eis: one cool hue.
+      // Gift: green fur, magenta zone (complementary). Gold: black and gold. Mono: no hue. Bonbon: the crazy one.
       original: {},
-      midnight: { base: '#8a93ab', line: '#0b1020', text: '#dfe6ff', warn: '#3b2a8f', glow: '#8f7bff', nitro: '#6d5cff', accent: '#6d5cff' },
-      neon: { base: '#c2bcd2', line: '#16061c', text: '#ffe9ff', warn: '#8a0f78', glow: '#ff3df2', nitro: '#18e0ff', accent: '#18e0ff' },
-      gold: { base: '#cdb68a', line: '#1d1305', text: '#ffe7b0', warn: '#8a5a00', glow: '#ffc23d', nitro: '#d4a017', accent: '#d4a017' },
-      mono: { base: '#9d9d9d', line: '#0a0a0a', text: '#f0f0f0', warn: '#4a4a4a', glow: '#ffffff', nitro: '#cfcfcf', accent: '#cfcfcf' },
+      midnight: { base: '#8a93ab', dark: '#0a0f1f', line: '#0b1020', light: '#dfe6ff', text: '#dfe6ff', warn: '#3b2a8f', glow: '#8f7bff', nitro: '#6d5cff', accent: '#6d5cff' },
+      sunset: { base: '#e0a46a', dark: '#1a0a04', line: '#2a1206', light: '#ffe3c4', text: '#ffd9a8', warn: '#c2410c', glow: '#ff7a1a', nitro: '#ffc23d', accent: '#ffc23d' },
+      ice: { base: '#cfe6ef', dark: '#04131c', line: '#0a2633', light: '#e8fbff', text: '#c8f4ff', warn: '#2b8fb3', glow: '#7fe3ff', nitro: '#9fe8ff', accent: '#9fe8ff' },
+      toxic: { base: '#9cc49a', dark: '#07130a', line: '#0b1a0e', light: '#eaffea', text: '#c8ffb0', warn: '#b0127a', glow: '#ff3dbb', nitro: '#7dff6a', accent: '#7dff6a' },
+      gold: { base: '#cdb68a', dark: '#0d0903', line: '#1d1305', light: '#ffe7b0', text: '#ffe7b0', warn: '#8a5a00', glow: '#ffc23d', nitro: '#d4a017', accent: '#d4a017' },
+      mono: { base: '#d0d0d0', dark: '#000000', line: '#050505', light: '#ffffff', text: '#ffffff', warn: '#4a4a4a', glow: '#ffffff', nitro: '#bdbdbd', accent: '#bdbdbd' },
+      candy: { base: '#ff5fd2', dark: '#1b0033', line: '#1b0033', light: '#00f0ff', text: '#fff200', warn: '#ff6a00', glow: '#39ff14', nitro: '#00f0ff', accent: '#00f0ff' },
     },
     themes: {
       original: { costume: [] },
@@ -300,5 +306,3 @@
   });
 })();
 
-// More colour presets (release 1: five besides the original).
-Object.assign(globalThis.WidgetGarageRuntime.SETS["kitty"].palettes, {"ice":{"accent":"#9fe8ff","nitro":"#9fe8ff","glow":"#c8f4ff"}});
