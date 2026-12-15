@@ -2,9 +2,11 @@
 // the design, and the glue to the game's read-only feeds. Tested in test/widget.test.js.
 import { usedSets } from './ops.js';
 
-export const slug = (s) => (s || 'tacho').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tacho';
+export const slug = (s) => (s || 'tacho').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tacho';
 // JSON inside a <script> must not be able to close it.
 const safe = (o) => JSON.stringify(o).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+
+const short = (s, max) => (s.length <= max ? s : `${s.slice(0, max - 1).trimEnd()}…`);
 
 /** The name a design shows when it has none of its own. */
 export function designName(design) {
@@ -29,7 +31,8 @@ export function widgetHtml(design, sources, labels = {}) {
     name,
     version: '1.0.0',
     author: 'Widget Garage',
-    description: ['Made with Widget Garage. Hide the game\'s own speedometer under Hide HUD parts.', ...credits].join(' '),
+    // nfsu2.xyz allows 160 characters; the full credits are also in the comments at the top of the file.
+    description: short(['Made with Widget Garage.', ...credits.map((c) => c.replace(/ https?:\S+$/, ''))].join(' '), 160),
     games: ['ug2'],
     layer: 'overlay',
     feeds: ['car'],

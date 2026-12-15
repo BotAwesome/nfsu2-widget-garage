@@ -39,4 +39,5 @@ test('a tacho drawn after an artwork carries its credit into the widget', () => 
   assert.ok(html.includes('Illustration: LAM') && html.includes('https://www.tano-c.net/release/tcdr-0141/'));
   const m = JSON.parse(html.match(/<script type="application\/json" id="nfsu2-widget">(.*?)<\/script>/s)[1]);
   assert.ok(m.description.includes('LAM'));
+  assert.ok(m.description.length <= 160, 'nfsu2.xyz allows 160 characters');
 });
