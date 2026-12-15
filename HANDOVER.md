@@ -92,3 +92,12 @@ Set `prismglitch` (Anzeigename „Möbius“, Order 60) aus nfsu2-xyz/TACHOS/Pri
 - Reiter Tacho-Katalog / Deine Projekte (Menü: öffnen, umbenennen, duplizieren, Widget, löschen) / Favoriten. Favoriten: `store.favorites`, `api.setFavorites`.
 - `Credit` und `ThemeSymbol` liegen jetzt in `src/ui/Shared.jsx`.
 - Neue Texte in allen 8 Sprachen (nav.catalog, nav.favorites, filter.tuning/anime, start.live … start.noMatch).
+
+## Release 1 (2026-12-15)
+
+- `npm run build:release` (`--mode release`): nur NFSU 2 (Kitty + 16 Packs) und Anime (9 + Möbius), Standard Möbius, nur einfacher Editor (`src/lib/release.js`, Aliase in `vite.config.js`).
+- Neuer einfacher Editor `src/ui/SimpleView.jsx` + `simple.css`: Charakter, Farbe (6 Presets), Größe, Herunterladen.
+- Je NFSU-2-Tacho 5 Farb-Presets neben Original (am Ende der Set-Dateien angehängt). Kategorie „NFSU 2“.
+- Neue Tachos vom Start ohne „Beste Runde“ (`fresh()` in Start.jsx).
+- Logo `src/ui/Logo.jsx` wie Design/Dyno Garage (Kachel-Stapel). README, LICENSE (Unlicense), `tools/deploy.mjs` → gh-pages.
+- Repo: lokal angelegt und committet, noch nicht auf GitHub.
