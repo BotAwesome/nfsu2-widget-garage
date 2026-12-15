@@ -197,34 +197,36 @@
       when: (c) => c.delta !== null,
     }),
 
-    // Shift light for drag races: a cat's head with seven toe beans. They light up one by one towards the shift
-    // point; at the shift point all of them turn to the shift colour and stay lit (nothing blinks).
+    // Shift light for drag races: a second glass bubble like the boost paw, with an upright paw print. The toes turn
+    // white one by one towards the shift point; at the shift point toes and pad glow red and stay lit (nothing blinks).
     shift: part({
-      kind: 'shift', box: [8, -250, 492, 166], show: 'drag',
-      colors: { bubble: ['dark', '#0b0d0b'], line: ['light', '#ffffff'], ear: [null, '#ffffff'],
-        green: [null, '#6fe07a'], mid: [null, '#ffd23a'], red: ['warn', '#e0261a'], shift: ['glow', '#ff3b26'] },
+      kind: 'shift', box: [-256, -106, 212, 212], show: 'drag',
+      colors: { fur: ['base', '#aeaeae'], lines: ['line', '#0a0a0a'], light: ['light', '#ffffff'], tick: ['light', '#ffffff'],
+        red: ['warn', '#9a1414'], shift: ['glow', '#ff3b26'] },
       svg: () => {
-        const ear = (m) => {
-          const X = (x) => f1(m ? 508 - x : x);
-          return `<path d="M${X(34)} -140 L${X(80)} -242 L${X(156)} -164 Z" fill="var(--bubble)" stroke="var(--line)" stroke-width="10" stroke-linejoin="round"/>
-            <path data-p="e${m ? 1 : 0}" d="M${X(62)} -168 L${X(84)} -218 L${X(128)} -172 Z" fill="var(--ear)"/>`;
-        };
-        let beans = '';
-        for (let i = 0; i < 7; i++) {
-          const col = i < 3 ? 'green' : i < 5 ? 'mid' : 'red';
-          beans += `<ellipse data-p="b${i}" cx="${254 + (i - 3) * 62}" cy="-131" rx="22" ry="25" fill="var(--${col})" opacity="0.15"/>`;
-        }
-        return `${ear(0)}${ear(1)}<rect x="18" y="-178" width="472" height="92" rx="46" fill="var(--bubble)" stroke="var(--line)" stroke-width="10"/>${beans}`;
+        // Like the boost paw: white triangles over the top, the last stretch red; the red lights up at the shift point.
+        let ticks = '';
+        for (let k = 0; k <= 4; k++) ticks += `<path d="${TRI}" transform="${at(140, 144, 110, 200 + 35 * k)}"/>`;
+        const toes = [[-47, -20, -24], [-17, -44, -8], [17, -44, 8], [47, -20, 24]]
+          .map(([x, y, r], i) => `<ellipse data-p="t${i}" cx="${x}" cy="${y}" rx="17" ry="22" transform="rotate(${r} ${x} ${y})"/>`).join('');
+        return `<g transform="translate(-150 0) scale(0.72) translate(-140 -144)">
+          <circle cx="140" cy="144" r="130" fill="#000"/>
+          <g clip-path="url(#kt-pawClip)"><circle cx="140" cy="144" r="126" fill="url(#kt-pawBg)"/>
+            <g data-p="paw" transform="translate(140 152) scale(1.32)" fill="var(--fur)" stroke="var(--lines)" stroke-width="4">${toes}
+              <path data-p="pad" d="M-40 28 C-44 6 -22 -6 0 -6 C22 -6 44 6 40 28 C37 46 20 50 0 44 C-20 50 -37 46 -40 28 Z"/></g>
+            <circle cx="140" cy="144" r="126" fill="url(#kt-pawVig)" opacity="0.7"/></g>
+          <path data-p="red" d="${arc(140, 144, 112, 305, 340)}" fill="none" stroke="var(--red)" stroke-width="12"/>
+          <g fill="var(--tick)">${ticks}</g></g>`;
       },
       update(p, c, v) {
-        // From 60 % of the shift point the beans fill up; at the shift point all are lit in the shift colour.
+        // From 60 % of the shift point the four toes turn white one by one.
         const from = c.shiftAt * 0.6;
-        const lit = c.shift ? 7 : Math.ceil(clamp((c.rpm - from) / (c.shiftAt - from), 0, 1) * 7);
-        for (let i = 0; i < 7; i++) {
-          attr(v, `b${i}`, p[`b${i}`], 'opacity', i < lit ? '1' : '0.15');
-          attr(v, `f${i}`, p[`b${i}`], 'fill', c.shift ? 'var(--shift)' : `var(--${i < 3 ? 'green' : i < 5 ? 'mid' : 'red'})`);
-        }
-        for (const e of ['e0', 'e1']) attr(v, e, p[e], 'fill', c.shift ? 'var(--shift)' : 'var(--ear)');
+        const lit = Math.ceil(clamp((c.rpm - from) / (c.shiftAt - from), 0, 1) * 4);
+        for (let i = 0; i < 4; i++) attr(v, `t${i}`, p[`t${i}`], 'fill', c.shift ? 'var(--shift)' : i < lit ? 'var(--light)' : 'var(--fur)');
+        attr(v, 'pad', p.pad, 'fill', c.shift ? 'var(--shift)' : 'var(--fur)');
+        attr(v, 'red', p.red, 'stroke', c.shift ? 'var(--shift)' : 'var(--red)');
+        attr(v, 'red', p.red, 'style', c.shift ? 'filter: drop-shadow(0 0 5px var(--shift))' : '');
+        attr(v, 'paw', p.paw, 'style', c.shift ? 'filter: drop-shadow(0 0 6px var(--shift))' : lit ? 'filter: drop-shadow(0 0 3px var(--light))' : '');
       },
     }),
 
