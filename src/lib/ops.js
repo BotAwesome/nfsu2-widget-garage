@@ -63,7 +63,8 @@ const refOf = (d, setId) => elements(d).find((n) => partOf(n).set === setId && p
 export function themePalette(setId, themeId, presetId) {
   const set = R().SETS[setId];
   if (!set) return { ...R().BLANK_PALETTE };
-  return { ...set.palette, ...(set.themes?.[themeId]?.palette || {}), ...(set.palettes?.[presetId] || {}) };
+  const { parts, ...preset } = set.palettes?.[presetId] || {};
+  return { ...set.palette, ...(set.themes?.[themeId]?.palette || {}), ...preset };
 }
 
 /** Which colour scheme of the tacho the palette matches, or '' when it was changed by hand. */
@@ -79,6 +80,17 @@ export function presetOf(d) {
 export function applyPalette(d, presetId) {
   const out = clone(d);
   out.palette = themePalette(d.base, d.theme, presetId);
+  // Colours that follow no palette role (eyes, tongue ...) come from the preset's `parts` ("part.key"), else the default.
+  const parts = R().SETS[d.base]?.palettes?.[presetId]?.parts || {};
+  for (const { n } of R().flat(out.tree)) {
+    const def = n.part && R().PARTS[n.part];
+    if (!def || !n.part.startsWith(`${d.base}/`)) continue;
+    const name = n.part.split('/')[1];
+    for (const [key, [role]] of Object.entries(def.colors || {})) {
+      if (role) continue;
+      n.colors = { ...n.colors, [key]: parts[`${name}.${key}`] || null };
+    }
+  }
   return out;
 }
 

@@ -63,7 +63,7 @@
     }),
     mouth: part({
       kind: 'deco', box: [50, 258, 160, 116],
-      colors: { lines: ['line', '#050505'], tongue: [null, '#ffffff'] },
+      colors: { lines: ['line', '#050505'], tongue: [null, '#ffffff'], nose: [null, '#ffffff'] },
       svg: () => `<g stroke-linecap="round" stroke-linejoin="round">
         <path d="M85.5 337 C85 331 91 327 102 327 C108 327 112 328 113 331 L112.5 344 L118 339 L122 336 C128 336 135 339 138 343 L138.5 350 C137 357 131 361 122 361.5 C114 362 104 360.5 99 357.5 C92 352 87.5 345 86 337 Z" fill="var(--lines)" stroke="var(--lines)" stroke-width="17"/>
         <path d="M77.5 314 C86 318 95 318.5 100 318.2 C106 317.8 112 315 116 311 L119 308 L123 300 L127 300 L120 332 L77.5 340 Z" fill="var(--lines)"/>
@@ -72,13 +72,13 @@
         <path d="M199 327 C187 337 171 346 150 347.5" fill="none" stroke="var(--lines)" stroke-width="8.5"/>
         <path d="M85.5 337 C85 331 91 327 102 327 C108 327 112 328 113 331 L112.5 344 L118 339 L122 336 C128 336 135 339 138 343 L138.5 350 C137 357 131 361 122 361.5 C114 362 104 360.5 99 357.5 C92 352 87.5 345 86 337 Z" fill="var(--tongue)"/>
         <path d="M109 269.5 C125 267 145 269 156 279 C161 283 164 287 166 291 C156 294 145 296 135 298 L128 296 Z" fill="var(--lines)"/>
-        <path d="M117 272 C133 270 150 274.5 160 288 C148 280 133 275 117 273 Z" fill="#fff"/></g>`,
+        <path d="M117 272 C133 270 150 274.5 160 288 C148 280 133 275 117 273 Z" fill="var(--nose)"/></g>`,
     }),
     panel: part({
       kind: 'deco', box: [248, 118, 270, 340],
-      colors: { panel: ['dark', '#000000'], ear: [null, '#ffffff'] },
+      colors: { panel: ['dark', '#000000'], ear: [null, '#ffffff'], lines: ['line', '#050505'] },
       svg: () => `<g stroke-linecap="round" stroke-linejoin="round">
-        <path d="M341 133 Q377 111 426 121 Q420 165 377 198Z" fill="var(--ear)" stroke="#050505" stroke-width="8"/>
+        <path d="M341 133 Q377 111 426 121 Q420 165 377 198Z" fill="var(--ear)" stroke="var(--lines)" stroke-width="8"/>
         <path clip-path="${GLASS}" d="M246 258 Q300 262 330 236 Q352 212 372 180 Q386 152 412 148 L520 148 L520 452 L262 452 Q246 452 246 436 Z" fill="var(--panel)" fill-opacity="0.8"/></g>`,
     }),
     scale: part({
@@ -132,7 +132,7 @@
     }),
     nitrous: part({
       kind: 'nitrous', box: [-72, -72, 650, 345],
-      colors: { band: ['nitro', '#3c93c4'], dark: [null, '#0e2633'] },
+      colors: { band: ['nitro', '#3c93c4'], dark: [null, '#0e2633'], label: [null, '#ffffff'] },
       svg: () => {
         let ticks = '';
         for (let a = N0 + 9; a < N1 - 2; a += 10) {
@@ -152,7 +152,7 @@
           <path d="${arc(C, C, NR + 18, N0, N1)}M${f1(p[0])} ${f1(p[1])}L${f1(q[0])} ${f1(q[1])}" fill="none" stroke="var(--dark)" stroke-width="3"/>
           ${ticks}
           <text transform="translate(${f1(tx)} ${f1(ty)}) rotate(${f1(am + 90)})" text-anchor="middle" font-family="Arial, sans-serif" font-style="italic" font-weight="700" font-size="34" letter-spacing="2" fill="var(--dark)">N2O</text>
-          <text data-p="pct" x="${f1(px)}" y="${f1(py)}" text-anchor="middle" font-family="Arial, sans-serif" font-style="italic" font-weight="700" font-size="19" fill="#fff" stroke="var(--dark)" stroke-width="5" paint-order="stroke"></text></g>`;
+          <text data-p="pct" x="${f1(px)}" y="${f1(py)}" text-anchor="middle" font-family="Arial, sans-serif" font-style="italic" font-weight="700" font-size="19" fill="var(--label)" stroke="var(--dark)" stroke-width="5" paint-order="stroke"></text></g>`;
       },
       update(p, c, v) {
         attr(v, 'f', p.fill, 'stroke-dasharray', `${(c.nos * 1000).toFixed(0)} 1000`);
@@ -162,18 +162,18 @@
     }),
     boost: part({
       kind: 'boost', at: place([-187, 317]), box: [-238, 262, 248, 248],
-      colors: { fur: ['base', '#aeaeae'], red: ['warn', '#9a1414'], pointer: ['light', '#f2f2f2'] },
+      colors: { fur: ['base', '#aeaeae'], red: ['warn', '#9a1414'], pointer: ['light', '#f2f2f2'], tick: ['light', '#ffffff'], lines: ['line', '#0a0a0a'] },
       svg: () => {
         let ticks = '';
         for (let k = 0; k <= 7; k++) ticks += `<path d="${TRI}" transform="${at(BC[0], BC[1], 110, B0 + ((B1 - B0) * k) / 7)}"/>`;
         return `<g transform="translate(-114 386) scale(0.917) translate(-140 -144)">
           <circle cx="140" cy="144" r="130" fill="#000"/>
           <g clip-path="url(#kt-pawClip)"><circle cx="140" cy="144" r="126" fill="url(#kt-pawBg)"/>
-            <g fill="var(--fur)" stroke="#0a0a0a" stroke-width="5"><circle cx="57" cy="108" r="32"/><circle cx="125" cy="90" r="35"/>
+            <g fill="var(--fur)" stroke="var(--lines)" stroke-width="5"><circle cx="57" cy="108" r="32"/><circle cx="125" cy="90" r="35"/>
             <circle cx="195" cy="126" r="35"/><circle cx="222" cy="190" r="31"/><ellipse cx="106" cy="202" rx="83" ry="67" transform="rotate(26 106 202)"/></g>
             <circle cx="140" cy="144" r="126" fill="url(#kt-pawVig)"/></g>
           <path d="${arc(BC[0], BC[1], 112, B0, B0 + (B1 - B0) / 7)}${arc(BC[0], BC[1], 112, B1 - (B1 - B0) / 7, B1)}" fill="none" stroke="var(--red)" stroke-width="12"/>
-          <g fill="#fff">${ticks}</g>
+          <g fill="var(--tick)">${ticks}</g>
           <use data-p="marker" href="#kt-pointer" fill="var(--pointer)" stroke="#3a3a3a" stroke-opacity=".6" stroke-width="1.5" style="filter:drop-shadow(1px 2px 3px #0009)"/></g>`;
       },
       update(p, c, v) {
@@ -261,13 +261,13 @@
       // Original: the game. Mitternacht: analogous blue-violet. Sonnenuntergang: analogous warm. Eis: one cool hue.
       // Gift: green fur, magenta zone (complementary). Gold: black and gold. Mono: no hue. Bonbon: the crazy one.
       original: {},
-      midnight: { base: '#8a93ab', dark: '#0a0f1f', line: '#0b1020', light: '#dfe6ff', text: '#dfe6ff', warn: '#3b2a8f', glow: '#8f7bff', nitro: '#6d5cff', accent: '#6d5cff' },
-      sunset: { base: '#e0a46a', dark: '#1a0a04', line: '#2a1206', light: '#ffe3c4', text: '#ffd9a8', warn: '#c2410c', glow: '#ff7a1a', nitro: '#ffc23d', accent: '#ffc23d' },
-      ice: { base: '#cfe6ef', dark: '#04131c', line: '#0a2633', light: '#e8fbff', text: '#c8f4ff', warn: '#2b8fb3', glow: '#7fe3ff', nitro: '#9fe8ff', accent: '#9fe8ff' },
-      toxic: { base: '#9cc49a', dark: '#07130a', line: '#0b1a0e', light: '#eaffea', text: '#c8ffb0', warn: '#b0127a', glow: '#ff3dbb', nitro: '#7dff6a', accent: '#7dff6a' },
-      gold: { base: '#cdb68a', dark: '#0d0903', line: '#1d1305', light: '#ffe7b0', text: '#ffe7b0', warn: '#8a5a00', glow: '#ffc23d', nitro: '#d4a017', accent: '#d4a017' },
-      mono: { base: '#d0d0d0', dark: '#000000', line: '#050505', light: '#ffffff', text: '#ffffff', warn: '#4a4a4a', glow: '#ffffff', nitro: '#bdbdbd', accent: '#bdbdbd' },
-      candy: { base: '#ff5fd2', dark: '#1b0033', line: '#1b0033', light: '#00f0ff', text: '#fff200', warn: '#ff6a00', glow: '#39ff14', nitro: '#00f0ff', accent: '#00f0ff' },
+      midnight: { base: '#8a93ab', dark: '#0a0f1f', line: '#0b1020', light: '#dfe6ff', text: '#dfe6ff', warn: '#3b2a8f', glow: '#8f7bff', nitro: '#6d5cff', accent: '#6d5cff', parts: { 'face.eye': '#0a0f1f', 'face.shine': '#dfe6ff', 'mouth.tongue': '#c7b8ff', 'mouth.nose': '#dfe6ff', 'panel.ear': '#dfe6ff', 'nitrous.dark': '#120c33', 'nitrous.label': '#dfe6ff' } },
+      sunset: { base: '#e0a46a', dark: '#1a0a04', line: '#2a1206', light: '#ffe3c4', text: '#ffd9a8', warn: '#c2410c', glow: '#ff7a1a', nitro: '#ffc23d', accent: '#ffc23d', parts: { 'face.eye': '#2a1206', 'face.shine': '#ffe3c4', 'mouth.tongue': '#ff8a65', 'mouth.nose': '#ffe3c4', 'panel.ear': '#ffe3c4', 'nitrous.dark': '#3a1606', 'nitrous.label': '#fff1dc' } },
+      ice: { base: '#cfe6ef', dark: '#04131c', line: '#0a2633', light: '#e8fbff', text: '#c8f4ff', warn: '#2b8fb3', glow: '#7fe3ff', nitro: '#9fe8ff', accent: '#9fe8ff', parts: { 'face.eye': '#0a2633', 'face.shine': '#e8fbff', 'mouth.tongue': '#bfefff', 'mouth.nose': '#e8fbff', 'panel.ear': '#e8fbff', 'nitrous.dark': '#06202b', 'nitrous.label': '#e8fbff' } },
+      toxic: { base: '#9cc49a', dark: '#07130a', line: '#0b1a0e', light: '#eaffea', text: '#c8ffb0', warn: '#b0127a', glow: '#ff3dbb', nitro: '#7dff6a', accent: '#7dff6a', parts: { 'face.eye': '#0b1a0e', 'face.shine': '#eaffea', 'mouth.tongue': '#ff3dbb', 'mouth.nose': '#eaffea', 'panel.ear': '#eaffea', 'nitrous.dark': '#0b2a10', 'nitrous.label': '#eaffea' } },
+      gold: { base: '#cdb68a', dark: '#0d0903', line: '#1d1305', light: '#ffe7b0', text: '#ffe7b0', warn: '#8a5a00', glow: '#ffc23d', nitro: '#d4a017', accent: '#d4a017', parts: { 'face.eye': '#1d1305', 'face.shine': '#ffe7b0', 'mouth.tongue': '#e8c27a', 'mouth.nose': '#ffe7b0', 'panel.ear': '#ffe7b0', 'nitrous.dark': '#2a1c05', 'nitrous.label': '#ffe7b0' } },
+      mono: { base: '#d0d0d0', dark: '#000000', line: '#050505', light: '#ffffff', text: '#ffffff', warn: '#4a4a4a', glow: '#ffffff', nitro: '#bdbdbd', accent: '#bdbdbd', parts: { 'face.eye': '#000000', 'face.shine': '#ffffff', 'mouth.tongue': '#ffffff', 'mouth.nose': '#ffffff', 'panel.ear': '#ffffff', 'nitrous.dark': '#1a1a1a', 'nitrous.label': '#ffffff' } },
+      candy: { base: '#ff5fd2', dark: '#1b0033', line: '#1b0033', light: '#00f0ff', text: '#fff200', warn: '#ff6a00', glow: '#39ff14', nitro: '#00f0ff', accent: '#00f0ff', parts: { 'face.eye': '#1b0033', 'face.shine': '#00f0ff', 'mouth.tongue': '#39ff14', 'mouth.nose': '#fff200', 'panel.ear': '#fff200', 'nitrous.dark': '#1b0033', 'nitrous.label': '#fff200' } },
     },
     themes: {
       original: { costume: [] },
