@@ -76,11 +76,9 @@
     }),
     panel: part({
       kind: 'deco', box: [248, 118, 270, 340],
-      colors: { panel: ['dark', '#000000'], ear: [null, '#ffffff'], fur: ['base', '#aeaeae'], lines: ['line', '#0b0b0d'] },
+      colors: { panel: ['dark', '#000000'], ear: [null, '#ffffff'] },
       svg: () => `<g stroke-linecap="round" stroke-linejoin="round">
         <path clip-path="${GLASS}" d="M246 258 Q300 262 330 236 Q352 212 372 180 Q386 152 412 148 L520 148 L520 452 L262 452 Q246 452 246 436 Z" fill="var(--panel)" fill-opacity="0.8"/>
-        <g clip-path="${GLASS}" transform="translate(-26 -26)"><path d="M345 150 Q385 121 455 123 Q478 125 470 150 Q452 200 404 242 Z" fill="var(--fur)" stroke="var(--lines)" stroke-width="13"/>
-        <path d="M398 136 Q430 128 455 131 Q462 134 458 148 Q446 176 424 198 Z" fill="url(#kt-ear)"/></g>
         <path d="M341 133 Q377 111 426 121 Q420 165 377 198Z" fill="var(--ear)" stroke="#050505" stroke-width="8"/>
         <path d="M349 202L345 213L327 232Z" fill="var(--ear)"/></g>`,
     }),
