@@ -46,7 +46,7 @@
     }),
     face: part({
       kind: 'deco', box: [-2, -2, 512, 512],
-      colors: { fur: ['base', '#aeaeae'], lines: ['line', '#0b0b0d'] },
+      colors: { fur: ['base', '#aeaeae'], lines: ['line', '#0b0b0d'], eye: [null, '#1b1b1c'], shine: [null, '#c9c9c9'] },
       svg: () => `<g clip-path="${GLASS}"><circle cx="254" cy="254" r="255" fill="url(#kt-glassBg)"/>
         <g transform="translate(-26 -26)" stroke-linecap="round" stroke-linejoin="round">
         <path d="M345 150 Q385 121 455 123 Q478 125 470 150 Q452 200 404 242 Z" fill="var(--fur)" stroke="var(--lines)" stroke-width="13"/>
@@ -55,8 +55,8 @@
         <path d="M150 57 C232 62 302 96 350 148 C385 190 405 240 410 300 C414 345 405 385 388 412 C350 445 280 462 190 466 C150 467 110 462 60 448" fill="none" stroke="var(--lines)" stroke-width="13"/>
         <path d="M103 100 Q124 104 135 125 Q118 112 103 100 Z" fill="var(--lines)" stroke="var(--lines)" stroke-width="5"/>
         <path d="M285 177 Q328 167 341 207 Q322 182 285 177 Z" fill="var(--lines)" stroke="var(--lines)" stroke-width="5"/>
-        <ellipse cx="88" cy="221" rx="28" ry="32" fill="#1b1b1c"/><ellipse cx="98" cy="214" rx="12" ry="14" fill="#c9c9c9"/>
-        <ellipse cx="272" cy="280" rx="27" ry="32" fill="#1b1b1c"/><ellipse cx="267" cy="265" rx="12" ry="15" fill="#c9c9c9"/>
+        <ellipse cx="88" cy="221" rx="28" ry="32" fill="var(--eye)"/><ellipse cx="98" cy="214" rx="12" ry="14" fill="var(--shine)"/>
+        <ellipse cx="272" cy="280" rx="27" ry="32" fill="var(--eye)"/><ellipse cx="267" cy="265" rx="12" ry="15" fill="var(--shine)"/>
         <path d="M360 328 Q420 332 463 380 M343 359 Q398 378 428 437 M316 386 Q352 422 366 477" fill="none" stroke="var(--lines)" stroke-width="11"/>
         <circle cx="131" cy="470" r="11" fill="none" stroke="var(--lines)" stroke-width="7"/><circle cx="167" cy="475" r="12" fill="none" stroke="var(--lines)" stroke-width="7"/>
         </g><circle cx="254" cy="254" r="255" fill="url(#kt-vignette)"/></g>`,
@@ -83,8 +83,8 @@
     }),
     scale: part({
       kind: 'rpm', box: [8, 8, 430, 500],
-      colors: { ring: ['light', '#ffffff'], red: ['warn', '#9a1414'], glow: ['glow', '#ff3b26'] },
-      svg: () => `<path data-p="ring" fill="none" stroke="var(--ring)" stroke-width="10.5"/><path data-p="red" fill="none" stroke="var(--red)" stroke-width="12"/><g data-p="ticks" fill="var(--ring)"></g>`,
+      colors: { ring: ['light', '#ffffff'], red: ['warn', '#9a1414'], glow: ['glow', '#ff3b26'], tick: ['light', '#ffffff'] },
+      svg: () => `<path data-p="ring" fill="none" stroke="var(--ring)" stroke-width="10.5"/><path data-p="red" fill="none" stroke="var(--red)" stroke-width="12"/><g data-p="ticks" fill="var(--tick)"></g>`,
       update(p, c, v) {
         const { tex, top } = scaleOf(c);
         const key = `${top}|${Math.round(c.redline / 50)}|${Math.round(c.rpmMax / 50)}`;
