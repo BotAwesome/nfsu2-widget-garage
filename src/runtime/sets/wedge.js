@@ -73,7 +73,7 @@
         if (v.cache.key !== key) {
           v.cache.key = key;
           const r0 = Math.min(c.redline, top);
-          let t = band(C,C,238,15,A0,A1,angle(500,top)-A0,top/500,'var(--ring)');
+          let t = band(C,C,238,15,A0,A1,angle(500,top)-A0,top/500,'var(--ring)',false);
           let h = r0 < top ? `<path d="${arc(C,C,227,angle(r0,top),A1)}" fill="none" stroke="var(--red)" stroke-width="12"/>` : '';
           for (let k = 0; k <= top / 1000; k++) {
             const [x, y] = pt(C, C, 185, angle(k * 1000, top));
