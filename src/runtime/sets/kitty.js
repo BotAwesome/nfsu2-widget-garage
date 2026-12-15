@@ -136,15 +136,6 @@
       kind: 'nitrous', box: [-72, -72, 650, 345],
       colors: { band: ['nitro', '#3c93c4'], dark: [null, '#0e2633'] },
       svg: () => {
-        // The pirate's shorter nitrous scale sits by the right ear.
-        const side = `<g data-p="side" display="none">
-          <path d="${arc(C,C,NR,287,361)}" fill="none" stroke="var(--dark)" stroke-width="38"/>
-          <path d="${arc(C,C,NR,287,311)}" fill="none" stroke="var(--band)" stroke-width="34"/>
-          <text transform="translate(394 -1) rotate(29)" text-anchor="middle" font-family="Arial,sans-serif" font-size="27" font-style="italic" font-weight="700" fill="var(--dark)">N2O</text>
-          <path data-p="fuel" d="${arc(C,C,NR,312,361)}" fill="none" stroke="var(--band)" stroke-width="34" pathLength="1000" stroke-dasharray="0 1000"/>
-          ${Array.from({ length: 5 }, (_, i) => `<path transform="rotate(${i * 9 + 317} 254 254)" d="M560 254h11" stroke="var(--dark)" stroke-width="3"/>`).join('')}
-          <text data-p="level" x="540" y="188" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="21" fill="white" stroke="var(--dark)" stroke-width="5" paint-order="stroke"></text>
-        </g>`;
         let ticks = '';
         for (let a = N0 + 9; a < N1 - 2; a += 10) {
           const [x0, y0] = pt(C, C, NR - 15, a); const [x1, y1] = pt(C, C, NR - 5, a);
@@ -157,7 +148,7 @@
         const am = (N1 + N2) / 2 + 0.5;
         const [tx, ty] = pt(C, C, NR - 10, am);
         const [px, py] = pt(C, C, NR - 8, 268);
-        return `${side}<g data-p="top"><path d="${arc(C, C, NR, N0, N1)}" fill="none" stroke="var(--dark)" stroke-opacity="0.85" stroke-width="38"/>
+        return `<g data-p="top"><path d="${arc(C, C, NR, N0, N1)}" fill="none" stroke="var(--dark)" stroke-opacity="0.85" stroke-width="38"/>
           <path data-p="fill" d="${arc(C, C, NR, N0, N1)}" fill="none" stroke="var(--band)" stroke-width="34" pathLength="1000" stroke-dasharray="0 1000"/>
           <path d="${cap}" fill="var(--band)" stroke="var(--dark)" stroke-width="3"/>
           <path d="${arc(C, C, NR + 18, N0, N1)}M${f1(p[0])} ${f1(p[1])}L${f1(q[0])} ${f1(q[1])}" fill="none" stroke="var(--dark)" stroke-width="3"/>
@@ -166,11 +157,8 @@
           <text data-p="pct" x="${f1(px)}" y="${f1(py)}" text-anchor="middle" font-family="Arial, sans-serif" font-style="italic" font-weight="700" font-size="19" fill="#fff" stroke="var(--dark)" stroke-width="5" paint-order="stroke"></text></g>`;
       },
       update(p, c, v) {
-        const pirate = c.theme === 'pirate';
-        attr(v, 'side', p.side, 'display', pirate ? 'inline' : 'none');
-        attr(v, 'top', p.top, 'display', pirate ? 'none' : 'inline');
-        attr(v, pirate ? 'fuel' : 'f', pirate ? p.fuel : p.fill, 'stroke-dasharray', `${(c.nos * 1000).toFixed(0)} 1000`);
-        text(v, pirate ? 'level' : 'pct', pirate ? p.level : p.pct, c.settings.nosPct !== false ? `${Math.round(c.nos * 100)}%` : '');
+        attr(v, 'f', p.fill, 'stroke-dasharray', `${(c.nos * 1000).toFixed(0)} 1000`);
+        text(v, 'pct', p.pct, c.settings.nosPct !== false ? `${Math.round(c.nos * 100)}%` : '');
       },
       when: (c) => c.hasNos,
     }),
