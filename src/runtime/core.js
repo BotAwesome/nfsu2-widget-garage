@@ -28,8 +28,15 @@
   const pt = (cx, cy, r, deg) => [cx + r * Math.cos((deg * Math.PI) / 180), cy + r * Math.sin((deg * Math.PI) / 180)];
   const arc = (cx, cy, r, a0, a1) => {
     const [x0, y0] = pt(cx, cy, r, a0);
-    const [x1, y1] = pt(cx, cy, r, a1);
-    return `M${f1(x0)} ${f1(y0)}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${f1(x1)} ${f1(y1)}`;
+    // Near half a circle the two possible arcs swap and rounding makes the line jump: long arcs go in pieces of
+    // at most 120 degrees, so each piece is unambiguous.
+    const n = Math.max(1, Math.ceil((a1 - a0) / 120));
+    let d = `M${f1(x0)} ${f1(y0)}`;
+    for (let i = 1; i <= n; i++) {
+      const [x, y] = pt(cx, cy, r, a0 + ((a1 - a0) * i) / n);
+      d += `A${r} ${r} 0 0 1 ${f1(x)} ${f1(y)}`;
+    }
+    return d;
   };
   const TRI = 'M0 -9 L10 7.5 L-10 7.5 Z';
   const at = (cx, cy, r, a) => { const [x, y] = pt(cx, cy, r, a); return `translate(${f1(x)} ${f1(y)}) rotate(${f1(a - 90)})`; };
