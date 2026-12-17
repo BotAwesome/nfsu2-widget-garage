@@ -50,12 +50,12 @@
     return `${dial(c, RM, 7)}${t}${label(c, 184, 28, l0, 18, 'var(--ink)')}${label(c, 356, 28, l1, 18, 'var(--ink)')}${words(c[0], c[1] + 27, name, 16, 'var(--ink)')}${needle(c, RM - 8, 10, 2.6)}`;
   };
   const smallTo = (v, p, c, f) => attr(v, 'n', p.n, 'transform', `rotate(${f1(215 + 110 * clamp(f, 0, 1))} ${c[0]} ${c[1]})`);
-  // The red block at the end of the tach, with the numbers in it printed dark.
+  // The red block at the end of the tach as in the original: its outer edge runs along the rim of the face, its inner
+  // edge is straight, it ends a little past the last number; the marks and numbers on it are printed dark grey; the mark of the redline stays white above it.
   const block = (c, max) => {
-    const a0 = angT(c.redline, max), a1 = angT(max, max) + 5, r0 = 72, r1 = 117;
+    const per = angT(1000, max) - angT(0, max), a0 = angT(c.redline, max) + 0.06 * per, a1 = angT(max, max) + 0.42 * per, r0 = 66, r1 = RB;
     const [x0, y0] = pt(T[0], T[1], r1, a0), [x1, y1] = pt(T[0], T[1], r1, a1), [x2, y2] = pt(T[0], T[1], r0, a1), [x3, y3] = pt(T[0], T[1], r0, a0);
-    const big = a1 - a0 > 180 ? 1 : 0;
-    return `M${f1(x0)} ${f1(y0)} A${r1} ${r1} 0 ${big} 1 ${f1(x1)} ${f1(y1)} L${f1(x2)} ${f1(y2)} A${r0} ${r0} 0 ${big} 0 ${f1(x3)} ${f1(y3)} Z`;
+    return `M${f1(x0)} ${f1(y0)} A${r1} ${r1} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${f1(x1)} ${f1(y1)} L${f1(x2)} ${f1(y2)} L${f1(x3)} ${f1(y3)} Z`;
   };
   const rpmMarks = (max, from, to, col) => {
     let s = '';
@@ -67,7 +67,7 @@
     }
     return s;
   };
-  const DARK = '#4a0805';
+  const DARK = '#474747';
 
   const parts = {
     // The grey housing: an arch over the small dials, round at both ends.
@@ -87,7 +87,7 @@
         const max = tachMax(c), key = `${max}|${Math.round(c.redline / 100)}`;
         if (v.cache.key === key) return;
         v.cache.key = key;
-        p.scale.innerHTML = `<path d="${block(c, max)}" fill="var(--red)"/>${rpmMarks(max, 0, c.redline, 'var(--ink)')}${rpmMarks(max, c.redline, Infinity, DARK)}`;
+        p.scale.innerHTML = `<path d="${block(c, max)}" fill="var(--red)"/>${rpmMarks(max, 0, c.redline + 1, 'var(--ink)')}${rpmMarks(max, c.redline + 1, Infinity, DARK)}`;
       },
     }),
     // The red block glows at the shift point and stays lit.
@@ -97,7 +97,7 @@
       svg: () => `<g data-p="g" opacity="0"><path data-p="b" fill="var(--glow)" style="filter: drop-shadow(0 0 9px var(--glow))"/><g data-p="t"></g></g>`,
       update(p, c, v) {
         const max = tachMax(c), key = `${max}|${Math.round(c.redline / 100)}`;
-        if (v.cache.key !== key) { v.cache.key = key; p.b.setAttribute('d', block(c, max)); p.t.innerHTML = rpmMarks(max, c.redline, Infinity, DARK); }
+        if (v.cache.key !== key) { v.cache.key = key; p.b.setAttribute('d', block(c, max)); p.t.innerHTML = rpmMarks(max, c.redline + 1, Infinity, DARK); }
         attr(v, 'o', p.g, 'opacity', c.shift ? '1' : '0');
       },
     }),
