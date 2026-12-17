@@ -134,3 +134,18 @@ Set `prismglitch` (Anzeigename „Möbius“, Order 60) aus nfsu2-xyz/TACHOS/Pri
   Einheit und „in Fahrt“ umschaltbar. Fotos in `mockup/cars/img/`, Passpunkte in `mockup/cars/cars.js` (gitignored).
 - Messwerkzeug für beliebige Bilder: `tools/messen.html` (Bild einfügen, entzerren, Uhren mit 3 Klicks messen, Werte
   fürs Set kopieren, Set darüberlegen).
+
+## Möbius voll anpassbar, Startseite des Entwurfs (2026-12-17)
+- `prismglitch.js`: Porträt-Farben sind Schlüssel des Teils `face`: back, hair (base), skin (light), shine (line),
+  outline (dark), sechs Strähnen cyan (glow), violet, magenta (accent), pink (warn), orange, yellow (nitro), dazu band, groove.
+  Jede Strähnenfarbe hängt per `oklch(from var(--key) …)` an ihrem Schlüssel (gleiche Helligkeits-, Sättigungs- und
+  Farbtonschritte wie in der Zeichnung; Klassen `pg0…` im `<style>` der defs). Ohne relative Farben gilt die Schlüsselfarbe.
+- Neues Teil `rim` (Rahmen, Metall jetzt einfärbbar: Farbe + Glanzverlauf `prismglitch-sheen`), `migrateParts` legt es
+  bei alten Entwürfen unter das Porträt. Jedes Teil nennt nur seine eigenen Farben. Neue Teile `delta` (Beste Runde)
+  und `shift` (Drag-Schaltlicht: sieben Sterne oben mittig, ruhig rot am Schaltpunkt).
+- 8 Presets (original, midnight, ice, rose, sunset, toxic, gold, mono) inkl. `parts` für violet/orange/back/metal;
+  Themes Ice/Rose sind jetzt Presets. `el.face` heißt jetzt „Kopf“ (Kitty und Möbius).
+- Entwurf `mockup/editor2/`: `index.html` = Startseite „Pick a gauge“ (Kitty, Möbius), `editor.html?set=kitty|prismglitch`
+  = Editor (Einstellungen je Tacho in `CFGS`; Schritt Character nur bei mehreren Themes). Schritt Size: ein Regler je
+  eingeschaltetem Widget plus „All widgets“. Build: `npx vite build --config mockup/vite.editor2.mjs`, auf dem Server
+  liegen index.html, editor.html, shift/ und assets/ flach (Pfade `../../assets/` → `./assets/`).
