@@ -1,7 +1,7 @@
 // Escalade: the cluster of the Cadillac Escalade (2003-2006), redrawn from scratch in SVG after a straight front
 // picture of it (2000 x 750, measured); the set is drawn in that picture's pixels at k = 0.33. A big speedometer under
 // a wide light-grey arc with a second scale inside, the tach on its left, two small gauges on the right and the cyan
-// gear strip. Fitted to the game: oil pressure shows boost, fuel nitrous, the strip R, N and the car's gears, the
+// gear strip. Fitted to the game: oil pressure shows boost, fuel nitrous, the strip N and the car's gears, the
 // odometer the speed in digits; the speed scale follows the game's unit and the car's top speed; the end of the tach
 // glows red at the shift point (steadily). Gauges the game has no values for are left out.
 (function () {
@@ -120,7 +120,7 @@
         attr(v, 's', p.g, 'style', c.shift ? 'filter: drop-shadow(0 0 14px var(--glow))' : '');
       },
     }),
-    // The gear strip in the cyan of the original's PRND321, with the gears of the car: R N 1 2 3 ...
+    // The gear strip in the cyan of the original's PRND321, with the gears of the game: N 1 2 3 ... (no P, no R).
     gear: part({
       kind: 'gear', box: [884, 450, 314, 44], minText: 44,
       colors: { lit: ['glow', '#14f0ea'], dim: [null, '#1a5250'] },
@@ -129,7 +129,7 @@
         const key = `${c.gears}|${c.gear}`;
         if (v.cache.key === key) return;
         v.cache.key = key;
-        const row = ['R', 'N', ...Array.from({ length: c.gears }, (_, i) => i + 1)], on = c.gear < 0 ? 0 : Math.min(c.gear + 1, row.length - 1);
+        const row = ['N', ...Array.from({ length: c.gears }, (_, i) => i + 1)], on = c.gear < 0 ? -1 : Math.min(c.gear, row.length - 1);
         p.t.innerHTML = row.map((ch, i) => `<tspan x="${f1(1041 + (i - (row.length - 1) / 2) * 39)}" fill="var(--${i === on ? 'lit' : 'dim'})">${ch}</tspan>`).join('');
       },
     }),

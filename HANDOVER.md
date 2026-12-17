@@ -124,7 +124,7 @@ Set `prismglitch` (Anzeigename „Möbius“, Order 60) aus nfsu2-xyz/TACHOS/Pri
 - Regel des Besitzers: einer nach dem anderen fertig; nicht 1:1, sondern so, dass es im Spiel funktioniert und gut
   aussieht. Teile ohne Spielwert fallen weg (Escalade: Volt, Kühlwasser, Getriebe, P), nichts darf gequetscht wirken.
 - Fürs Spiel: kleine Uhren → Ladedruck und Nitro; jedes Set zeigt Gang und Tempo digital (AE86 Zähl-Trommeln,
-  RSX/A3/TT rote LED/LCD, Escalade cyan Leiste `R N 1 … Gänge` + Tempo). Schaltpunkt glüht ruhig (AE86 PWR-Lampe).
+  RSX/A3/TT rote LED/LCD, Escalade cyan Leiste `N 1 … Gänge` ohne P und R + Tempo). Schaltpunkt glüht ruhig (AE86 PWR-Lampe).
 - Einheit: Einstellung „Wie im Spiel“ nimmt `car.units` des Spiels, die Skalen bauen sich beim Wechsel neu.
   Tacho-Ende nach Auto: `R.h.dialSpeed(c, mphEnden, kmhEnden)` wählt das erste Ende ≥ 1,04 × `topSpeed` aus
   `car-info` (Kontext neu: `c.topSpeed`, `c.speedRaw` für ruhige Nadeln, `c.gears`). Ohne `car-info` gilt das erste Ende.
