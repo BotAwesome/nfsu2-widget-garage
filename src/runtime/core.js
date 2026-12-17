@@ -43,6 +43,8 @@
     }
     return d;
   };
+  // The end of a speed scale: the first of the given ends the car's top speed fits on (with a little room to spare).
+  const dialSpeed = (c, mphEnds, kmhEnds) => { const l = c.mph ? mphEnds : kmhEnds; return l.find((m) => m >= c.topSpeed * 1.04) ?? l[l.length - 1]; };
   const TRI = 'M0 -9 L10 7.5 L-10 7.5 Z';
   const at = (cx, cy, r, a) => { const [x, y] = pt(cx, cy, r, a); return `translate(${f1(x)} ${f1(y)}) rotate(${f1(a - 90)})`; };
 
@@ -419,6 +421,10 @@
         shift: gear > 0 && rpm >= shiftAt && (!info || gear < (info.gears || 9)),
         mph, unitText: mph ? 'MPH' : 'KM/H',
         speed: Math.round(Math.max(0, c.speed || 0) * (mph ? 2.236936 : 3.6)),
+        // speedRaw: not rounded, for needles; topSpeed: what the car can do, in the unit shown (0 = not known yet).
+        speedRaw: Math.max(0, c.speed || 0) * (mph ? 2.236936 : 3.6),
+        topSpeed: Math.max(0, info?.topSpeed || 0) * (mph ? 2.236936 : 3.6),
+        gears: clamp(info?.gears || 6, 1, 9),
         gear, gearText: gear < 0 ? 'R' : gear === 0 ? 'N' : String(gear),
         hasNos: nosMax > 0, nos: clamp((c.nitrous || 0) / 2, 0, 1), nosOn: !!c.nitrousOn,
         // dialMax: a whole thousand above the engine's top, for scales that count in thousands.
@@ -456,7 +462,7 @@
   const api = {
     REF_W, REF_H, ROLES, KINDS, SHOW, ANCHORS, SETS, PARTS, BLANK_PALETTE,
     addSet, partsOf, element, folder, costumeFolder, newDesign, cleanDesign, flat, colorOf, rectOf, createHud, newId,
-    h: { clamp, f1, pt, arc, TRI, at, seg7, setSeg7, attr, text },
+    h: { clamp, f1, pt, arc, TRI, at, seg7, setSeg7, attr, text, dialSpeed },
   };
   globalThis.WidgetGarageRuntime = api;
 })();
