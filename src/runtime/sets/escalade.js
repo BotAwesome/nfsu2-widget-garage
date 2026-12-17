@@ -94,7 +94,7 @@
       kind: 'rpm', box: [TC[0] - 307, TC[1] - 307, 466, 480], minText: 36,
       colors: { chrome: ['light', '#cacccf'], ink: ['line', '#f4f4f4'], red: ['warn', '#e8261c'] },
       svg: () => `<path d="${arc(TC[0], TC[1], 293.7, 146.5, 299)}" fill="none" stroke="var(--chrome)" stroke-width="24.6"/><g data-p="scale"></g>
-        ${words(541, 367, 'RPM / 1000', 36, 'var(--ink)')}`,
+        ${words(524, 352, 'RPM / 1000', 36, 'var(--ink)')}`,
       update(p, c, v) {
         const max = tachMax(c), key = `${max}|${Math.round(c.redline / 100)}`;
         if (v.cache.key === key) return;
@@ -102,7 +102,8 @@
         let s = '';
         for (let rpm = 0; rpm <= max; rpm += 500) {
           const a = angT(rpm, max), big = rpm % 1000 === 0, col = rpm >= c.redline ? 'var(--red)' : 'var(--ink)';
-          s += big ? mark(T, TC, 241, 30, a, 8, col) + num(T, TC, 206, a, rpm / 1000, max > 8000 ? 50 : 60, col, 0.9) : mark(T, TC, 239, 22, a, 5, col);
+          // as in the original: the numbers out by the grey arc, the long mark further in pointing at them, short marks between
+          s += big ? mark(T, TC, 202, 32, a, 8, col) + num(T, TC, 240, a, rpm / 1000, max > 8000 ? 50 : 60, col, 0.9) : mark(T, TC, 246, 18, a, 5, col);
         }
         p.scale.innerHTML = s;
       },
@@ -111,11 +112,11 @@
     shift: part({
       kind: 'shift', box: [TC[0] - 262, TC[1] - 262, 420, 330],
       colors: { glow: ['warn', '#ff3a2a'] },
-      svg: () => `<path data-p="g" fill="none" stroke="var(--glow)" stroke-width="30" opacity="0"/>`,
+      svg: () => `<path data-p="g" fill="none" stroke="var(--glow)" stroke-width="18" opacity="0"/>`,
       update(p, c, v) {
         const max = tachMax(c);
-        const at = (rpm) => { const [x, y] = ring(T, TC, 241, angT(rpm, max)); return ((Math.atan2(y - TC[1], x - TC[0]) * 180) / Math.PI + 360) % 360; };
-        attr(v, 'd', p.g, 'd', arc(TC[0], TC[1], 241, at(c.redline) - 1, at(max) + 1));
+        const at = (rpm) => { const [x, y] = ring(T, TC, 273, angT(rpm, max)); return ((Math.atan2(y - TC[1], x - TC[0]) * 180) / Math.PI + 360) % 360; };
+        attr(v, 'd', p.g, 'd', arc(TC[0], TC[1], 273, at(c.redline) - 1, at(max) + 1));
         attr(v, 'o', p.g, 'opacity', c.shift ? '1' : '0');
         attr(v, 's', p.g, 'style', c.shift ? 'filter: drop-shadow(0 0 14px var(--glow))' : '');
       },
