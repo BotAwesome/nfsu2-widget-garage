@@ -116,3 +116,13 @@ Set `prismglitch` (Anzeigename „Möbius“, Order 60) aus nfsu2-xyz/TACHOS/Pri
   In Bildpixeln gezeichnet (`k: 1`); im Entwurf wächst sie beim Größe-Regler von ihrer oberen Mitte aus.
   Andere Ideen: `mockup/shift/index.html` (gitignored). Schaltpunkt = 96 % Rotbereich (`shiftPct`); das Spiel hat
   eigene Felder OptimalRPM/PerfectShift/MissedShift, die Schwelle steckt in FEng-Skripten (nicht gefunden).
+
+## Serienauto-Tachos (2026-12-17)
+- Fünf neue Sets nach echten Kombiinstrumenten, neu in SVG gezeichnet: `ae86` (Corolla GT AE86), `rsx` (Acura RSX
+  Type-S 2003), `a3` (Audi A3 8P), `tt` (Audi TT 8N), `escalade` (Cadillac Escalade 2003–06). Gruppe „Serienautos“
+  im Katalog (order 70–79, `filter.cars`). Nicht in Release 1 (`boot-sets.release.js` unverändert).
+- Fürs Spiel angepasst: Temperatur-Uhr → Ladedruck, Tank → Nitro, Kilometer-/Trip-Fenster bzw. Display → Gang
+  (Escalade: PRND-Leiste R/N/D + Gang), Tacho-Skala je nach Einheit (km/h oder mph, Zweitskala in der anderen Einheit),
+  Drehzahl-Skala wächst mit dem Motor (`dialMax`). Schaltpunkt: AE86 PWR-Lampe, sonst glüht der rote Bereich (ruhig).
+- Vorlagen: Screenshots des Besitzers, entzerrt in `research_notes/tachos/` (nicht committet). Vorschau aller fünf:
+  `mockup/cars/index.html` (gitignored, `?sets=` filtert).

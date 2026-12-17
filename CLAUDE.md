@@ -13,7 +13,8 @@ uploaded until the owner says so. Widget rules: `../nfsu2-xyz/CLAUDE.md`. Stand 
   side it hangs on (anchor) on other aspects. `cleanDesign` lets only known parts, numbers and `#rrggbb` colours through
   and turns version 1 (Kitty only) files into version 2.
 - `src/runtime/sets/*.js`: one tacho each (classic scripts, register with `addSet`): kitty, retro, initiald,
-  timemachine, classic, minimal, blueprint, phosphor, sketch, cluster, plus 16 game-pack redraws (smoke … pro, see HANDOVER). Parts are `"<set>/<key>"`, colours bind to palette roles.
+  timemachine, classic, minimal, blueprint, phosphor, sketch, cluster, plus 16 game-pack redraws (smoke … pro, see HANDOVER) and the street-car clusters ae86, rsx, a3, tt, escalade
+  (group „Serienautos“, order 70–79). Parts are `"<set>/<key>"`, colours bind to palette roles.
 - `src/boot.js` + `boot-sets.js`: load core first, then every set (a set loaded before core breaks).
 - `src/lib/`: `ops.js` (themes, palettes, swapping kinds, corner/size/mirror of the set, add/duplicate/paste, export
   checks), `tree.js` (layer moves), `widget.js` (widget file: only the sets a design uses), `store.js` (localStorage
