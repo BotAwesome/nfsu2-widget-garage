@@ -118,11 +118,19 @@ Set `prismglitch` (Anzeigename „Möbius“, Order 60) aus nfsu2-xyz/TACHOS/Pri
   eigene Felder OptimalRPM/PerfectShift/MissedShift, die Schwelle steckt in FEng-Skripten (nicht gefunden).
 
 ## Serienauto-Tachos (2026-12-17)
-- Fünf neue Sets nach echten Kombiinstrumenten, neu in SVG gezeichnet: `ae86` (Corolla GT AE86), `rsx` (Acura RSX
+- Fünf Sets nach echten Kombiinstrumenten, neu in SVG gezeichnet: `ae86` (Corolla GT AE86), `rsx` (Acura RSX
   Type-S 2003), `a3` (Audi A3 8P), `tt` (Audi TT 8N), `escalade` (Cadillac Escalade 2003–06). Gruppe „Serienautos“
   im Katalog (order 70–79, `filter.cars`). Nicht in Release 1 (`boot-sets.release.js` unverändert).
-- Fürs Spiel angepasst: Temperatur-Uhr → Ladedruck, Tank → Nitro, Kilometer-/Trip-Fenster bzw. Display → Gang
-  (Escalade: PRND-Leiste R/N/D + Gang), Tacho-Skala je nach Einheit (km/h oder mph, Zweitskala in der anderen Einheit),
-  Drehzahl-Skala wächst mit dem Motor (`dialMax`). Schaltpunkt: AE86 PWR-Lampe, sonst glüht der rote Bereich (ruhig).
-- Vorlagen: Screenshots des Besitzers, entzerrt in `research_notes/tachos/` (nicht committet). Vorschau aller fünf:
-  `mockup/cars/index.html` (gitignored, `?sets=` filtert).
+- Regel des Besitzers: einer nach dem anderen fertig; nicht 1:1, sondern so, dass es im Spiel funktioniert und gut
+  aussieht. Teile ohne Spielwert fallen weg (Escalade: Volt, Kühlwasser, Getriebe, P), nichts darf gequetscht wirken.
+- Fürs Spiel: kleine Uhren → Ladedruck und Nitro; jedes Set zeigt Gang und Tempo digital (AE86 Zähl-Trommeln,
+  RSX/A3/TT rote LED/LCD, Escalade cyan Leiste `R N 1 … Gänge` + Tempo). Schaltpunkt glüht ruhig (AE86 PWR-Lampe).
+- Einheit: Einstellung „Wie im Spiel“ nimmt `car.units` des Spiels, die Skalen bauen sich beim Wechsel neu.
+  Tacho-Ende nach Auto: `R.h.dialSpeed(c, mphEnden, kmhEnden)` wählt das erste Ende ≥ 1,04 × `topSpeed` aus
+  `car-info` (Kontext neu: `c.topSpeed`, `c.speedRaw` für ruhige Nadeln, `c.gears`). Ohne `car-info` gilt das erste Ende.
+- Prüfung: `mockup/cars/flat.html?set=…&origin=x,y&k=…&units=…&speed=km/h&rpm=…&top=km/h&bg=1` zeichnet ein Set groß
+  (headless Chrome). `node tools/test-widget.mjs ae86 rsx a3 tt escalade` baut eine Testdatei mit allen fünf.
+- Vergleich Original ↔ Ingame: `mockup/cars/vergleich.html` (läuft auch per Doppelklick), Schieber je Auto und für alle,
+  Einheit und „in Fahrt“ umschaltbar. Fotos in `mockup/cars/img/`, Passpunkte in `mockup/cars/cars.js` (gitignored).
+- Messwerkzeug für beliebige Bilder: `tools/messen.html` (Bild einfügen, entzerren, Uhren mit 3 Klicks messen, Werte
+  fürs Set kopieren, Set darüberlegen).
