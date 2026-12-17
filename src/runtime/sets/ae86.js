@@ -1,150 +1,157 @@
-// AE86: the cluster of the Toyota Corolla GT 16V (AE86) of the 80s, redrawn from scratch in SVG. Two equal black
-// dials with fine white ticks and yellow needles. For the game: the small temperature gauge shows boost, the fuel
-// gauge nitrous, the odometer drum the speed and the trip window the gear; PWR lights at the shift point (steadily).
-// Drawn in reference pixels (k = 1).
+// AE86: the cluster of the Toyota Corolla GT 16V (AE86) of the 80s, redrawn from scratch in SVG. Two open scales with
+// fine white ticks on one flat dark panel, long yellow needles, green turn arrows, bar gauges with orange needles.
+// Fitted to the game: the odometer shows the speed in digits, the trip counter the gear, the bar gauges boost and
+// nitrous, PWR lights (steadily) at the shift point. The speed scale follows the game's unit and the car's top speed.
 (function () {
   'use strict';
   const R = globalThis.WidgetGarageRuntime;
-  const { clamp, f1, pt, attr, text } = R.h;
+  const { clamp, f1, pt, attr, text, dialSpeed } = R.h;
 
-  const ORIGIN = [1405, 845];
+  const ORIGIN = [1362, 870];
   const part = (p) => ({ k: 1, at: [ORIGIN[0] + p.box[0], ORIGIN[1] + p.box[1]], ...p });
-  const T = [125, 112], S = [345, 112], RS = 92, A0 = 180, SW = 215;
-  const FONT = 'font-family="Arial Narrow, Roboto Condensed, Arial, sans-serif"';
+  const W = 548, H = 198, T = [132, 112], S = [352, 112], RS = 94, A0 = 180, SW = 215;
+  // The wide square numerals of the original: Microgramma/Eurostile where installed, else Arial drawn wider.
+  const FONT = 'font-family="Microgramma, Eurostile, Arial, Helvetica, sans-serif"';
   const ang = (v, max) => A0 + SW * clamp(v / max, 0, 1);
+  const tachMax = (c) => Math.max(8000, c.dialMax);
+  const speedMax = (c) => dialSpeed(c, [160, 200, 240, 280], [240, 320, 400]);
   const line = (cx, cy, a, r0, r1, w, col) => {
     const [x0, y0] = pt(cx, cy, r0, a), [x1, y1] = pt(cx, cy, r1, a);
     return `<line x1="${f1(x0)}" y1="${f1(y0)}" x2="${f1(x1)}" y2="${f1(y1)}" stroke="${col}" stroke-width="${w}"/>`;
   };
-  const label = (cx, cy, a, r, s, size) => {
-    const [x, y] = pt(cx, cy, r, a);
-    return `<text x="${f1(x)}" y="${f1(y + size * 0.36)}" text-anchor="middle" fill="var(--ink)" font-size="${size}" ${FONT}>${s}</text>`;
-  };
-  // A needle from the hub to the scale, with a short tail; drawn pointing right, turned by update.
-  const needle = (cx, cy, len) => `<g data-p="n"><path d="M${cx - 18} ${cy - 2.4} L${cx + len} ${cy - 1.2} L${cx + len} ${cy + 1.2} L${cx - 18} ${cy + 2.4} Z" fill="var(--needle)"/></g>
-    <circle cx="${cx}" cy="${cy}" r="16" fill="var(--hub)"/><circle cx="${cx}" cy="${cy}" r="16" fill="none" stroke="#000" stroke-opacity="0.5" stroke-width="2"/>`;
-  // A small fan gauge with its pivot below (like the temperature and fuel gauges), 0..1 from left to right; the name
-  // stands beside it (side 1: right, -1: left).
-  const fan = (px, py, l0, l1, name, side) => {
+  const words = (x, y, s, size, col = 'var(--ink)', sx = 1.12, more = '') => `<text transform="translate(${f1(x)} ${f1(y + size * 0.36)}) scale(${sx} 1)" text-anchor="middle" fill="${col}" font-size="${size}" ${more} ${FONT}>${s}</text>`;
+  const label = (cx, cy, a, r, s, size, col, sx) => { const [x, y] = pt(cx, cy, r, a); return words(x, y, s, size, col, sx); };
+  // A long needle with a tail behind the hub; drawn pointing right, turned by update.
+  const needle = (cx, cy) => `<g data-p="n" style="filter: drop-shadow(0 1.5px 1px rgb(0 0 0 / 0.5))"><path d="M${cx - 33} ${cy - 2.2} L${cx + 89} ${cy - 1.3} L${cx + 89} ${cy + 1.3} L${cx - 33} ${cy + 2.2} Z" fill="var(--needle)"/></g>
+    <circle cx="${cx}" cy="${cy}" r="15" fill="var(--hub)"/><circle cx="${cx}" cy="${cy}" r="14.2" fill="none" stroke="#fff" stroke-opacity="0.1" stroke-width="1.2"/>`;
+  // A bar gauge in its own dark window: a row of white bars on top, an orange needle swinging below it.
+  const BW = 84, BH = 44;
+  const bar = (x, y, l0, l1, name) => {
     let t = '';
-    for (let i = 0; i <= 4; i++) t += line(px, py, 235 + i * 17.5, 30, i % 2 ? 35 : 38, i % 2 ? 1.6 : 2.6, 'var(--ink)');
-    const [ax, ay] = pt(px, py, 44, 232), [bx, by] = pt(px, py, 44, 308);
-    return `${t}<text x="${f1(ax)}" y="${f1(ay + 4)}" text-anchor="middle" fill="var(--ink)" font-size="10" ${FONT}>${l0}</text>
-      <text x="${f1(bx)}" y="${f1(by + 4)}" text-anchor="middle" fill="var(--ink)" font-size="10" ${FONT}>${l1}</text>
-      <text x="${px + side * 34}" y="${py - 2}" text-anchor="${side > 0 ? 'start' : 'end'}" fill="var(--ink)" font-size="10" letter-spacing="0.5" ${FONT}>${name}</text>
-      <g data-p="n"><path d="M${px + 14} ${py - 1.5} L${px + 36} ${py - 0.8} L${px + 36} ${py + 0.8} L${px + 14} ${py + 1.5} Z" fill="var(--needle)"/></g>`;
+    for (let i = 0; i < 4; i++) t += `<rect x="${x + 9 + i * 17}" y="${y + 7}" width="15" height="3.5" fill="var(--ink)"/>`;
+    return `<rect x="${x}" y="${y}" width="${BW}" height="${BH}" rx="3" fill="var(--win)" stroke="#000" stroke-opacity="0.6"/>${t}
+      ${words(x + 10, y + 20, l0, 11)}${words(x + BW - 10, y + 20, l1, 11)}${words(x + BW / 2, y + BH + 10, name, 11, 'var(--ink)', 1.1, 'letter-spacing="0.5"')}
+      <clipPath id="ae-${l0}${l1}"><rect x="${x}" y="${y + 4}" width="${BW}" height="${BH - 5}"/></clipPath>
+      <g clip-path="url(#ae-${l0}${l1})"><g data-p="n"><path d="M${x + BW / 2 + 10} ${y + BH + 10 - 1.8} l44 0.7 v2.2 l-44 0.7 Z" fill="var(--needle)"/></g></g>`;
   };
-  const fanTo = (v, p, px, py, f) => attr(v, 'n', p.n, 'transform', `rotate(${f1(235 + 70 * clamp(f, 0, 1))} ${px} ${py})`);
+  const barTo = (v, p, x, y, f) => attr(v, 'n', p.n, 'transform', `rotate(${f1(233 + 74 * clamp(f, 0, 1))} ${x + BW / 2} ${y + BH + 10})`);
+  const BOOST = [12, 132], NOS = [W - BW - 12, 132];
+  // A counter window with one drum per digit.
+  const drums = (x, y, w, h, n) => {
+    let s = `<rect x="${x}" y="${y}" width="${w * n}" height="${h}" rx="2" fill="var(--win)" stroke="#000" stroke-width="1.2"/>`;
+    for (let i = 1; i < n; i++) s += `<path d="M${x + i * w} ${y + 1} v${h - 2}" stroke="#fff" stroke-opacity="0.14" stroke-width="1"/>`;
+    return `${s}<rect x="${x}" y="${y}" width="${w * n}" height="${h * 0.3}" rx="2" fill="#000" fill-opacity="0.35"/>`;
+  };
+  const DRUM = `fill="var(--digits)" font-weight="700" text-anchor="middle" font-family="Arial, Helvetica, sans-serif"`;
 
   const parts = {
     panel: part({
-      kind: 'deco', box: [0, 0, 500, 215],
-      colors: { panel: ['base', '#2a2a2b'], frame: ['dark', '#121213'] },
-      svg: () => `<rect x="2" y="2" width="496" height="211" rx="8" fill="var(--panel)" stroke="var(--frame)" stroke-width="4"/>
-        <path d="M235 8 V207" stroke="var(--frame)" stroke-width="3"/><path d="M237 8 V207" stroke="#fff" stroke-opacity="0.06" stroke-width="1"/>
-        <rect x="4" y="4" width="492" height="18" rx="6" fill="#fff" fill-opacity="0.035"/>`,
+      kind: 'deco', box: [0, 0, W, H],
+      colors: { panel: ['base', '#29292a'], frame: ['dark', '#101011'] },
+      svg: () => `<rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="9" fill="var(--panel)" stroke="var(--frame)" stroke-width="4"/>
+        <path d="M248 5 V${H - 5}" stroke="var(--frame)" stroke-width="2"/><path d="M249.5 5 V${H - 5}" stroke="#fff" stroke-opacity="0.07"/>`,
     }),
     tach: part({
-      kind: 'rpm', box: [25, 12, 200, 200], minText: 10,
-      colors: { ink: ['line', '#f2f2ee'], red: ['warn', '#e2452a'], amber: ['accent', '#f2a21b'] },
-      svg: () => `<g data-p="scale"></g><text x="${T[0] + 34}" y="${T[1] + 62}" text-anchor="middle" fill="var(--ink)" font-size="12" ${FONT}>x1000r/min</text>`,
+      kind: 'rpm', box: [T[0] - 95, T[1] - 95, 190, 160], minText: 11,
+      colors: { ink: ['line', '#f2f2ee'], red: ['warn', '#f0452f'], amber: ['accent', '#f2a21b'] },
+      svg: () => `<g data-p="scale"></g>${words(T[0] + 6, T[1] + 34, 'x1000r/min', 11.5)}`,
       update(p, c, v) {
-        const max = Math.max(8000, c.dialMax), key = `${max}|${Math.round(c.redline / 100)}`;
+        const max = tachMax(c), key = `${max}|${Math.round(c.redline / 100)}`;
         if (v.cache.key === key) return;
         v.cache.key = key;
         let s = '';
         for (let rpm = 0; rpm <= max; rpm += 125) {
           const a = ang(rpm, max), lvl = rpm % 1000 === 0 ? 2 : rpm % 500 === 0 ? 1 : 0;
           const col = rpm >= c.redline ? 'var(--red)' : rpm >= c.redline - 500 ? 'var(--amber)' : 'var(--ink)';
-          s += line(T[0], T[1], a, RS, RS - [7, 10, 14][lvl], [1.2, 2, 3.4][lvl], col);
-          if (lvl === 2) s += label(T[0], T[1], a, RS - 26, rpm / 1000, 21);
+          s += line(T[0], T[1], a, RS, RS - [7, 8.5, 11][lvl], [1.2, 1.9, 3.4][lvl], col);
+          if (lvl === 2) s += label(T[0], T[1], a, 72, rpm / 1000, 18);
         }
         p.scale.innerHTML = s;
       },
     }),
     speedo: part({
-      kind: 'speed', box: [245, 12, 200, 200], minText: 10,
+      kind: 'speed', box: [S[0] - 95, S[1] - 95, 190, 160], minText: 12,
       colors: { ink: ['line', '#f2f2ee'] },
-      svg: () => `<g data-p="scale"></g><text data-p="u" x="${S[0] - 30}" y="${S[1] + 50}" text-anchor="middle" fill="var(--ink)" font-size="14" ${FONT}>km/h</text>`,
+      svg: () => `<g data-p="scale"></g>`,
       update(p, c, v) {
-        if (v.cache.key === c.mph) return;
-        v.cache.key = c.mph;
-        const [max, step, every] = c.mph ? [150, 5, 20] : [240, 10, 20];
+        const max = speedMax(c), key = `${c.mph}|${max}`;
+        if (v.cache.key === key) return;
+        v.cache.key = key;
+        const every = max <= 160 ? 20 : max <= 320 ? 40 : 80, step = every / 4;
         let s = '';
         for (let k = 0; k <= max; k += step) {
           const a = ang(k, max), big = k % every === 0;
-          s += line(S[0], S[1], a, RS, RS - (big ? 13 : 8), big ? 4 : 3, 'var(--ink)');
-          if (big) s += label(S[0], S[1], a, RS - 29, k, 15);
+          s += line(S[0], S[1], a, RS, RS - (big ? 12 : 7.5), big ? 3.8 : 2.6, 'var(--ink)');
+          if (big) s += label(S[0], S[1], a, 68, k, 15, 'var(--ink)', 1.06);
         }
-        p.scale.innerHTML = s;
-        p.u.textContent = c.mph ? 'mph' : 'km/h';
+        p.scale.innerHTML = `${s}${words(S[0] - 54, S[1] + 36, c.mph ? 'mph' : 'km/h', 13)}`;
       },
     }),
+    // The speed on the drums of the odometer.
     speed: part({
-      kind: 'speed', box: [S[0] - 30, S[1] - 50, 60, 22], minText: 12,
-      colors: { win: ['dark', '#121213'], digits: ['text', '#f2f2ee'] },
-      svg: () => `<rect x="${S[0] - 28}" y="${S[1] - 48}" width="56" height="18" rx="2" fill="var(--win)" stroke="#000" stroke-width="1"/>
-        <rect x="${S[0] - 27}" y="${S[1] - 47}" width="54" height="6" fill="#fff" fill-opacity="0.08"/>
-        <text data-p="t" x="${S[0]}" y="${S[1] - 34}" text-anchor="middle" fill="var(--digits)" font-size="14" letter-spacing="3" font-family="Courier New, Consolas, monospace">000</text>`,
-      update(p, c, v) { text(v, 't', p.t, String(Math.min(999, c.speed)).padStart(3, '0')); },
+      kind: 'speed', box: [S[0] - 29, S[1] - 48, 58, 26], minText: 20,
+      colors: { win: ['dark', '#101011'], digits: ['text', '#f2f2ee'] },
+      svg: () => `${drums(S[0] - 28.5, S[1] - 47, 19, 24, 3)}${[0, 1, 2].map((i) => `<text data-p="d${i}" x="${S[0] - 19 + i * 19}" y="${S[1] - 27.5}" font-size="20" ${DRUM}></text>`).join('')}`,
+      update(p, c, v) {
+        const t = String(Math.min(999, c.speed)).padStart(3, ' ');
+        for (let i = 0; i < 3; i++) text(v, `d${i}`, p[`d${i}`], t[i].trim());
+      },
     }),
+    // The gear on the trip counter.
     gear: part({
-      kind: 'gear', box: [S[0] + 6, S[1] + 34, 46, 24], minText: 14,
-      colors: { win: ['dark', '#121213'], digits: ['text', '#f2f2ee'] },
-      svg: () => `<rect x="${S[0] + 8}" y="${S[1] + 36}" width="42" height="20" rx="2" fill="var(--win)" stroke="#000" stroke-width="1"/>
-        <text data-p="t" x="${S[0] + 29}" y="${S[1] + 52}" text-anchor="middle" fill="var(--digits)" font-size="16" font-weight="700" font-family="Courier New, Consolas, monospace">N</text>`,
+      kind: 'gear', box: [S[0] - 15, S[1] + 22, 30, 30], minText: 24,
+      colors: { win: ['dark', '#101011'], digits: ['accent', '#f2c21a'] },
+      svg: () => `${drums(S[0] - 14, S[1] + 23, 28, 28, 1)}<text data-p="t" x="${S[0]}" y="${S[1] + 46}" font-size="25" ${DRUM}>N</text>`,
       update(p, c, v) { text(v, 't', p.t, c.gearText); },
     }),
     lamps: part({
-      kind: 'lamps', box: [200, 18, 76, 26],
-      colors: { on: [null, '#46c46e'], off: [null, '#5d8a72'] },
-      svg: () => `<path data-p="l" d="M208 31 L220 21 V27 H230 V35 H220 V41 Z"/><path data-p="r" d="M268 31 L256 21 V27 H246 V35 H256 V41 Z"/>`,
+      kind: 'lamps', box: [214, 14, 70, 24],
+      colors: { on: [null, '#46d67a'], off: [null, '#5d8a72'] },
+      svg: () => `<path data-p="l" d="M216 26 L228 16 V21.5 H240 V30.5 H228 V36 Z"/><path data-p="r" d="M282 26 L270 16 V21.5 H258 V30.5 H270 V36 Z"/>`,
       update(p, c, v) {
         for (const [k, on] of [['l', c.sigL], ['r', c.sigR]]) {
           attr(v, k, p[k], 'fill', on ? 'var(--on)' : 'var(--off)');
-          attr(v, k, p[k], 'opacity', on ? '1' : '0.45');
+          attr(v, k, p[k], 'opacity', on ? '1' : '0.5');
         }
       },
     }),
     // ECON and PWR: ECON is lit while driving gently, PWR lights at the shift point and stays lit.
     shift: part({
-      kind: 'shift', box: [T[0] - 46, T[1] - 52, 92, 20], minText: 10,
-      colors: { econ: [null, '#4f8a78'], pwr: ['glow', '#d24a4a'], ink: ['line', '#f2f2ee'] },
-      svg: () => `<rect data-p="e" x="${T[0] - 44}" y="${T[1] - 50}" width="40" height="15" rx="1.5" fill="var(--econ)" opacity="0.35"/>
-        <text x="${T[0] - 24}" y="${T[1] - 38.5}" text-anchor="middle" fill="var(--ink)" font-size="10" ${FONT}>ECON</text>
-        <rect data-p="w" x="${T[0] + 4}" y="${T[1] - 50}" width="40" height="15" rx="1.5" fill="var(--pwr)" opacity="0.35"/>
-        <text x="${T[0] + 24}" y="${T[1] - 38.5}" text-anchor="middle" fill="var(--ink)" font-size="10" ${FONT}>PWR</text>`,
+      kind: 'shift', box: [T[0] - 41, T[1] - 51, 82, 17], minText: 10,
+      colors: { econ: [null, '#4f9a84'], pwr: ['glow', '#ff3d33'], ink: ['line', '#f2f2ee'] },
+      svg: () => `<rect data-p="e" x="${T[0] - 40}" y="${T[1] - 50}" width="38" height="15" rx="1.5" fill="var(--econ)"/>${words(T[0] - 21, T[1] - 42.5, 'ECON', 10, 'var(--ink)', 1.05)}
+        <rect data-p="w" x="${T[0] + 2}" y="${T[1] - 50}" width="38" height="15" rx="1.5" fill="var(--pwr)"/>${words(T[0] + 21, T[1] - 42.5, 'PWR', 10, 'var(--ink)', 1.1)}`,
       update(p, c, v) {
         const econ = c.gear > 0 && !c.shift && (c.c.throttle ?? 1) < 0.35;
         attr(v, 'e', p.e, 'opacity', econ ? '1' : '0.35');
-        attr(v, 'w', p.w, 'opacity', c.shift ? '1' : '0.35');
-        attr(v, 'w', p.w, 'style', c.shift ? 'filter: drop-shadow(0 0 4px var(--pwr))' : '');
+        attr(v, 'w', p.w, 'opacity', c.shift ? '1' : '0.3');
+        attr(v, 'ws', p.w, 'style', c.shift ? 'filter: drop-shadow(0 0 6px var(--pwr))' : '');
       },
     }),
     rpmNeedle: part({
       kind: 'rpm', box: [T[0] - 92, T[1] - 92, 184, 184],
-      colors: { needle: ['accent', '#f2c21a'], hub: ['dark', '#121213'] },
-      svg: () => needle(T[0], T[1], 86),
-      update(p, c, v) { attr(v, 'n', p.n, 'transform', `rotate(${f1(ang(c.rpm, Math.max(8000, c.dialMax)))} ${T[0]} ${T[1]})`); },
+      colors: { needle: ['accent', '#f2c21a'], hub: ['dark', '#19191a'] },
+      svg: () => needle(T[0], T[1]),
+      update(p, c, v) { attr(v, 'n', p.n, 'transform', `rotate(${f1(ang(c.rpm, tachMax(c)))} ${T[0]} ${T[1]})`); },
     }),
     speedNeedle: part({
       kind: 'speed', box: [S[0] - 92, S[1] - 92, 184, 184],
-      colors: { needle: ['accent', '#f2c21a'], hub: ['dark', '#121213'] },
-      svg: () => needle(S[0], S[1], 86),
-      update(p, c, v) { attr(v, 'n', p.n, 'transform', `rotate(${f1(ang(c.speed, c.mph ? 150 : 240))} ${S[0]} ${S[1]})`); },
+      colors: { needle: ['accent', '#f2c21a'], hub: ['dark', '#19191a'] },
+      svg: () => needle(S[0], S[1]),
+      update(p, c, v) { attr(v, 'n', p.n, 'transform', `rotate(${f1(ang(c.speedRaw, speedMax(c)))} ${S[0]} ${S[1]})`); },
     }),
     boost: part({
-      kind: 'boost', box: [14, 156, 110, 54], minText: 10,
-      colors: { ink: ['line', '#f2f2ee'], needle: ['warn', '#e8742a'] },
-      svg: () => fan(62, 204, 'L', 'H', 'BOOST', 1),
-      update(p, c, v) { fanTo(v, p, 62, 204, c.boost); },
+      kind: 'boost', box: [BOOST[0], BOOST[1], BW, BH + 17], minText: 11,
+      colors: { win: ['dark', '#101011'], ink: ['line', '#f2f2ee'], needle: [null, '#ff7a22'] },
+      svg: () => bar(BOOST[0], BOOST[1], 'L', 'H', 'BOOST'),
+      update(p, c, v) { barTo(v, p, BOOST[0], BOOST[1], c.boost); },
       when: (c) => c.turbo,
     }),
     nitrous: part({
-      kind: 'nitrous', box: [400, 156, 98, 54], minText: 10,
-      colors: { ink: ['line', '#f2f2ee'], needle: ['warn', '#e8742a'] },
-      svg: () => fan(462, 204, 'E', 'F', 'N₂O', -1),
-      update(p, c, v) { fanTo(v, p, 462, 204, c.nos); },
+      kind: 'nitrous', box: [NOS[0], NOS[1], BW, BH + 17], minText: 11,
+      colors: { win: ['dark', '#101011'], ink: ['line', '#f2f2ee'], needle: [null, '#ff7a22'] },
+      svg: () => bar(NOS[0], NOS[1], 'E', 'F', 'N₂O'),
+      update(p, c, v) { barTo(v, p, NOS[0], NOS[1], c.nos); },
       when: (c) => c.hasNos,
     }),
   };
@@ -153,15 +160,15 @@
     id: 'ae86',
     name: 'AE86',
     order: 70,
-    palette: { base: '#2a2a2b', dark: '#121213', line: '#f2f2ee', light: '#c9c9c6', text: '#f2f2ee', accent: '#f2c21a', warn: '#e2452a', glow: '#d24a4a', nitro: '#3c7fd0' },
+    palette: { base: '#29292a', dark: '#101011', line: '#f2f2ee', light: '#c9c9c6', text: '#f2f2ee', accent: '#f2c21a', warn: '#f0452f', glow: '#ff3d33', nitro: '#3c7fd0' },
     themes: {
       original: { palette: {} },
       green: { palette: { line: '#b8f5c8', text: '#b8f5c8', accent: '#f6d34a' } },
-      red: { palette: { line: '#ff6a4d', text: '#ff6a4d', accent: '#ffd24a' } },
+      red: { palette: { line: '#ff8a70', text: '#ff8a70', accent: '#ffd24a' } },
     },
     palettes: { original: {}, white: { base: '#3a3a3b' }, black: { base: '#161617' } },
     layout: [
-      { folder: 'folder.readout', children: ['speedNeedle', 'rpmNeedle', 'gear', 'speed', 'shift', 'lamps', 'speedo', 'tach'] },
+      { folder: 'folder.readout', children: ['gear', 'speed', 'speedNeedle', 'rpmNeedle', 'shift', 'lamps', 'speedo', 'tach'] },
       { folder: 'folder.gauges', children: ['nitrous', 'boost'] },
       { folder: 'folder.housing', children: ['panel'] },
     ],
