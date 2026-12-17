@@ -6,13 +6,12 @@
 (function () {
   'use strict';
   const R = globalThis.WidgetGarageRuntime;
-  const { clamp, f1, pt, arc, attr, text, dialSpeed } = R.h;
+  const { clamp, f1, pt, arc, attr, seg7, setSeg7, dialSpeed } = R.h;
 
   const K = 0.86, ORIGIN = [1356, 840];
   const part = (p) => ({ k: K, at: [+(ORIGIN[0] + p.box[0] * K).toFixed(1), +(ORIGIN[1] + p.box[1] * K).toFixed(1)], ...p });
   const T = [209, 117], S = [434, 117], SL = [61, 200], SR = [582, 200], RB = 100, RSM = 44, A0 = 84, SW = 276;
   const FONT = 'font-family="Microgramma, Eurostile, Arial, Helvetica, sans-serif"';
-  const LED = 'font-family="Consolas, Courier New, monospace" font-weight="700"';
   const ang = (v, max) => A0 + SW * clamp(v / max, 0, 1);
   const tachMax = (c) => Math.max(8000, c.dialMax);
   const speedMax = (c) => dialSpeed(c, [160, 200, 240, 280], [240, 280, 320, 400]);
@@ -22,6 +21,42 @@
   };
   const words = (x, y, s, size, col, sx = 1, more = '') => `<text transform="translate(${f1(x)} ${f1(y + size * 0.36)}) scale(${sx} 1)" text-anchor="middle" fill="${col}" font-size="${size}" ${more} ${FONT}>${s}</text>`;
   const label = (c, a, r, s, size, col, sx, more) => { const [x, y] = pt(c[0], c[1], r, a); return words(x, y, s, size, col, sx, more); };
+  // The numerals of the RSX traced as strokes: very wide, square with round outer corners. Each glyph is a centre line
+  // in a box 1 high and W wide; drawn with a round-free stroke, so the inner corners stay sharp like on the dial.
+  const W = 1.34, Q = 0.4, M = 0.47;
+  const box = (x0, y0, x1, y1, q) => `M${x0 + q} ${y0} H${x1 - q} A${q} ${q} 0 0 1 ${x1} ${y0 + q} V${y1 - q} A${q} ${q} 0 0 1 ${x1 - q} ${y1} H${x0 + q} A${q} ${q} 0 0 1 ${x0} ${y1 - q} V${y0 + q} A${q} ${q} 0 0 1 ${x0 + q} ${y0} Z`;
+  const GLYPH = {
+    0: [W, box(0, 0, W, 1, Q)],
+    1: [0.62, 'M0.08 0.2 L0.42 0 V1'],
+    2: [W, `M0 0.26 V0.22 A0.22 0.22 0 0 1 0.22 0 H${W - Q} A${Q} ${Q} 0 0 1 ${W} ${Q} V${M - 0.2} A0.2 0.2 0 0 1 ${W - 0.2} ${M} H0.24 A0.24 0.24 0 0 0 0 ${M + 0.24} V1 H${W}`],
+    3: [W, `M0 0 H${W - Q} A${Q} ${Q} 0 0 1 ${W} ${Q} V${1 - Q} A${Q} ${Q} 0 0 1 ${W - Q} 1 H0 M0.32 ${M} H${W}`],
+    4: [W, `M1 0 L0 0.68 H${W} M1 0 V1`],
+    5: [W, `M${W} 0 H0 V${M} H${W - Q} A${Q} ${Q} 0 0 1 ${W} ${M + Q} V${1 - Q} A${Q} ${Q} 0 0 1 ${W - Q} 1 H0`],
+    6: [W, `M${W - 0.04} 0 H${Q} A${Q} ${Q} 0 0 0 0 ${Q} V${1 - Q} A${Q} ${Q} 0 0 0 ${Q} 1 H${W - 0.3} A0.3 0.3 0 0 0 ${W} 0.7 V${M + 0.25} A0.25 0.25 0 0 0 ${W - 0.25} ${M} H0`],
+    7: [W, `M0 0 H${W} V0.08 L0.42 1`],
+    8: [W, `${box(0.06, 0, W - 0.06, M, 0.22)} ${box(0, M, W, 1, 0.3)}`],
+    9: [W, `M0.04 1 H${W - Q} A${Q} ${Q} 0 0 0 ${W} ${1 - Q} V${Q} A${Q} ${Q} 0 0 0 ${W - Q} 0 H0.3 A0.3 0.3 0 0 0 0 0.3 V${M - 0.22} A0.25 0.25 0 0 0 0.25 ${M + 0.03} H${W}`],
+  };
+  const GAP = 0.42;
+  // A number centred on x, y; h: height of the digits, sw: stroke as a share of h.
+  const digits = (x, y, str, h, col, sw = 0.2) => {
+    const s = String(str), gs = [...s].map((ch) => GLYPH[ch]);
+    const t = h * (1 - sw), wAll = gs.reduce((a, g) => a + g[0], 0) + GAP * (gs.length - 1);
+    let cx = -wAll / 2, d = '';
+    for (const [w, path] of gs) { d += path.replace(/([MLHVA])([^MLHVAZ]*)/g, (m0, c0, args) => c0 + shift(c0, args, cx)); cx += w + GAP; }
+    return `<path transform="translate(${f1(x)} ${f1(y - t / 2)}) scale(${+t.toFixed(3)})" d="${d}" fill="none" stroke="${col}" stroke-width="${(sw / (1 - sw)).toFixed(3)}" stroke-miterlimit="2"/>`;
+  };
+  // moves a glyph's commands right by dx (H and the x of M, L and A end points)
+  function shift(c0, args, dx) {
+    const n = args.trim().split(/[\s,]+/).filter(Boolean).map(Number);
+    if (c0 === 'H') return ` ${+(n[0] + dx).toFixed(3)} `;
+    if (c0 === 'V') return ` ${n[0]} `;
+    if (c0 === 'A') return ` ${n[0]} ${n[1]} ${n[2]} ${n[3]} ${n[4]} ${+(n[5] + dx).toFixed(3)} ${n[6]} `;
+    const out = [];
+    for (let i = 0; i < n.length; i += 2) out.push(+(n[i] + dx).toFixed(3), n[i + 1]);
+    return ` ${out.join(' ')} `;
+  }
+  const numAt = (c, a, r, str, h, col, sw) => { const [x, y] = pt(c[0], c[1], r, a); return digits(x, y, str, h, col, sw); };
   const DEFS = `
     <radialGradient id="rsx-face" cx="0.36" cy="0.34" r="0.8"><stop offset="0" stop-color="#fff" stop-opacity="0.7"/>
       <stop offset="0.55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.3"/></radialGradient>
@@ -31,11 +66,27 @@
     <radialGradient id="rsx-cup" cx="0.5" cy="0.5" r="0.5"><stop offset="0.5" stop-color="#4a4b4e"/><stop offset="0.82" stop-color="#8e9093"/>
       <stop offset="1" stop-color="#c9cacb" stop-opacity="0.15"/></radialGradient>
     <radialGradient id="rsx-hub" cx="0.38" cy="0.32" r="0.75"><stop offset="0" stop-color="#fdfdfd"/><stop offset="0.6" stop-color="#b3b4b6"/>
-      <stop offset="1" stop-color="#6a6b6e"/></radialGradient>`;
+      <stop offset="1" stop-color="#6a6b6e"/></radialGradient>
+    <linearGradient id="rsx-bevel" x1="0.75" y1="1" x2="0.25" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0.85"/>
+      <stop offset="0.5" stop-color="#000" stop-opacity="0.25"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/></linearGradient>
+    <radialGradient id="rsx-vig" cx="0.5" cy="0.5" r="0.5"><stop offset="0.72" stop-color="#000" stop-opacity="0"/>
+      <stop offset="0.92" stop-color="#000" stop-opacity="0.16"/><stop offset="1" stop-color="#000" stop-opacity="0.42"/></radialGradient>
+    <linearGradient id="rsx-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="rsx-shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="0.55" stop-color="#000"/></linearGradient>
+    <linearGradient id="rsx-lcd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0.75"/>
+      <stop offset="0.35" stop-color="#000" stop-opacity="0"/></linearGradient>`;
   // A round instrument: chrome ring and silver face.
-  const dial = (c, r, w) => `<circle cx="${c[0]}" cy="${c[1]}" r="${r + w}" fill="var(--chrome)"/><circle cx="${c[0]}" cy="${c[1]}" r="${r + w}" fill="url(#rsx-chrome)"/>
-    <circle cx="${c[0]}" cy="${c[1]}" r="${r}" fill="var(--face)"/><circle cx="${c[0]}" cy="${c[1]}" r="${r}" fill="url(#rsx-face)"/>
-    <circle cx="${c[0]}" cy="${c[1]}" r="${r}" fill="none" stroke="#000" stroke-opacity="0.5" stroke-width="1.5"/>`;
+  // The ring is a chrome tube: lit from the upper left on the outside, from the lower right on its inner fall to the
+  // face; the face darkens toward the ring, where the tube shades it.
+  const dial = (c, r, w) => { const [x, y] = c, o = (rr, more) => `<circle cx="${x}" cy="${y}" r="${f1(rr)}" ${more}/>`;
+    return `${o(r + w + 1.6, 'fill="#000" opacity="0.85"')}${o(r + w, 'fill="var(--chrome)"')}${o(r + w, 'fill="url(#rsx-chrome)"')}
+    ${o(r + w * 0.45, 'fill="url(#rsx-bevel)"')}${o(r + w - 0.6, 'fill="none" stroke="#fff" stroke-opacity="0.55" stroke-width="0.8"')}
+    ${o(r, 'fill="var(--face)"')}${o(r, 'fill="url(#rsx-face)"')}${o(r, 'fill="url(#rsx-vig)"')}
+    ${o(r, 'fill="none" stroke="#000" stroke-opacity="0.55" stroke-width="1.2"')}`; };
+  // The glass over a dial: a soft reflection across its top, cut by a shallow curve.
+  const glass = ([x, y], r) => { const [x0, y0] = pt(x, y, r - 2, 196), [x1, y1] = pt(x, y, r - 2, 344);
+    return `<path d="M${f1(x0)} ${f1(y0)} A${r - 2} ${r - 2} 0 0 1 ${f1(x1)} ${f1(y1)} Q${x} ${f1(y - r * 0.18)} ${f1(x0)} ${f1(y0)} Z" fill="url(#rsx-glass)" opacity="0.5" pointer-events="none"/>`; };
   // The hub in its dark cup, the needle over it: black at the root, red from there on.
   const needle = ([cx, cy], len, hub, w) => `<circle cx="${cx}" cy="${cy}" r="${hub * 1.75}" fill="url(#rsx-cup)"/><circle cx="${cx}" cy="${cy}" r="${hub}" fill="url(#rsx-hub)"/>
     <g data-p="n" style="filter: drop-shadow(1px 2px 1.5px rgb(0 0 0 / 0.45))"><path d="M${cx - 3} ${cy - w} L${cx + len} ${cy - w * 0.45} L${cx + len} ${cy + w * 0.45} L${cx - 3} ${cy + w} Z" fill="var(--needle)"/>
@@ -47,10 +98,13 @@
     const [x0, y0] = pt(c[0], c[1], RSM - 3, 18), [x1, y1] = pt(c[0], c[1], RSM - 3, 162);
     return `${dial(c, RSM, 6)}<path d="M${f1(x0)} ${f1(y0)} A${RSM - 3} ${RSM - 3} 0 0 1 ${f1(x1)} ${f1(y1)} Z" fill="var(--seg)"/>${t}
       ${label(c, 176, 25, l0, 13, 'var(--red)', 1.1, 'font-weight="700"')}${label(c, 283, 25, l1, 13, 'var(--red)', 1.1, 'font-weight="700"')}
-      ${words(c[0], c[1] + 27, name, 12, '#f2f2f2', 1, 'letter-spacing="0.4"')}${needle(c, RSM - 6, 8, 2.2)}`;
+      ${words(c[0], c[1] + 27, name, 12, '#f2f2f2', 1, 'letter-spacing="0.4"')}${needle(c, RSM - 6, 8, 2.2)}${glass(c, RSM)}`;
   };
   const smallTo = (v, p, c, f) => attr(v, 'n', p.n, 'transform', `rotate(${f1(175 + 105 * clamp(f, 0, 1))} ${c[0]} ${c[1]})`);
-  const lcd = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="#160404" stroke="#333" stroke-width="1.5"/>`;
+  // A LED window set into the housing: dark glass, shaded at the top, a lit lower lip.
+  const lcd = (x, y, w, h) => `<rect x="${x - 1.5}" y="${y - 1.5}" width="${w + 3}" height="${h + 3}" rx="6" fill="#000"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="#160404"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="url(#rsx-lcd)"/>
+    <path d="M${x + 4} ${y + h + 1} H${x + w - 4}" stroke="#fff" stroke-opacity="0.18" stroke-width="1"/>`;
 
   const parts = {
     // The black housing follows the four dials.
@@ -59,12 +113,15 @@
       colors: { panel: ['dark', '#0e0e0f'] },
       svg: () => `<g fill="var(--panel)"><circle cx="${T[0]}" cy="${T[1]}" r="115"/><circle cx="${S[0]}" cy="${S[1]}" r="115"/>
         <circle cx="${SL[0]}" cy="${SL[1]}" r="58"/><circle cx="${SR[0]}" cy="${SR[1]}" r="58"/>
+        <path d="M${SL[0]} 142 Q100 140 120 60 H${T[0]} L321 30 L${S[0]} 60 H523 V52 H616 Q630 52 630 66 V160 L${SR[0]} 258 H${SL[0]} Z"/></g>
+        <g fill="url(#rsx-shell)" opacity="0.09"><circle cx="${T[0]}" cy="${T[1]}" r="115"/><circle cx="${S[0]}" cy="${S[1]}" r="115"/>
+        <circle cx="${SL[0]}" cy="${SL[1]}" r="58"/><circle cx="${SR[0]}" cy="${SR[1]}" r="58"/>
         <path d="M${SL[0]} 142 Q100 140 120 60 H${T[0]} L321 30 L${S[0]} 60 H523 V52 H616 Q630 52 630 66 V160 L${SR[0]} 258 H${SL[0]} Z"/></g>`,
     }),
     tach: part({
       kind: 'rpm', box: [T[0] - 107, T[1] - 107, 214, 214], minText: 13,
       colors: { chrome: ['light', '#d7d8da'], face: ['base', '#dddedd'], ink: ['line', '#4a1214'], num: ['accent', '#8a1c20'], red: ['warn', '#d81f1f'] },
-      svg: () => `${dial(T, RB, 7)}<g data-p="scale"></g>${words(T[0], T[1] - 40, 'x1000r/min', 12.5, 'var(--num)', 1.05)}`,
+      svg: () => `${dial(T, RB, 7)}<g data-p="scale"></g>${words(T[0], T[1] - 38, 'x1000r/min', 11.5, '#3c3c3e', 1.15)}<circle cx="${T[0] + 2}" cy="${T[1] + 52}" r="2.6" fill="#1a1a1b"/>`,
       update(p, c, v) {
         const max = tachMax(c), key = `${max}|${Math.round(c.redline / 100)}`;
         if (v.cache.key === key) return;
@@ -76,7 +133,7 @@
         for (let rpm = 0; rpm <= max; rpm += 100) {
           const a = ang(rpm, max), lvl = rpm % 1000 === 0 ? 2 : rpm % 500 === 0 ? 1 : 0;
           if (rpm < c.redline || lvl === 2) s += line(T[0], T[1], a, 96, [92, 89, 85][lvl], [1, 2, 3.4][lvl], lvl ? 'var(--num)' : 'var(--ink)');
-          if (lvl === 2) s += label(T, a, 70, rpm / 1000, max > 9000 ? 20 : 23, 'var(--num)', 1.12, 'font-weight="700"');
+          if (lvl === 2) s += numAt(T, a, 70, rpm / 1000, max > 9000 ? 13 : 15.5, 'var(--num)', 0.2);
         }
         p.scale.innerHTML = s;
       },
@@ -106,11 +163,11 @@
         for (let i = 0; i <= (max / every) * 8; i++) {
           const k = (i * every) / 8, a = ang(k, max), lvl = i % 8 === 0 ? 2 : i % 4 === 0 ? 1 : 0;
           s += line(S[0], S[1], a, 96, [92, 89, 85][lvl], [1, 2, 3.4][lvl], lvl ? 'var(--num)' : 'var(--ink)');
-          if (lvl === 2) s += label(S, a, 69, k, 18, 'var(--num)', 1.1, 'font-weight="700"');
+          if (lvl === 2) s += numAt(S, a, k >= 100 ? 70 : 68, k, k >= 100 ? 10.5 : 12.5, 'var(--num)', 0.2);
         }
         // the dashed inner circle with the other unit
         s += `<path d="${arc(S[0], S[1], 51, A0, A0 + SW)}" fill="none" stroke="#6f6f6f" stroke-width="1.2" stroke-dasharray="3 2.5"/>`;
-        for (let k = ievery; k <= imax + 1e-6; k += ievery) s += label(S, ang(k / toInner, max), 40, k, 12, '#5a5a5a', 0.9);
+        for (let k = ievery; k <= imax + 1e-6; k += ievery) s += numAt(S, ang(k / toInner, max), 40, k, 6.6, '#5a5a5a', 0.15);
         p.scale.innerHTML = `${s}${words(S[0] + 60, S[1] + 43, c.mph ? 'mph' : 'km/h', 14, 'var(--num)', 1.05)}${words(S[0] + 33, S[1] + 30, c.mph ? 'km/h' : 'mph', 12, '#5a5a5a', 0.95)}`;
       },
     }),
@@ -118,26 +175,26 @@
     gear: part({
       kind: 'gear', box: [293, 196, 57, 58], minText: 44,
       colors: { digits: ['glow', '#ff2a1a'] },
-      svg: () => `${lcd(294, 197, 55, 56)}<text data-p="t" x="321.5" y="242" text-anchor="middle" fill="var(--digits)" font-size="50" ${LED} style="filter: drop-shadow(0 0 3px var(--digits))">N</text>`,
-      update(p, c, v) { text(v, 't', p.t, c.gearText); },
+      svg: () => `${lcd(294, 197, 55, 56)}<g fill="var(--digits)" style="filter: drop-shadow(0 0 2.5px var(--digits))">${seg7('g', 1, 306, 205, 30, 40, 0, 0.1)}</g>`,
+      update(p, c, v) { setSeg7(v, 'g', 1, c.gearText); },
     }),
     // The speed on the red odometer LEDs.
     speed: part({
       kind: 'speed', box: [551, 88, 74, 42], minText: 30,
       colors: { digits: ['glow', '#ff2a1a'] },
-      svg: () => `${lcd(552, 89, 72, 40)}<text data-p="t" x="617" y="121" text-anchor="end" fill="var(--digits)" font-size="35" ${LED} style="filter: drop-shadow(0 0 2px var(--digits))">0</text>`,
-      update(p, c, v) { text(v, 't', p.t, String(c.speed)); },
+      svg: () => `${lcd(552, 89, 72, 40)}<g fill="var(--digits)" style="filter: drop-shadow(0 0 2px var(--digits))">${seg7('s', 3, 558, 96, 17, 26, 4, 0.1)}</g>`,
+      update(p, c, v) { setSeg7(v, 's', 3, String(c.speed)); },
     }),
     rpmNeedle: part({
       kind: 'rpm', box: [T[0] - RB, T[1] - RB, 2 * RB, 2 * RB],
       colors: { needle: ['warn', '#d81f1f'] },
-      svg: () => needle(T, 90, 17, 3.2),
+      svg: () => `${needle(T, 90, 17, 3.2)}${glass(T, RB)}`,
       update(p, c, v) { attr(v, 'n', p.n, 'transform', `rotate(${f1(ang(c.rpm, tachMax(c)))} ${T[0]} ${T[1]})`); },
     }),
     speedNeedle: part({
       kind: 'speed', box: [S[0] - RB, S[1] - RB, 2 * RB, 2 * RB],
       colors: { needle: ['warn', '#d81f1f'] },
-      svg: () => needle(S, 90, 17, 3.2),
+      svg: () => `${needle(S, 90, 17, 3.2)}${glass(S, RB)}`,
       update(p, c, v) { attr(v, 'n', p.n, 'transform', `rotate(${f1(ang(c.speedRaw, speedMax(c)))} ${S[0]} ${S[1]})`); },
     }),
     boost: part({
