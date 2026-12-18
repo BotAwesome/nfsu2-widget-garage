@@ -25,6 +25,8 @@ export function ExportDialog({ design, change, t, onClose, onShow }) {
         <div className="row"><label htmlFor="e-key">{t('props.hotkey')}</label>
           <div className="ctl"><span className="val">Alt +</span><input id="e-key" className="key" type="text" maxLength={1} value={s.hotkey}
             onChange={(e) => { const k = e.target.value.toUpperCase(); if (/^[A-Z]$/.test(k)) change((d) => ({ ...d, settings: { ...d.settings, hotkey: k } })); }} /></div></div>
+        <label className="row" style={{ display: 'flex', gap: 8, alignItems: 'center', cursor: 'pointer' }}><input type="checkbox" checked={!!s.showHidden}
+          onChange={(e) => change((d) => ({ ...d, settings: { ...d.settings, showHidden: e.target.checked } }))} /><span>{t('exp.showHidden')}</span></label>
         <div className="row"><label>{t('exp.size')}</label><span className="val">{kb} KB</span></div>
 
         <h5>{t('exp.checks')}</h5>

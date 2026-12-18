@@ -41,3 +41,25 @@ test('a tacho drawn after an artwork carries its credit into the widget', () => 
   assert.ok(m.description.includes('LAM'));
   assert.ok(m.description.length <= 160, 'nfsu2.xyz allows 160 characters');
 });
+
+test('the widget offers in-game settings that the game accepts', () => {
+  for (const id of ['kitty', 'prismglitch', 'hudflux', 'hudwing']) {
+    if (!R.SETS[id]) continue;
+    const d = R.newDesign(id);
+    d.tree.unshift(R.element(`${id}/shift`), R.element(`${id}/shiftleft`));
+    const m = JSON.parse(widgetHtml(d, sources).match(/<script type="application\/json" id="nfsu2-widget">(.*?)<\/script>/s)[1]);
+    assert.ok(m.settings.length <= 48);
+    const keys = m.settings.map((s) => s.key);
+    assert.equal(new Set(keys).size, keys.length, 'keys unique');
+    for (const s of m.settings) {
+      assert.match(s.key, /^[a-zA-Z0-9_-]{1,40}$/);
+      assert.ok(s.label.length >= 1 && s.label.length <= 48);
+      if (s.type === 'color') assert.match(s.default, /^#[0-9a-f]{6}$/);
+      if (s.type === 'select') assert.ok(s.options.some((o) => o.value === s.default));
+      if (s.type === 'number') assert.ok(s.min < s.max && s.default >= s.min && s.default <= s.max);
+    }
+    for (const k of ['preset', 'custom', 'z_perfect', 'shiftGood', 'beep', 'show_shift', 'show_shiftleft']) assert.ok(keys.includes(k), `${id}: ${k}`);
+    assert.deepEqual(m.capabilities, ['beep', 'storage']);
+    assert.equal(m.hotkeys[1].default, 'Alt+Shift+K');
+  }
+});

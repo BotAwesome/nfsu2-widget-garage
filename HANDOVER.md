@@ -181,3 +181,11 @@ Set `prismglitch` (Anzeigename „Möbius“, Order 60) aus nfsu2-xyz/TACHOS/Pri
   Beste Runde im selben Zeichensatz, Drag-Balken waagerecht und senkrecht (Fenster in fester Länge wie gezeichnet,
   Füllung = Kopie der Spur, abgeschnitten an der Marke). Farbschlüssel = Klassennamen der SVGs, 8 Presets gemeinsam.
   Sets: Clean, Apex V2, Drag V2, Orbit, Prism, Ribbon, Wing (order 81–87). Das Werkzeug listet, was nicht passt.
+- Einstellungen im Spiel (F9 > Settings > Widgets), für alle Tachos aus `src/lib/widget.js` (`widgetSettings`):
+  Allgemein (Einheit, Größe), Farben (Farbvorlage „Wie gestaltet“ + die 8 Presets, Schalter „Eigene Farben“ +
+  ein Farbwähler je genutzter Rolle), Drag-Rennen (Farben Good/Perfect/Over Rev, Grenzen in %, Piepton im
+  Perfect-Fenster), Anzeigen (Beste Runde, Drag-Balken oben/links, Ladedruck, Nitro, Blinker – nur was das Design hat).
+  Texte in der Sprache des Nutzers (`labelsOf`). Hotkeys: Alt+K ein/aus, Alt+Shift+K nächste Farbvorlage (gemerkt
+  per `storage`, fällt weg, wenn die Vorlage im Menü geändert wird). Fähigkeiten `beep`, `storage`. „Bei F10
+  sichtbar“ ist ein Haken im Download-Dialog (`settings.showHidden` → `showWhenHudHidden`). HUDs wachsen um die Mitte
+  unten statt um die Ecke rechts unten.
