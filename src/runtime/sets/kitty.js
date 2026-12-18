@@ -38,19 +38,60 @@
     <clipPath id="kt-pawClip"><circle cx="140" cy="144" r="126"/></clipPath>
     <path id="kt-pointer" fill-rule="evenodd" d="M0 145L13 175L31 187L13 194L0 210L-13 194L-31 187L-13 175Z M-10 176H10V196H-10Z"/>`;
 
-  // A drag shift bar in Kitty's look (see the parts shift and shiftleft below).
+  // A drag shift bar in Kitty's look, after the owner's pick: a cat head at the start, a thick outlined grey bar
+  // with a round end, the good (blue), perfect (green) and over-rev (red) windows always fully coloured at its end,
+  // and a white triangle riding inside the bar as the mark. The part of the bar before the windows fills lighter
+  // with the revs; inside a window that whole part takes the window's colour and the bar glows (steady).
+  // Across: head on the left, triangle points down. Upright (left edge): head at the bottom, bar grows upwards,
+  // triangle points right; the head stays upright.
   const barBox = (pos, v, th, pad) => v ? [pos.x - pad, pos.y - pos.len - pad, th + 2 * pad, pos.len + 2 * pad] : [pos.x - pad, pos.y - pad, pos.len + 2 * pad, th + 2 * pad];
+  const CAT_HEAD = `<path d="M-40 -18L-46 -64L-8 -44Z M40 -18L46 -64L8 -44Z" fill="var(--fur)" stroke="var(--lines)" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M-36 -28L-39 -54L-17 -42Z M36 -28L39 -54L17 -42Z" fill="var(--light)"/>
+    <circle r="46" fill="var(--fur)" stroke="var(--lines)" stroke-width="6"/>
+    <circle cx="-18" cy="-6" r="8" fill="var(--lines)"/><circle cx="18" cy="-6" r="8" fill="var(--lines)"/>
+    <circle cx="-15" cy="-9" r="3" fill="var(--light)"/><circle cx="21" cy="-9" r="3" fill="var(--light)"/>
+    <path d="M-5 5H5L0 10Z" fill="var(--lines)" stroke="var(--lines)" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="-5" y="14" width="10" height="9" rx="2" fill="var(--light)" stroke="var(--lines)" stroke-width="2"/>
+    <path d="M-12 13Q-6 21 0 13Q6 21 12 13 M-26 9L-44 5 M-26 15L-44 17 M26 9L44 5 M26 15L44 17" fill="none" stroke="var(--lines)" stroke-width="3" stroke-linecap="round"/>`;
   const kittyBar = (pos, v) => {
-    const th = 26;
-    const paw = `<path d="M0 -10V${th + 10}" stroke="currentColor" stroke-width="4"/>
-      <g transform="translate(0 ${th + 34}) rotate(90) scale(0.17) translate(-139 -160)" fill="currentColor" stroke="var(--lines)" stroke-width="9">
-      <circle cx="57" cy="108" r="32"/><circle cx="125" cy="90" r="35"/><circle cx="195" cy="126" r="35"/><circle cx="222" cy="190" r="31"/>
-      <ellipse cx="106" cy="202" rx="83" ry="67" transform="rotate(26 106 202)"/></g>`;
-    const bar = R.h.dragBar({ v, x: pos.x, y: pos.y, len: pos.len, th, track: 'var(--fur)', trackOp: 0.45, frame: 'var(--lines)', frameW: 5, fill: 'var(--light)', marker: paw });
-    const box = barBox(pos, v, th, 70);
+    const th = 46, L = pos.len, S = 70, run = L - S, id = `kitty-drag-${v ? 'v' : 'h'}`;
+    const place = v ? `translate(${pos.x} ${pos.y}) rotate(-90)` : `translate(${pos.x} ${pos.y})`;
+    // the head sits at u 46 on the bar's middle line; upright it is not turned with the bar
+    const head = v ? `translate(${pos.x + th / 2} ${pos.y - 46})` : `translate(${pos.x + 46} ${pos.y + th / 2})`;
+    const svg = () => `<defs><clipPath id="${id}"><rect x="${S - 30}" width="${L - S + 30}" height="${th}" rx="${th / 2}"/></clipPath></defs>
+      <g data-p="bar"><g transform="${place}">
+        <rect x="${S - 30}" width="${L - S + 30}" height="${th}" rx="${th / 2}" fill="var(--fur)" stroke="var(--lines)" stroke-width="12"/>
+        <g clip-path="url(#${id})">
+          <rect data-p="base" x="${S - 30}" width="0" height="${th}" fill="var(--fur)"/>
+          <rect data-p="fill" x="${S - 30}" width="0" height="${th}" fill="var(--light)" fill-opacity=".55"/>
+          ${['good', 'perfect', 'over'].map((z) => `<rect data-p="z${z}" height="${th}" width="0" fill="var(--${z})"/>`).join('')}
+          ${['good', 'perfect', 'over'].map((z) => `<path data-p="t${z}" d="M0 0V${th}" stroke="var(--lines)" stroke-width="5"/>`).join('')}
+        </g>
+        <path data-p="mark" d="M-15 5H15L0 30Z" fill="var(--light)" stroke="var(--lines)" stroke-width="4" stroke-linejoin="round"/>
+      </g>
+      <g transform="${head}">${CAT_HEAD}</g></g>`;
+    const box = v ? [pos.x - 40, pos.y - L - 20, th + 80, L + 100] : [pos.x - 20, pos.y - 70, L + 40, th + 120];
     return { kind: 'shift', k: 1, at: [box[0], box[1]], box, show: 'drag',
       colors: { fur: ['base', '#aeaeae'], lines: ['line', '#0a0a0a'], light: ['light', '#ffffff'], ...R.h.ZONE_COLORS },
-      svg: bar.svg, update: (p, c, vw) => { bar.update(p, c, vw); } };
+      svg,
+      update(p, c, vw) {
+        const [g, pf, ov] = c.zones || [0.9, 0.97, 1.03];
+        const lo = g * 0.7, hi = ov + (ov - pf), at = (r) => S + clamp((r - lo) / (hi - lo), 0, 1) * run;
+        const key = `${g}|${pf}|${ov}`;
+        if (vw.cache.barKey !== key) {
+          vw.cache.barKey = key;
+          attr(vw, 'bw', p.base, 'width', f1(at(g) - (S - 30)));
+          for (const [z, a, b] of [['good', g, pf], ['perfect', pf, ov], ['over', ov, hi + 1]]) {
+            attr(vw, `zx${z}`, p[`z${z}`], 'x', f1(at(a))); attr(vw, `zw${z}`, p[`z${z}`], 'width', f1(Math.max(0, (z === 'over' ? L : at(b)) - at(a))));
+            attr(vw, `tx${z}`, p[`t${z}`], 'transform', `translate(${f1(at(a))} 0)`);
+          }
+        }
+        const { zone } = R.h.shiftZone(c), r = c.rpm / Math.max(1, c.redline), x = at(r);
+        attr(vw, 'bc', p.base, 'fill', zone ? `var(--${zone})` : 'var(--fur)');
+        attr(vw, 'fw', p.fill, 'width', zone ? '0' : f1(Math.max(0, Math.min(x, at(g)) - (S - 30))));
+        attr(vw, 'mt', p.mark, 'transform', `translate(${f1(x)} 0)`);
+        attr(vw, 'gs', p.bar, 'style', zone ? `filter: drop-shadow(0 0 10px var(--${zone}))` : '');
+      } };
   };
   const parts = {
     rim: part({
