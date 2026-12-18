@@ -3020,6 +3020,13 @@
     ring:['accent','#ff1eab'],red:['warn','#ff3852'],glow:['glow','#22f6ff'],on:['nitro','#ffef16']};
   const pick=(...keys)=>Object.fromEntries(keys.map(k=>[k,C[k]]));
   const part=p=>({k:1,at:[ORIGIN[0]+p.box[0],ORIGIN[1]+p.box[1]],...p});
+  const barBox = (pos, v, th, pad) => v ? [pos.x - pad, pos.y - pos.len - pad, th + 2 * pad, pos.len + 2 * pad] : [pos.x - pad, pos.y - pad, pos.len + 2 * pad, th + 2 * pad];
+  const moebiusBar=(pos,v)=>{
+    const th=22,mark=`<path d="M0 -9V${th+9}" stroke="currentColor" stroke-width="4"/><path d="${STAR}" transform="translate(0 ${th+30}) scale(.75)" fill="currentColor" stroke="var(--ink)" stroke-width="3" paint-order="stroke"/>`;
+    const bar=R.h.dragBar({v,x:pos.x,y:pos.y,len:pos.len,th,rx:0,skew:v?0:-20,track:'var(--ink)',trackOp:.85,frame:'var(--glow)',frameW:2,tick:'var(--line)',fill:'var(--ring)',marker:mark});
+    const box=barBox(pos,v,th,60);
+    return {kind:'shift',k:1,at:[box[0],box[1]],box,show:'drag',colors:{...pick('ink','glow','ring','line'),...R.h.ZONE_COLORS},svg:bar.svg,update:(p,c,vw)=>{bar.update(p,c,vw);}};
+  };
   const parts={
     rim:part({kind:'deco',box:[126,7,288,288],colors:pick('ink','metal','dial','glow','ring','on','red'),
       svg:()=>border(X,Y,143)+spectrum(X,Y,136,2.4)}),
@@ -3091,18 +3098,11 @@
         text(v,'t',p.t,`${c.delta<0?'−':'+'}${Math.abs(c.delta).toFixed(2)}`);
         attr(v,'t',p.t,'fill',c.delta<=0?'var(--fast)':'var(--slow)');},
       when:c=>c.delta!==null}),
-    // Shift light for drag races: seven stars at the top centre of the screen (picture pixels, top edge at 20 %).
-    // They light up one by one in the colours of the ring; then all of them glow in the game's rating colour: blue
-    // good, green perfect, red over rev (own colours, no preset changes them) and stay lit (nothing blinks).
-    shift:{kind:'shift',k:1,at:[664,216],box:[664,216,592,74],show:'drag',colors:{...pick('fill','ink','glow','ring','on'),...R.h.ZONE_COLORS},
-      svg:()=>Array.from({length:7},(_,i)=>`<path data-p="s${i}" d="${STAR}" transform="translate(${700+i*86} 253) scale(1.18)" fill="var(--fill)" fill-opacity=".3" stroke="var(--ink)" stroke-width="3" paint-order="stroke"/>`).join(''),
-      update(p,c,v){
-        const {zone,fill}=R.h.shiftZone(c), lit=Math.ceil(fill*7);
-        for(let i=0;i<7;i++){const on=zone||i<lit;
-          attr(v,`f${i}`,p[`s${i}`],'fill',zone?`var(--${zone})`:on?`var(--${['glow','glow','ring','ring','on','on','on'][i]})`:'var(--fill)');
-          attr(v,`o${i}`,p[`s${i}`],'fill-opacity',on?'1':'.3');
-          attr(v,`g${i}`,p[`s${i}`],'style',zone?`filter: drop-shadow(0 0 7px var(--${zone}))`:'');}
-      }},
+    // Drag shift bars (no lamps, so the moment can be judged exactly): a long slanted neon bar that fills smoothly
+    // with the revs; good, perfect and over-rev windows are always faintly shown and the bar glows in the game's
+    // rating colour inside them. A line marks the revs, a star rides beside it. Across the top or up the left edge.
+    shift:moebiusBar(R.h.DRAG_TOP,false),
+    shiftleft:moebiusBar(R.h.DRAG_LEFT,true),
   };
   // presets: palette roles plus the colours that follow no role (portrait streaks, backdrop, metal)
   const P=(roles,violet,orange,back,metal)=>({...roles,parts:{'face.violet':violet,'face.orange':orange,'face.back':back,'rim.metal':metal,'boost.metal':metal}});

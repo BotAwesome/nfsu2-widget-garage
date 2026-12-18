@@ -166,3 +166,11 @@ Set `prismglitch` (Anzeigename „Möbius“, Order 60) aus nfsu2-xyz/TACHOS/Pri
   kein Preset ändert sie, per Hand einstellbar. Flux HUD schreibt GOOD / PERFECT / OVER REV unter die Leiste.
   Die Grenzen sind übernommen aus nfsu2-xyz/hud-stile (die Schwelle des Spiels selbst ist nicht gefunden).
 - Jeder Tacho hat genau 8 Presets, das letzte etwas verrückter (Candy).
+- Drag-Balken statt Lampen (Wunsch des Besitzers: Lampen lassen den Punkt nicht genau einschätzen): `R.h.dragBar` in
+  core zeichnet einen langen Balken, der stufenlos mit der Drehzahl füllt und nur den Bereich um den Schaltpunkt
+  zeigt (70 % der Good-Grenze bis 5 % über Over Rev). Good/Perfect/Over-Rev-Fenster sind immer schwach eingefärbt,
+  mit Strichen an den Grenzen; im Fenster nehmen Füllung, Marke und Glühen die Bewertungsfarbe an. Zwei Plätze, je
+  ein Teil: `shift` oben quer (DRAG_TOP: x 360, y 186, 1200 lang), `shiftleft` am linken Rand hoch (DRAG_LEFT: x 34,
+  unten 880, 680 lang). Kitty: Fell/Umriss mit Pfote an der Marke; Möbius: schräger Neonbalken mit Stern; Flux HUD:
+  flacher Balken, oben mit GOOD/PERFECT/OVER REV. Grenzen sind Design-Settings `shiftGood/shiftPerfect/shiftOver`
+  (Standard 90/97/103), `R.h.zonesOf`.

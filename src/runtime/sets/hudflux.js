@@ -142,36 +142,28 @@
     },
     when: (c) => c.delta != null });
 
-  // Shift light for drag races, at the top middle of the screen (picture pixels, top edge at 20 %): two rows of
-  // slanted segments fill from the outside in, cyan, then orange; then all of them and the word under them glow in
-  // the game's rating colour: blue GOOD, green PERFECT, red OVER REV and stay lit (nothing blinks).
-  const SEG = 7, SX = 700, SW = 30, SS = 36;
-  const segs = () => {
-    let out = '';
-    for (let i = 0; i < SEG; i++) for (const side of [0, 1]) {
-      const x = side ? 1920 - SX - i * SS - SW : SX + i * SS;
-      out += `<path data-p="${side ? 'r' : 'l'}${i}" d="M${x + 6} 216H${x + SW + 6}L${x + SW} 236H${x}Z" fill="var(--dim)" fill-opacity=".35"/>`;
-    }
-    return out;
+  // Drag shift bars (no lamps, so the moment can be judged exactly): a long flat bar that fills smoothly with the
+  // revs; good, perfect and over-rev windows are always faintly shown and the bar glows in the game's rating colour
+  // inside them; on top the word under it names the rating (GOOD, PERFECT, OVER REV). Across the top or up the left.
+  const barBox = (pos, v, th, pad) => v ? [pos.x - pad, pos.y - pos.len - pad, th + 2 * pad, pos.len + 2 * pad] : [pos.x - pad, pos.y - pad, pos.len + 2 * pad, th + 2 * pad];
+  const hudBar = (pos, v) => {
+    const th = 14, bar = R.h.dragBar({ v, x: pos.x, y: pos.y, len: pos.len, th, rx: 3, track: 'var(--dim)', trackOp: 0.35, tick: 'var(--dim)', fill: 'var(--bar)',
+      marker: `<rect x="-2" y="-12" width="4" height="${th + 24}" fill="currentColor"/>` });
+    const box = barBox(pos, v, th, 50), mid = pos.x + pos.len / 2;
+    const word = v ? '' : `<text data-p="t" x="${mid}" y="${pos.y + th + 36}" text-anchor="middle" fill="var(--dim)" font-size="24" letter-spacing="6" ${LETTERS} transform="translate(${mid} 0) scale(1.25 1) translate(${-mid} 0)">SHIFT</text>`;
+    return { kind: 'shift', k: 1, at: [box[0], box[1]], box, show: 'drag', minText: 10,
+      colors: { bar: ['glow', '#19d9f3'], ...R.h.ZONE_COLORS, dim: ['base', '#5d6478'] },
+      svg: () => bar.svg() + word,
+      update(p, c, vw) {
+        const zone = bar.update(p, c, vw);
+        if (!p.t) return;
+        const w = { good: 'GOOD', perfect: 'PERFECT', over: 'OVER REV' }[zone] || 'SHIFT';
+        if (p.t.textContent !== w) p.t.textContent = w;
+        attr(vw, 'tc', p.t, 'fill', zone ? `var(--${zone})` : 'var(--dim)');
+      } };
   };
-  parts.shift = { kind: 'shift', k: 1, at: [700, 216], box: [700, 216, 520, 58], show: 'drag', minText: 10,
-    // the rating colours follow no preset (blue good, green perfect, red over rev); set by hand if wanted
-    colors: { bar: ['glow', '#19d9f3'], mid: ['nitro', '#f7a90c'], ...R.h.ZONE_COLORS, dim: ['base', '#5d6478'] },
-    svg: () => segs() + `<text data-p="t" x="960" y="268" text-anchor="middle" fill="var(--dim)" font-size="24" letter-spacing="6" ${LETTERS} transform="translate(960 0) scale(1.25 1) translate(-960 0)">SHIFT</text>`,
-    update(p, c, v) {
-      const { zone, fill } = R.h.shiftZone(c), lit = Math.ceil(fill * SEG);
-      for (let i = 0; i < SEG; i++) {
-        const on = zone || i < lit, col = zone ? `var(--${zone})` : i >= 3 ? 'var(--mid)' : 'var(--bar)';
-        for (const k of ['l', 'r']) {
-          attr(v, `f${k}${i}`, p[`${k}${i}`], 'fill', on ? col : 'var(--dim)');
-          attr(v, `o${k}${i}`, p[`${k}${i}`], 'fill-opacity', on ? '1' : '.35');
-        }
-      }
-      // the word under the light names the rating, as the game does
-      const word = { good: 'GOOD', perfect: 'PERFECT', over: 'OVER REV' }[zone] || 'SHIFT';
-      if (p.t.textContent !== word) p.t.textContent = word;
-      attr(v, 'tc', p.t, 'fill', zone ? `var(--${zone})` : 'var(--dim)');
-    } };
+  parts.shift = hudBar(R.h.DRAG_TOP, false);
+  parts.shiftleft = hudBar(R.h.DRAG_LEFT, true);
 
   R.addSet({
     id: ID, name: 'Flux HUD', order: 80,

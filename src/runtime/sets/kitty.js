@@ -38,6 +38,20 @@
     <clipPath id="kt-pawClip"><circle cx="140" cy="144" r="126"/></clipPath>
     <path id="kt-pointer" fill-rule="evenodd" d="M0 145L13 175L31 187L13 194L0 210L-13 194L-31 187L-13 175Z M-10 176H10V196H-10Z"/>`;
 
+  // A drag shift bar in Kitty's look (see the parts shift and shiftleft below).
+  const barBox = (pos, v, th, pad) => v ? [pos.x - pad, pos.y - pos.len - pad, th + 2 * pad, pos.len + 2 * pad] : [pos.x - pad, pos.y - pad, pos.len + 2 * pad, th + 2 * pad];
+  const kittyBar = (pos, v) => {
+    const th = 26;
+    const paw = `<path d="M0 -10V${th + 10}" stroke="currentColor" stroke-width="4"/>
+      <g transform="translate(0 ${th + 34}) rotate(90) scale(0.17) translate(-139 -160)" fill="currentColor" stroke="var(--lines)" stroke-width="9">
+      <circle cx="57" cy="108" r="32"/><circle cx="125" cy="90" r="35"/><circle cx="195" cy="126" r="35"/><circle cx="222" cy="190" r="31"/>
+      <ellipse cx="106" cy="202" rx="83" ry="67" transform="rotate(26 106 202)"/></g>`;
+    const bar = R.h.dragBar({ v, x: pos.x, y: pos.y, len: pos.len, th, track: 'var(--fur)', trackOp: 0.45, frame: 'var(--lines)', frameW: 5, fill: 'var(--light)', marker: paw });
+    const box = barBox(pos, v, th, 70);
+    return { kind: 'shift', k: 1, at: [box[0], box[1]], box, show: 'drag',
+      colors: { fur: ['base', '#aeaeae'], lines: ['line', '#0a0a0a'], light: ['light', '#ffffff'], ...R.h.ZONE_COLORS },
+      svg: bar.svg, update: (p, c, vw) => { bar.update(p, c, vw); } };
+  };
   const parts = {
     rim: part({
       kind: 'deco', box: [-31, -31, 570, 570],
@@ -197,31 +211,12 @@
       when: (c) => c.delta !== null,
     }),
 
-    // Shift light for drag races: a trail of six paw prints (the boost paw, drawn whole) at the top centre of the
-    // screen. The prints turn white one by one; then the whole trail glows in the game's rating colour: blue for a
-    // good shift, green for a perfect one, red for over rev (steady, nothing blinks). Drawn in picture pixels (k 1); the top edge sits at 20 % of the height.
-    shift: {
-      kind: 'shift', k: 1, at: [645, 216], box: [645, 216, 630, 167], show: 'drag',
-      colors: { fur: ['base', '#aeaeae'], lines: ['line', '#0a0a0a'], light: ['light', '#ffffff'], ...R.h.ZONE_COLORS },
-      svg: () => {
-        let prints = '';
-        for (let i = 0; i < 6; i++) {
-          prints += `<g data-p="p${i}" fill-opacity="0.4" transform="translate(${717 + i * 100} ${i % 2 ? 321 : 283}) rotate(59) scale(0.36) translate(-139 -160)">
-            <circle cx="57" cy="108" r="32"/><circle cx="125" cy="90" r="35"/><circle cx="195" cy="126" r="35"/><circle cx="222" cy="190" r="31"/>
-            <ellipse cx="106" cy="202" rx="83" ry="67" transform="rotate(26 106 202)"/></g>`;
-        }
-        return `<g data-p="trail" fill="var(--fur)" stroke="var(--lines)" stroke-width="7">${prints}</g>`;
-      },
-      update(p, c, v) {
-        const { zone, fill } = R.h.shiftZone(c), lit = Math.ceil(fill * 6);
-        for (let i = 0; i < 6; i++) {
-          const on = zone || i < lit;
-          attr(v, `f${i}`, p[`p${i}`], 'fill', zone ? `var(--${zone})` : on ? 'var(--light)' : 'var(--fur)');
-          attr(v, `o${i}`, p[`p${i}`], 'fill-opacity', on ? '1' : '0.4');
-        }
-        attr(v, 'trail', p.trail, 'style', zone ? `filter: drop-shadow(0 0 8px var(--${zone}))` : '');
-      },
-    },
+    // Drag shift bars (no lamps, so the moment can be judged exactly): a long bar in fur and outline that fills
+    // smoothly with the revs; good, perfect and over-rev windows are always faintly shown and the bar glows in the
+    // game's rating colour inside them. A thin line marks the revs, a paw rides beside it. Two places to choose:
+    // across the top of the screen, or up the left edge. Picture pixels (k 1).
+    shift: kittyBar(R.h.DRAG_TOP, false),
+    shiftleft: kittyBar(R.h.DRAG_LEFT, true),
 
     // ---------- Costumes ----------
     // Eyes sit at 62,195 (left) and 246,254 (right), the top of the head near 124,31.

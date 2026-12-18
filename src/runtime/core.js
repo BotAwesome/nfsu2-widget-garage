@@ -44,13 +44,58 @@
     return d;
   };
   // The end of a speed scale: the first of the given ends the car's top speed fits on (with a little room to spare).
-  // Drag shift rating as the game colours its rev counter, by revs against the red line: under 90 % too early
-  // (''), up to 97 % 'good' (blue), up to 103 % 'perfect' (green), above 'over' (over rev, red).
-  // `fill` is how far a light filling up towards the good window is (0..1, from 58 %).
-  const shiftZone = (c) => {
-    const r = c.gear > 0 ? c.rpm / Math.max(1, c.redline) : 0;
-    return { zone: r > 1.03 ? 'over' : r >= 0.97 ? 'perfect' : r >= 0.9 ? 'good' : '', fill: clamp((r - 0.58) / 0.32, 0, 1) };
+  // Drag shift rating as the game colours its rev counter, by revs against the red line: under `good` (90 %) too
+  // early (''), up to `perfect` (97 %) 'good' (blue), up to `over` (103 %) 'perfect' (green), above 'over' (over rev,
+  // red). The limits are settings of the design (shiftGood, shiftPerfect, shiftOver). `fill` is how far a light
+  // filling up towards the good window is (0..1, from 64 % of the good limit).
+  const ZONES = [90, 97, 103];
+  const zonesOf = (s = {}) => {
+    const g = clamp(+s.shiftGood || ZONES[0], 70, 99), p = clamp(+s.shiftPerfect || ZONES[1], g + 1, 100), o = clamp(+s.shiftOver || ZONES[2], 100, 120);
+    return [g / 100, p / 100, Math.max(o, p + 1) / 100];
   };
+  const shiftZone = (c) => {
+    const [g, p, o] = c.zones || ZONES.map((z) => z / 100);
+    const r = c.gear > 0 ? c.rpm / Math.max(1, c.redline) : 0;
+    return { zone: r > o ? 'over' : r >= p ? 'perfect' : r >= g ? 'good' : '', fill: clamp((r - g * 0.64) / (g * 0.36), 0, 1) };
+  };
+  // Drag shift bar: one long bar that fills smoothly with the revs (no lamps, so the moment can be judged exactly).
+  // It shows only the range around the shift point (from 70 % of the good limit to 5 % past over rev), with the
+  // good, perfect and over-rev windows always faintly coloured; the fill and the marker take the rating colour
+  // inside a window and the whole bar glows in it (steady). Drawn along u (0..len) and across w (0..th):
+  // o = { v: vertical (grows upwards, x/y = bottom left) or horizontal (x/y = top left), x, y, len, th, rx, skew,
+  //       track, trackOp, frame, frameW, tick, fill (colours as 'var(--key)'), marker (svg drawn at the tip, along u) }.
+  const dragBar = (o) => {
+    const rx = o.rx ?? o.th / 2;
+    const place = o.v ? `translate(${o.x} ${o.y}) rotate(-90)` : `translate(${o.x} ${o.y})`;
+    const svg = () => `<g data-p="bar" transform="${place}${o.skew ? ` skewX(${o.skew})` : ''}">
+      <rect width="${o.len}" height="${o.th}" rx="${rx}" fill="${o.track}" fill-opacity="${o.trackOp ?? 0.4}"/>
+      ${['good', 'perfect', 'over'].map((z) => `<rect data-p="z${z}" y="0" height="${o.th}" width="0" fill="var(--${z})" fill-opacity=".32"/>`).join('')}
+      <rect data-p="fill" width="0" height="${o.th}" rx="${Math.min(rx, o.th / 2)}" fill="${o.fill}"/>
+      ${['good', 'perfect', 'over'].map((z) => `<path data-p="t${z}" d="M0 -6V${o.th + 6}" stroke="${o.tick || o.frame || o.fill}" stroke-width="2.5"/>`).join('')}
+      ${o.frame ? `<rect width="${o.len}" height="${o.th}" rx="${rx}" fill="none" stroke="${o.frame}" stroke-width="${o.frameW ?? 3}"/>` : ''}
+      <g data-p="mark">${o.marker || ''}</g></g>`;
+    const update = (p, c, v) => {
+      const [g, pf, ov] = c.zones || ZONES.map((z) => z / 100);
+      const lo = g * 0.7, hi = ov + 0.05, at = (r) => clamp((r - lo) / (hi - lo), 0, 1) * o.len;
+      const key = `${g}|${pf}|${ov}`;
+      if (v.cache.barKey !== key) {
+        v.cache.barKey = key;
+        for (const [z, a, b] of [['good', g, pf], ['perfect', pf, ov], ['over', ov, hi]]) {
+          attr(v, `zx${z}`, p[`z${z}`], 'x', f1(at(a))); attr(v, `zw${z}`, p[`z${z}`], 'width', f1(at(b) - at(a)));
+          attr(v, `tx${z}`, p[`t${z}`], 'transform', `translate(${f1(at(a))} 0)`);
+        }
+      }
+      const { zone } = shiftZone(c), x = at(c.rpm / Math.max(1, c.redline));
+      const col = zone ? `var(--${zone})` : o.fill;
+      attr(v, 'fw', p.fill, 'width', f1(x)); attr(v, 'fc', p.fill, 'fill', col);
+      attr(v, 'mt', p.mark, 'transform', `translate(${f1(x)} 0)`); attr(v, 'mc', p.mark, 'color', col);
+      attr(v, 'bs', p.bar, 'style', zone ? `filter: drop-shadow(0 0 8px var(--${zone}))` : '');
+      return zone;
+    };
+    return { svg, update };
+  };
+  // Where the two drag bars sit on the 1920 x 1080 picture: across the top, and up the left edge.
+  const DRAG_TOP = { x: 360, y: 186, len: 1200 }, DRAG_LEFT = { x: 34, y: 880, len: 680 };
   // The three rating colours: own colours of each shift light, no preset changes them.
   const ZONE_COLORS = { good: [null, '#2f8bff'], perfect: [null, '#22e05a'], over: [null, '#ff2b2b'] };
   const dialSpeed = (c, mphEnds, kmhEnds) => { const l = c.mph ? mphEnds : kmhEnds; return l.find((m) => m >= c.topSpeed * 1.04) ?? l[l.length - 1]; };
@@ -220,7 +265,9 @@
     return {
       app: 'widget-garage', version: 2, name: str(d.name, 60) || '', base, theme, palette,
       settings: { units: ['auto', 'kmh', 'mph'].includes(s.units) ? s.units : 'auto', shiftPct: clamp(+s.shiftPct || 96, 80, 100),
-        nosPct: s.nosPct !== false, hotkey: /^[A-Z]$/.test(s.hotkey) ? s.hotkey : 'K' },
+        nosPct: s.nosPct !== false, hotkey: /^[A-Z]$/.test(s.hotkey) ? s.hotkey : 'K',
+        ...(() => { const [g, p, o] = zonesOf(s); return { shiftGood: Math.round(g * 100), shiftPerfect: Math.round(p * 100), shiftOver: Math.round(o * 100) }; })(),
+        showHidden: !!s.showHidden },
       ...(Object.keys(fonts).length ? { fonts } : {}),
       tree,
     };
@@ -426,7 +473,7 @@
       ctx = {
         c, st, info, settings, labels, reduced, raceKind, theme: current.theme,
         t: (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000,
-        rpm, rpmMax, redline, shiftAt,
+        rpm, rpmMax, redline, shiftAt, zones: zonesOf(settings),
         shift: gear > 0 && rpm >= shiftAt && (!info || gear < (info.gears || 9)),
         mph, unitText: mph ? 'MPH' : 'KM/H',
         speed: Math.round(Math.max(0, c.speed || 0) * (mph ? 2.236936 : 3.6)),
@@ -471,7 +518,7 @@
   const api = {
     REF_W, REF_H, ROLES, KINDS, SHOW, ANCHORS, SETS, PARTS, BLANK_PALETTE,
     addSet, partsOf, element, folder, costumeFolder, newDesign, cleanDesign, flat, colorOf, rectOf, createHud, newId,
-    h: { clamp, f1, pt, arc, TRI, at, seg7, setSeg7, attr, text, dialSpeed, shiftZone, ZONE_COLORS },
+    h: { clamp, f1, pt, arc, TRI, at, seg7, setSeg7, attr, text, dialSpeed, shiftZone, zonesOf, ZONE_COLORS, dragBar, DRAG_TOP, DRAG_LEFT },
   };
   globalThis.WidgetGarageRuntime = api;
 })();
