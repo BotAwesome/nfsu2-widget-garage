@@ -45,19 +45,22 @@
   // Across: head on the left, triangle points down. Upright (left edge): head at the bottom, bar grows upwards,
   // triangle points right; the head stays upright.
   const barBox = (pos, v, th, pad) => v ? [pos.x - pad, pos.y - pos.len - pad, th + 2 * pad, pos.len + 2 * pad] : [pos.x - pad, pos.y - pad, pos.len + 2 * pad, th + 2 * pad];
-  // The head traced from the owner's picture (measured on a 1000 px grid; scaled to the bar here).
-  const CAT_HEAD = `<g transform="scale(0.125) translate(-459 -571)" stroke="var(--lines)" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M178 335C155 220 175 80 232 52C280 40 380 130 430 205Z M645 230C720 170 860 140 925 150C970 160 955 240 935 290C900 380 870 440 838 500Z" fill="var(--fur)" stroke-width="38"/>
-    <path d="M238 270C232 200 238 145 258 135C285 140 330 180 352 205Z M690 260C760 230 840 228 868 236C888 248 870 292 850 332C832 378 818 404 806 405Z" fill="var(--light)" stroke-width="18"/>
-    <ellipse cx="459" cy="571" rx="380" ry="368" fill="var(--fur)" stroke-width="38"/>
-    <ellipse cx="295" cy="480" rx="63" ry="63" fill="var(--lines)" stroke="none"/><ellipse cx="656" cy="560" rx="62" ry="66" fill="var(--lines)" stroke="none"/>
-    <circle cx="310" cy="460" r="26" fill="var(--light)" stroke="none"/><circle cx="655" cy="537" r="26" fill="var(--light)" stroke="none"/>
-    <path d="M418 580C440 570 490 572 510 585C492 605 475 620 462 630C448 615 432 600 418 580Z" fill="var(--lines)" stroke-width="8"/>
-    <ellipse cx="466" cy="584" rx="28" ry="5" fill="var(--fur)" stroke="none"/>
-    <path d="M378 695C372 760 400 782 435 782C480 780 500 750 495 700C470 692 410 690 378 695Z" fill="var(--light)" stroke-width="22"/>
-    <path d="M438 692L440 714" fill="none" stroke-width="12"/>
-    <path d="M330 632C320 670 380 690 430 668 M458 628C452 645 442 660 430 668 M430 668C450 700 520 722 545 705C560 695 565 685 565 675" fill="none" stroke-width="26"/>
-    <path d="M100 555L205 583 M105 640L210 632 M145 735L222 688 M692 678L795 690 M668 720L750 780 M640 770L705 825" fill="none" stroke-width="22"/>
+  // The head from the owner's own SVG (Kitty.svg, 1254 px square), colours bound to the set's keys; scaled to the bar.
+  const CAT_HEAD = `<g transform="scale(0.1) translate(-572 -716)" stroke="var(--lines)" stroke-linecap="round" stroke-linejoin="round" stroke-width="48" fill="var(--fur)">
+    <path d="M235 456C173 329 218 101 280 72C331 48 466 128 559 291Z"/>
+    <path d="M756 337C835 252 1077 149 1159 218C1218 269 1149 486 1032 649Z"/>
+    <g fill="var(--light)" stroke-width="25"><path d="M291 377Q273 274 304 185Q314 139 403 220L462 285Z"/><path d="M841 349Q979 276 1081 288Q1112 295 1065 420L1007 542Z"/></g>
+    <path d="M566 255C831 240 1033 456 1044 721C1055 986 832 1178 565 1178C292 1178 86 977 100 710C112 472 298 269 566 255Z"/>
+    <g stroke="none" fill="var(--lines)">
+      <ellipse cx="369" cy="608" rx="81" ry="85" transform="rotate(12 369 608)"/><ellipse cx="821" cy="703" rx="77" ry="85" transform="rotate(11 821 703)"/>
+      <circle cx="387" cy="578" r="31" fill="var(--light)"/><circle cx="822" cy="671" r="33" fill="var(--light)"/>
+    </g>
+    <path fill="none" stroke-width="30" d="M99 709Q177 716 248 734M110 838L257 800M157 936L275 865M876 850L1006 885M843 913L953 985M803 959L881 1075"/>
+    <path fill="var(--light)" stroke-width="31" d="M482 851C437 983 602 1045 617 891Q570 891 560 845Q523 874 482 851Z"/>
+    <path fill="var(--lines)" stroke="none" d="M549 833L545 887Q547 909 558 887L573 837Z"/>
+    <path fill="none" stroke-width="35" d="M417 801C419 873 554 897 567 785C553 881 672 941 702 852"/>
+    <path fill="var(--lines)" stroke="none" d="M526 723C538 703 648 725 640 748Q633 767 580 790Q566 796 553 781Q516 738 526 723Z"/>
+    <path fill="var(--fur)" stroke="none" d="M544 728Q570 725 620 741Q602 744 544 728Z"/>
   </g>`;
   const kittyBar = (pos, v) => {
     const th = 46, L = pos.len, S = 104, run = L - S, id = `kitty-drag-${v ? 'v' : 'h'}`;
