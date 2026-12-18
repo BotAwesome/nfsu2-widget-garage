@@ -157,3 +157,6 @@ Set `prismglitch` (Anzeigename „Möbius“, Order 60) aus nfsu2-xyz/TACHOS/Pri
   rechts Nitro, unter dem Bogen der Gang (N, R, 1ST …), grüne Pfeile = Blinker. Ziffern als eigene Formen (`G` in der
   Datei), also auf jedem PC gleich; die Schrift-Wahl des Editors wirkt nur auf Gang und Einheit. 6 Presets.
   Nicht in Release 1.
+- Flux HUD hat `delta` (Beste Runde über dem Tempo, grün schneller / rot langsamer, Ziffern als Formen, Zeichen `+ - .`)
+  und `shift` (nur Drag, oben mittig bei 20 % Höhe: 2 × 7 schräge Segmente füllen sich von außen nach innen
+  cyan → orange → rot, am Schaltpunkt alles und „SHIFT“ ruhig rot).

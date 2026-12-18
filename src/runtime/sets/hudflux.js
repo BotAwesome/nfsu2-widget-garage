@@ -26,6 +26,8 @@
     8: 'M29 7H91Q113 7 113 28Q113 50 91 50H29Q7 50 7 28Q7 7 29 7ZM29 50H91Q113 50 113 71Q113 93 91 93H29Q7 93 7 71Q7 50 29 50Z',
     9: 'M7 93H91Q113 93 113 71V29Q113 7 91 7H29Q7 7 7 29Q7 50 29 50H113',
     '.': 'M57 90h6',
+    '-': 'M24 50H96',
+    '+': 'M24 50H96M60 18V82',
   };
   // a row of digit slots; each slot holds every digit, the one shown gets opacity 1 (cheap to update)
   const slots = (x, y, s, n, step) => Array.from({ length: n }, (_, i) =>
@@ -115,6 +117,58 @@
       update(p, c, v) { show(p, v, pad(c.nos * 100, 3), 3); } }),
   };
 
+  // a row of glyphs centred on x (a dot and a sign take less room); every slot is moved to its place
+  const centre = (p, v, str, n, cx, y, s, step, col) => {
+    const adv = (ch) => (ch === '.' ? step * 0.42 : step);
+    const w = [...str].reduce((a, ch) => a + adv(ch), 0) - (step - 120 * s);
+    let x = cx - w / 2;
+    for (let i = 0; i < n; i++) {
+      const ch = str[i] ?? ' ';
+      attr(v, `g${i}`, p[`g${i}`], 'd', G[ch] || '');
+      attr(v, `c${i}`, p[`d${i}`], 'stroke', col);
+      attr(v, `x${i}`, p[`d${i}`], 'transform', `translate(${(ch === '.' ? x - step * 0.29 : x).toFixed(1)} ${y}) scale(${s})`);
+      x += adv(ch);
+    }
+  };
+
+  // Time against the best lap, above the speed: green when faster, red when slower.
+  parts.delta = part({ kind: 'delta', box: [760, -40, 480, 145], minText: 10,
+    colors: { label: ['base', '#5d6478'], fast: ['accent', '#1fd67e'], slow: ['warn', '#ff3b3b'] },
+    svg: () => label(1000, -8, 'middle', 32, 'label', 'BEST LAP') + slots(0, 16, 0.72, 6, 96),
+    update(p, c, v) {
+      if (c.delta == null) return;
+      const d = clamp(c.delta, -99.99, 99.99), str = (d < 0 ? '-' : '+') + Math.abs(d).toFixed(2);
+      centre(p, v, str, 6, 1000, 16, 0.72, 96, d <= 0 ? 'var(--fast)' : 'var(--slow)');
+    },
+    when: (c) => c.delta != null });
+
+  // Shift light for drag races, at the top middle of the screen (picture pixels, top edge at 20 %): two rows of
+  // slanted segments fill from the outside in, cyan, orange, then red; at the shift point all of them and the word
+  // SHIFT glow red and stay lit (nothing blinks).
+  const SEG = 7, SX = 700, SW = 30, SS = 36;
+  const segs = () => {
+    let out = '';
+    for (let i = 0; i < SEG; i++) for (const side of [0, 1]) {
+      const x = side ? 1920 - SX - i * SS - SW : SX + i * SS;
+      out += `<path data-p="${side ? 'r' : 'l'}${i}" d="M${x + 6} 216H${x + SW + 6}L${x + SW} 236H${x}Z" fill="var(--dim)" fill-opacity=".35"/>`;
+    }
+    return out;
+  };
+  parts.shift = { kind: 'shift', k: 1, at: [700, 216], box: [700, 216, 520, 58], show: 'drag', minText: 10,
+    colors: { bar: ['glow', '#19d9f3'], mid: ['nitro', '#f7a90c'], red: ['warn', '#ff3b3b'], dim: ['base', '#5d6478'] },
+    svg: () => segs() + `<text data-p="t" x="960" y="268" text-anchor="middle" fill="var(--dim)" font-size="24" letter-spacing="6" ${LETTERS} transform="translate(960 0) scale(1.25 1) translate(-960 0)">SHIFT</text>`,
+    update(p, c, v) {
+      const from = c.shiftAt * 0.6, lit = Math.ceil(clamp((c.rpm - from) / (c.shiftAt - from), 0, 1) * SEG);
+      for (let i = 0; i < SEG; i++) {
+        const on = c.shift || i < lit, col = c.shift || i >= 5 ? 'var(--red)' : i >= 3 ? 'var(--mid)' : 'var(--bar)';
+        for (const k of ['l', 'r']) {
+          attr(v, `f${k}${i}`, p[`${k}${i}`], 'fill', on ? col : 'var(--dim)');
+          attr(v, `o${k}${i}`, p[`${k}${i}`], 'fill-opacity', on ? '1' : '.35');
+        }
+      }
+      attr(v, 'tc', p.t, 'fill', c.shift ? 'var(--red)' : 'var(--dim)');
+    } };
+
   R.addSet({
     id: ID, name: 'Flux HUD', order: 80,
     defs: `<clipPath id="${ID}-cres"><path d="${crescent}"/></clipPath>`,
@@ -130,6 +184,7 @@
     themes: { original: { palette: {} } },
     // Bottom of a list is drawn first.
     layout: [
+      { folder: 'folder.extras', children: ['delta'] },
       { folder: 'folder.readout', children: ['speed', 'unit', 'gear', 'lamps', 'frame'] },
       { folder: 'folder.gauges', children: ['tach', 'rpmbar', 'nitrous', 'nosbar'] },
     ],
