@@ -174,3 +174,10 @@ Set `prismglitch` (Anzeigename „Möbius“, Order 60) aus nfsu2-xyz/TACHOS/Pri
   unten 880, 680 lang). Kitty: Fell/Umriss mit Pfote an der Marke; Möbius: schräger Neonbalken mit Stern; Flux HUD:
   flacher Balken, oben mit GOOD/PERFECT/OVER REV. Grenzen sind Design-Settings `shiftGood/shiftPerfect/shiftOver`
   (Standard 90/97/103), `R.h.zonesOf`.
+- HUDs aus den SVGs des Besitzers: `tools/hud-import.mjs "<Ordner HUD-Sets>"` liest pro Set `HUD-*.svg` und `Drag-*.svg`
+  (Benennung nach `chatgpt-vorlagen/SVG-BENENNUNG.md`) und schreibt `src/runtime/sets/hud<name>.js` (nur Daten). Der
+  Core baut daraus die Teile (`R.h.hud.build`): Ziffern werden über den Zeichensatz erkannt (Glyphe + Lage) und zur
+  Laufzeit getauscht, Leisten leuchten nach Drehzahl/Nitro (ab roter Linie rot), Blinker, Hochschalt-Pfeile, KM/H↔MPH,
+  Beste Runde im selben Zeichensatz, Drag-Balken waagerecht und senkrecht (Fenster in fester Länge wie gezeichnet,
+  Füllung = Kopie der Spur, abgeschnitten an der Marke). Farbschlüssel = Klassennamen der SVGs, 8 Presets gemeinsam.
+  Sets: Clean, Apex V2, Drag V2, Orbit, Prism, Ribbon, Wing (order 81–87). Das Werkzeug listet, was nicht passt.

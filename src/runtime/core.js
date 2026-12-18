@@ -96,6 +96,188 @@
   };
   // Where the two drag bars sit on the 1920 x 1080 picture: across the top, and up the left edge.
   const DRAG_TOP = { x: 360, y: 186, len: 1200 }, DRAG_LEFT = { x: 34, y: 880, len: 680 };
+
+  // ---------- Heads-up displays imported from the owner's named SVGs (tools/hud-import.mjs writes the specs) ----------
+  // A spec: { id, name, order, h (viewBox height; width 1200), colors { key: default }, parts { id: { svg, box, slots,
+  // ticks, unit } }, drag { svg parts, anchors, yc, ref, box } }. Colour keys are the SVG's class names.
+  const HUD_ROLE = { text: 'text', dim: 'base', line: 'line', accent: 'accent', glow: 'glow', nitro: 'nitro', warn: 'warn' };
+  const HUD_PRESETS = {
+    ice: { base: '#4f6a7d', line: '#d8f6ff', text: '#e8fbff', light: '#e8fbff', accent: '#7fe3ff', warn: '#ff5f7a', glow: '#7fe3ff', nitro: '#b8f1ff' },
+    midnight: { base: '#4a4f7a', line: '#dcdcff', text: '#eeeeff', light: '#eeeeff', accent: '#8f7bff', warn: '#ff4f9a', glow: '#8f7bff', nitro: '#ff7ad9' },
+    sunset: { base: '#7a5a4f', line: '#ffe3c4', text: '#fff1dc', light: '#fff1dc', accent: '#ffc23d', warn: '#ff3b3b', glow: '#ff7a1a', nitro: '#ffd23f' },
+    toxic: { base: '#4f6a52', line: '#eaffea', text: '#eaffea', light: '#eaffea', accent: '#7dff6a', warn: '#ff3dbb', glow: '#7dff6a', nitro: '#f4ff5e' },
+    gold: { base: '#6a5a3c', line: '#ffe7b0', text: '#ffe7b0', light: '#ffe7b0', accent: '#d4a017', warn: '#ff4a2a', glow: '#ffc23d', nitro: '#ff9354' },
+    mono: { base: '#5a5a5a', line: '#ffffff', text: '#ffffff', light: '#ffffff', accent: '#ffffff', warn: '#ff2a2a', glow: '#ffffff', nitro: '#bdbdbd' },
+    candy: { base: '#7a3aa0', line: '#00f0ff', text: '#fff200', light: '#fff200', accent: '#39ff14', warn: '#ff2bd6', glow: '#ff5fd2', nitro: '#39ff14' },
+  };
+  function hudBuild(S) {
+    const K = 0.6, O = [960 - 600 * K, 1080 - 20 - S.h * K];
+    const cols = (keys) => Object.fromEntries(keys.map((k) => [k, [HUD_ROLE[k] || null, S.colors[k] || '#888888']]));
+    const glyph = (v, el, key, sl, ch, col) => {
+      attr(v, `${key}d`, el, 'd', GLYPH[ch] || '');
+      attr(v, `${key}t`, el, 'transform', `matrix(${sl[0]} 0 0 ${sl[1]} ${sl[2]} ${sl[3]})`);
+      attr(v, `${key}w`, el, 'stroke-width', f1((sl[4] / sl[0]) * 10) / 10 + '');
+      if (col) attr(v, `${key}c`, el, 'stroke', col);
+    };
+    // writes digits into the slots that held digits in the drawing; zeros in front dim
+    const digits = (p, v, pid, slots, value) => {
+      const idx = slots.map((sl, i) => (/\d/.test(sl[6]) ? i : -1)).filter((i) => i >= 0), n = idx.length;
+      const str = String(Math.round(clamp(value, 0, 10 ** n - 1))).padStart(n, '0');
+      const lead = str.match(/^0*(?=.)/)[0].length;
+      idx.forEach((si, j) => glyph(v, p[`${pid}${si}`], `${pid}${si}`, slots[si], str[j], j < lead ? 'var(--dim)' : `var(--${slots[si][5]})`));
+    };
+    const ladder = (p, v, pid, ticks, level, redFrom) => {
+      const n = ticks.length, lit = Math.round(clamp(level, 0, 1) * n);
+      const litCls = ticks.find((t) => t !== 'dim' && t !== 'warn') || 'text';
+      for (let i = 0; i < n; i++) {
+        const red = ticks[i] === 'warn' || i >= redFrom;
+        const cls = red ? 'warn' : ticks[i] === 'dim' ? litCls : ticks[i];
+        attr(v, `${pid}c${i}`, p[`${pid}${i}`], 'stroke', i < lit ? `var(--${cls})` : red ? 'var(--warn)' : 'var(--dim)');
+        attr(v, `${pid}o${i}`, p[`${pid}${i}`], 'stroke-opacity', i < lit || !red ? '1' : '.35');
+      }
+    };
+    const parts = {};
+    for (const [pid, P] of Object.entries(S.parts)) {
+      const keys = [...new Set([...P.keys, ...(P.slots || P.ticks ? ['dim'] : []), ...(P.ticks ? ['warn'] : [])])];
+      const part = { kind: P.kind, k: K, at: [+(O[0] + P.box[0] * K).toFixed(1), +(O[1] + P.box[1] * K).toFixed(1)], box: P.box, minText: 10,
+        colors: cols(keys), svg: () => `<g fill="none" stroke-linecap="round" stroke-linejoin="round">${P.svg}</g>` };
+      const sl = P.slots;
+      if (pid === 'speed') part.update = (p, c, v) => digits(p, v, 'speed', sl, c.speed);
+      if (pid === 'tach') part.update = (p, c, v) => digits(p, v, 'tach', sl, Math.round(c.rpm / 10) * 10);
+      if (pid === 'nitrous') { part.when = (c) => c.hasNos; if (sl) part.update = (p, c, v) => digits(p, v, 'nitrous', sl, c.nos * 100); }
+      if (pid === 'nosbar') { part.when = (c) => c.hasNos; part.update = (p, c, v) => ladder(p, v, 'nosbar', P.ticks, c.nos, Infinity); }
+      if (pid === 'rpmbar') part.update = (p, c, v) => {
+        const max = Math.max(1000, c.dialMax);
+        ladder(p, v, 'rpmbar', P.ticks, c.rpm / max, Math.floor((c.redline / max) * P.ticks.length));
+      };
+      if (pid === 'gear') part.update = (p, c, v) => {
+        const g = c.gear < 0 ? 'R' : c.gear === 0 ? 'N' : String(Math.min(9, c.gear));
+        glyph(v, p.gear0, 'gear0', sl[0], g);
+      };
+      if (pid === 'unit' && P.unit) part.update = (p, c, v) => {
+        // KM/H as drawn, or MPH centred on the same place
+        const u = P.unit, mph = c.unitText === 'MPH', str = mph ? 'MPH' : u.map((q) => q[6]).join('');
+        const step = u.length > 1 ? (u[u.length - 1][2] - u[0][2]) / (u.length - 1) : 0, x0 = u[0][2] + ((u.length - str.length) * step) / 2;
+        u.forEach((q, i) => {
+          const ch = str[i] || '';
+          glyph(v, p[`u${i}`], `u${i}`, mph ? [q[0], q[1], x0 + i * step, q[3], q[4]] : q, ch);
+        });
+      };
+      if (pid === 'lamps') part.update = (p, c, v) => { attr(v, 'l', p.l, 'opacity', c.sigL ? '1' : '.22'); attr(v, 'r', p.r, 'opacity', c.sigR ? '1' : '.22'); };
+      if (pid === 'shiftup') part.update = (p, c, v) => attr(v, 'o', p.a, 'opacity', c.shift ? '1' : '.22');
+      parts[pid] = part;
+    }
+    // best lap above the display, in the same characters
+    const top = Math.min(...Object.values(S.parts).map((P) => P.box[1]));
+    parts.delta = { kind: 'delta', k: K, at: [+(O[0] + 420 * K).toFixed(1), +(O[1] + (top - 120) * K).toFixed(1)], box: [420, top - 120, 360, 110], minText: 10,
+      colors: cols(['dim', 'accent', 'warn']),
+      svg: () => hudText('BEST LAP', { cx: 600, y: top - 96, s: 0.24, sy: 1.2, step: 30, sw: 11, col: 'var(--dim)' }) + hudSlots('d', 6, { y: top - 45, sy: 1.2, sw: 11 }),
+      when: (c) => c.delta != null,
+      update(p, c, v) {
+        if (c.delta == null) return;
+        const d = clamp(c.delta, -99.99, 99.99);
+        hudSet(p, v, 'd', 6, (d < 0 ? '-' : '+') + Math.abs(d).toFixed(2), { cx: 600, step: 62, s: 0.5 }, d <= 0 ? 'var(--accent)' : 'var(--warn)');
+      } };
+    // drag bars: the drawing across the top, and squeezed up the left edge
+    if (S.drag) {
+      const D = S.drag, A = D.anchors;
+      const yc = (x) => { const i = clamp(Math.floor((x - D.yc[0]) / D.yc[1]), 0, D.yc.length - 4); const t = clamp((x - D.yc[0]) / D.yc[1] - i, 0, 1); return D.yc[2 + i] * (1 - t) + D.yc[3 + i] * t; };
+      const mk = (pos, up) => {
+        const k = pos.len / 1200, y0 = up ? 0 : 206 - yc(600);
+        const place = up ? `translate(${pos.x - D.box[1]} ${pos.y}) rotate(-90)` : `translate(${pos.x} ${y0})`;
+        const box = up ? [pos.x, pos.y - (D.box[0] + D.box[2]) * k, D.box[3], D.box[2] * k] : [pos.x + D.box[0], y0 + D.box[1], D.box[2], D.box[3]];
+        return { kind: 'shift', k: 1, at: [box[0], box[1]], box, show: 'drag', colors: cols(D.keys),
+          svg: () => { const u = `${S.id}-${up ? 'v' : 'h'}-${Math.random().toString(36).slice(2, 8)}`;
+            return `<g transform="${place}" fill="none" stroke-linecap="round" stroke-linejoin="round"><g transform="scale(${k} 1)">${D.frame}<g data-p="sc">
+              <g data-p="trk" fill="var(--track)">${D.track}</g>
+              <clipPath id="${u}"><rect data-p="fc" x="${A[0] - 10}" y="-100" width="0" height="300"/></clipPath>
+              <g clip-path="url(#${u})" fill="var(--${D.fillKey})">${D.track}</g>${D.windows}</g></g>
+              <g data-p="mark">${D.mark}</g></g>`; },
+          update(p, c, v) {
+            const [g, pf, ov] = c.zones || ZONES.map((z) => z / 100), lo = g * 0.7, hi = ov + (ov - pf);
+            const Rr = [lo, g, pf, ov, hi], r = clamp(c.rpm / Math.max(1, c.redline), lo, hi);
+            let i = 0; while (i < 3 && r > Rr[i + 1]) i++;
+            const x = A[i] + ((A[i + 1] - A[i]) * (r - Rr[i])) / Math.max(1e-6, Rr[i + 1] - Rr[i]);
+            const { zone } = shiftZone(c);
+            attr(v, 'tk', p.trk, 'fill', zone ? `var(--${zone})` : 'var(--track)');
+            attr(v, 'fw', p.fc, 'width', zone ? '0' : f1(Math.max(0, Math.min(x, A[1]) - A[0] + 10)));
+            attr(v, 'mk', p.mark, 'transform', `translate(${f1(x * k)} ${f1(yc(x) - D.ref)})`);
+            attr(v, 'gl', p.sc, 'style', zone ? `filter: drop-shadow(0 0 8px var(--${zone}))` : '');
+          } };
+      };
+      parts.shift = mk(DRAG_TOP, false);
+      parts.shiftleft = mk(DRAG_LEFT, true);
+    }
+    const palette = { base: S.colors.dim || '#708999', dark: '#000000', line: S.colors.line || '#a2c6df', light: S.colors.text || '#f9fcff', text: S.colors.text || '#f9fcff',
+      accent: S.colors.accent || '#51f4c7', warn: S.colors.warn || '#ff597d', glow: S.colors.glow || '#24e7f3', nitro: S.colors.nitro || '#ffb421' };
+    const has = (k) => Object.values(S.parts).some((P) => P.keys.includes(k));
+    addSet({
+      id: S.id, name: S.name, order: S.order, palette, palettes: { original: {}, ...HUD_PRESETS }, themes: { original: { palette: {} } },
+      layout: [
+        { folder: 'folder.extras', children: ['delta'] },
+        { folder: 'folder.readout', children: ['speed', 'unit', 'gear', 'lamps', 'shiftup', 'frame'].filter((k) => parts[k]) },
+        { folder: 'folder.gauges', children: ['tach', 'rpmbar', 'nitrous', 'nosbar'].filter((k) => parts[k]) },
+      ].filter((f) => f.children.length),
+      parts,
+    });
+    return has;
+  }
+
+  // ---------- Kit for the heads-up displays drawn from the owner's SVGs (HUD-SVG: Fahrt, Dragrennen, Zeichensatz) ----------
+  // Glyphs: the owner's character set, each in a 100 x 80 box, drawn as a round stroke; x is the glyph's centre.
+  const GLYPH = {
+    0: 'M25 5H75Q95 5 95 25V55Q95 75 75 75H25Q5 75 5 55V25Q5 5 25 5Z', 1: 'M21 27L51 5H56V75',
+    2: 'M5 22Q5 5 25 5H75Q95 5 95 22Q95 40 75 40H25Q5 40 5 60V75H95', 3: 'M6 16Q9 5 26 5H74Q94 5 94 22Q94 40 74 40H34M74 40Q95 40 95 58Q95 75 74 75H26Q9 75 5 63',
+    4: 'M94 57H5V54L72 5H77V75', 5: 'M93 5H7V38Q14 32 27 32H74Q95 32 95 51V56Q95 75 74 75H26Q7 75 6 62',
+    6: 'M91 15Q87 5 70 5H29Q5 5 5 28V55Q5 75 26 75H75Q95 75 95 55Q95 36 75 36H26Q5 36 5 55', 7: 'M5 5H95L39 75',
+    8: 'M25 40Q7 40 7 22Q7 5 25 5H75Q93 5 93 22Q93 40 75 40ZM25 40Q5 40 5 57Q5 75 25 75H75Q95 75 95 57Q95 40 75 40',
+    9: 'M9 65Q13 75 30 75H71Q95 75 95 52V25Q95 5 74 5H25Q5 5 5 25Q5 44 25 44H74Q95 44 95 25',
+    A: 'M4 75L44 5H56L96 75M22 48H78', B: 'M5 5H74Q93 5 93 22Q93 40 74 40H5M74 40Q95 40 95 58Q95 75 74 75H5V5',
+    C: 'M95 24Q95 5 75 5H25Q5 5 5 25V55Q5 75 25 75H75Q95 75 95 56', D: 'M5 5H64Q95 5 95 36V44Q95 75 64 75H5Z',
+    E: 'M94 5H5V75H94M5 40H82', F: 'M95 5H5V75M5 40H78', G: 'M94 21Q94 5 75 5H25Q5 5 5 25V55Q5 75 25 75H75Q95 75 95 55V43H55',
+    H: 'M5 5V75M95 5V75M5 40H95', I: 'M50 5V75', J: 'M75 5V55Q75 75 55 75H25Q5 75 5 55', K: 'M5 5V75M92 5L31 40H5M31 40L93 75',
+    L: 'M5 5V75H95', M: 'M5 75V5L50 71L95 5V75', N: 'M5 75V5L95 75V5', O: 'M25 5H75Q95 5 95 25V55Q95 75 75 75H25Q5 75 5 55V25Q5 5 25 5Z',
+    P: 'M5 75V5H75Q95 5 95 25Q95 45 75 45H5', Q: 'M25 5H75Q95 5 95 25V55Q95 75 75 75H25Q5 75 5 55V25Q5 5 25 5ZM69 53L96 78',
+    R: 'M5 75V5H75Q95 5 95 25Q95 45 75 45H5M57 45L95 75', S: 'M95 6H23Q5 6 5 23Q5 40 23 40H77Q95 40 95 57Q95 74 77 74H5',
+    T: 'M5 5H95M50 5V75', U: 'M5 5V54Q5 75 26 75H74Q95 75 95 54V5', V: 'M5 5L45 75H55L95 5', W: 'M3 5L25 75L50 16L75 75L97 5',
+    X: 'M5 5L95 75M5 75L95 5', Y: 'M5 5L50 44L95 5M50 44V75', Z: 'M5 5H95L5 75H95',
+    '/': 'M27 81L73 -1', '.': 'M50 72v3', '-': 'M22 40H78', '+': 'M22 40H78M50 12V68', '%': 'M19 75L81 5M36 19a14 14 0 1 1-28 0a14 14 0 1 1 28 0M92 61a14 14 0 1 1-28 0a14 14 0 1 1 28 0',
+    '!': 'M50 5V48M50 72v3', '↑': 'M50 75V5M16 39L50 5L84 39',
+  };
+  const GLYPH_X = { 1: 39 };
+  const gAdv = (ch) => (ch === '.' ? 0.45 : ch === ' ' ? 0.55 : ch === '1' || ch === 'I' ? 0.8 : 1);
+  // centres of a row of glyphs: start at x (or centred on cx, or ending at rx), advance `step` per glyph
+  const gCentres = (str, o) => {
+    const w = [...str].reduce((a, ch) => a + gAdv(ch) * o.step, 0);
+    let x = o.cx != null ? o.cx - w / 2 : o.rx != null ? o.rx - w : o.x;
+    return [...str].map((ch) => { const c = x + (gAdv(ch) * o.step) / 2; x += gAdv(ch) * o.step; return c; });
+  };
+  const gAt = (ch, cx, s) => `translate(${f1(cx - (GLYPH_X[ch] ?? 50) * s)} ${f1(-40 * s)}) scale(${s})`;
+  // static text: o = { x | cx | rx, y, s, sy (vertical stretch), step, sw (stroke), col }
+  const hudText = (str, o) => {
+    const xs = gCentres(str, o);
+    return `<g transform="translate(0 ${o.y}) scale(1 ${o.sy || 1})" fill="none" stroke="${o.col}" stroke-width="${o.sw || 11}" stroke-linecap="round" stroke-linejoin="round">${
+      [...str].map((ch, i) => `<path transform="${gAt(ch, xs[i], o.s)}" d="${GLYPH[ch] || ''}"/>`).join('')}</g>`;
+  };
+  // a row of n changing glyphs; data-p `${key}${i}`
+  const hudSlots = (key, n, o) => `<g transform="translate(0 ${o.y}) scale(1 ${o.sy || 1})" fill="none" stroke-width="${o.sw || 11}" stroke-linecap="round" stroke-linejoin="round">${
+    Array.from({ length: n }, (_, i) => `<path data-p="${key}${i}"/>`).join('')}</g>`;
+  // writes str into the slots; col(i, ch, lead) gives each glyph's colour; lead = zeros in front
+  const hudSet = (p, v, key, n, str, o, col) => {
+    str = String(str).slice(0, n);
+    const lead = str.length > 1 ? str.match(/^0*(?=.)/)[0].length : 0;
+    const xs = o.fixed ? Array.from({ length: n }, (_, i) => o.x + (i + 0.5) * o.step) : gCentres(str, o);
+    for (let i = 0; i < n; i++) {
+      const ch = str[i] ?? '', el = p[`${key}${i}`];
+      attr(v, `${key}d${i}`, el, 'd', GLYPH[ch] || '');
+      if (ch) attr(v, `${key}t${i}`, el, 'transform', gAt(ch, xs[i], o.s));
+      attr(v, `${key}c${i}`, el, 'stroke', typeof col === 'function' ? col(i, ch, i < lead) : col);
+    }
+  };
+  // Lines of strokes (rpm and nitrous ladders): segs = [[x1, y1, x2, y2], …]; lights the first `lit`.
+  const hudTicks = (key, segs, sw) => segs.map((q, i) => `<path data-p="${key}${i}" d="M${f1(q[0])} ${f1(q[1])}L${f1(q[2])} ${f1(q[3])}" stroke-width="${sw}" stroke-linecap="round"/>`).join('');
+  const hudLight = (p, v, key, n, col) => { for (let i = 0; i < n; i++) attr(v, `${key}${i}`, p[`${key}${i}`], 'stroke', col(i)); };
+
   // The three rating colours: own colours of each shift light, no preset changes them.
   const ZONE_COLORS = { good: [null, '#2f8bff'], perfect: [null, '#22e05a'], over: [null, '#ff2b2b'] };
   const dialSpeed = (c, mphEnds, kmhEnds) => { const l = c.mph ? mphEnds : kmhEnds; return l.find((m) => m >= c.topSpeed * 1.04) ?? l[l.length - 1]; };
@@ -518,7 +700,8 @@
   const api = {
     REF_W, REF_H, ROLES, KINDS, SHOW, ANCHORS, SETS, PARTS, BLANK_PALETTE,
     addSet, partsOf, element, folder, costumeFolder, newDesign, cleanDesign, flat, colorOf, rectOf, createHud, newId,
-    h: { clamp, f1, pt, arc, TRI, at, seg7, setSeg7, attr, text, dialSpeed, shiftZone, zonesOf, ZONE_COLORS, dragBar, DRAG_TOP, DRAG_LEFT },
+    h: { clamp, f1, pt, arc, TRI, at, seg7, setSeg7, attr, text, dialSpeed, shiftZone, zonesOf, ZONE_COLORS, dragBar, DRAG_TOP, DRAG_LEFT,
+      hud: { build: hudBuild, GLYPH, text: hudText, slots: hudSlots, set: hudSet, ticks: hudTicks, light: hudLight } },
   };
   globalThis.WidgetGarageRuntime = api;
 })();
