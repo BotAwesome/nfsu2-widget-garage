@@ -180,7 +180,9 @@ Set `prismglitch` (Anzeigename „Möbius“, Order 60) aus nfsu2-xyz/TACHOS/Pri
   Laufzeit getauscht, Leisten leuchten nach Drehzahl/Nitro (ab roter Linie rot), Blinker, Hochschalt-Pfeile, KM/H↔MPH,
   Beste Runde im selben Zeichensatz, Drag-Balken waagerecht und senkrecht (Fenster in fester Länge wie gezeichnet,
   Füllung = Kopie der Spur, abgeschnitten an der Marke). Farbschlüssel = Klassennamen der SVGs, 8 Presets gemeinsam.
-  Sets: Clean, Apex V2, Drag V2, Orbit, Prism, Ribbon, Wing (order 81–87). Das Werkzeug listet, was nicht passt.
+  Sets: Apex V2, Clean, Drag V2, Halo, Orbit, Prism, Pulse, Ribbon, Vector, Wing (order ab 81, alphabetisch). Das
+  Werkzeug listet, was nicht passt; gelieferte SVGs korrigiere ich selbst (Blinker, Prism-Drehzahl, Clean-%), der
+  Prompt KORREKTUR-PROMPT.md enthält nur Regeln für künftige Sets. Eine gezeichnete Beste Runde (delta-0…4) wird übernommen.
 - Einstellungen im Spiel (F9 > Settings > Widgets), für alle Tachos aus `src/lib/widget.js` (`widgetSettings`):
   Allgemein (Einheit, Größe), Farben (Farbvorlage „Wie gestaltet“ + die 8 Presets, Schalter „Eigene Farben“ +
   ein Farbwähler je genutzter Rolle), Drag-Rennen (Farben Good/Perfect/Over Rev, Grenzen in %, Piepton im

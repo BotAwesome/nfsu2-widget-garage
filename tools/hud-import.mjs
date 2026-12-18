@@ -71,11 +71,15 @@ function matchGlyph(d) {
       const b = P[i][1], spec = ARGS[c.toUpperCase()], rel = c === c.toLowerCase();
       [...spec].forEach((t, j) => { if (t === 'x') (rel ? Rr : X).push([a[j], b[j], 'x']); else if (t === 'y') (rel ? Rr : Y).push([a[j], b[j], 'y']); else if (t === 'r') Rr.push([a[j], b[j], 'r']); });
     });
-    const fit = (L) => { const u = L.filter((q, i) => L.findIndex((r) => r[0] !== q[0]) >= 0); if (L.length < 2) return null;
-      const a0 = L[0], a1 = L.find((q) => Math.abs(q[0] - a0[0]) > 1e-6); if (!a1) return [1, a0[1] - a0[0]];
+    const fit = (L) => { const u = L.filter((q, i) => L.findIndex((r) => r[0] !== q[0]) >= 0); if (!L.length) return null; if (L.length < 2) return [NaN, L[0][0], L[0][1]];
+      const a0 = L[0], a1 = L.find((q) => Math.abs(q[0] - a0[0]) > 1e-6); if (!a1) return [NaN, a0[0], a0[1]];
       const s = (a1[1] - a0[1]) / (a1[0] - a0[0]); return [s, a0[1] - s * a0[0]]; };
-    const fx = fit(X), fy = fit(Y);
+    let fx = fit(X), fy = fit(Y);
     if (!fx || !fy) continue;
+    // a flat stroke (minus, dot) gives the scale on one axis only: the other axis has the same scale
+    if (isNaN(fx[0]) && isNaN(fy[0])) continue;
+    if (isNaN(fy[0])) fy = [fx[0], fy[2] - fx[0] * fy[1]];
+    if (isNaN(fx[0])) fx = [fy[0], fx[2] - fy[0] * fx[1]];
     const ok = X.every(([g0, s0]) => Math.abs(fx[0] * g0 + fx[1] - s0) < 0.6) && Y.every(([g0, s0]) => Math.abs(fy[0] * g0 + fy[1] - s0) < 0.6);
     if (ok) return { ch, sl: [+fx[0].toFixed(4), +fy[0].toFixed(4), +fx[1].toFixed(3), +fy[1].toFixed(3)] };
   }
@@ -115,7 +119,7 @@ function markup(el, ctx) {
   return el.tag === 'g' ? `<g ${at}>${el.kids.map((k) => markup(k, ctx)).join('')}</g>` : `<${el.tag} ${at}/>`;
 }
 
-const KINDS = { speed: 'speed', unit: 'speed', gear: 'gear', rpmbar: 'rpm', tach: 'rpm', nosbar: 'nitrous', nitrous: 'nitrous', frame: 'deco', lamps: 'lamps', shiftup: 'gear' };
+const KINDS = { delta: 'delta', speed: 'speed', unit: 'speed', gear: 'gear', rpmbar: 'rpm', tach: 'rpm', nosbar: 'nitrous', nitrous: 'nitrous', frame: 'deco', lamps: 'lamps', shiftup: 'gear' };
 const sets = fs.readdirSync(SRC).filter((d) => fs.statSync(path.join(SRC, d)).isDirectory()).sort();
 let order = 81;
 for (const dir of sets) {
@@ -138,7 +142,7 @@ for (const dir of sets) {
     const ctx = { set: name, part: pid, keys: P.keys,
       dataP(idv, el) {
         const m = idv.match(/^([a-z]+)-(\d+)$/);
-        if (m && (pid === 'speed' || pid === 'tach' || pid === 'nitrous' || pid === 'gear')) {
+        if (m && (pid === 'speed' || pid === 'tach' || pid === 'nitrous' || pid === 'gear' || pid === 'delta')) {
           const gm = matchGlyph(el.attrs.d || '');
           if (!gm) { note(name, `${idv}: kein Zeichen aus dem Zeichensatz erkannt`); return null; }
           slots[+m[2]] = [...gm.sl, +(el.attrs['stroke-width'] || 11), keyOf(el.attrs.class || 'text'), gm.ch];

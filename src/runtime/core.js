@@ -167,9 +167,19 @@
       if (pid === 'shiftup') part.update = (p, c, v) => attr(v, 'o', p.a, 'opacity', c.shift ? '1' : '.22');
       parts[pid] = part;
     }
-    // best lap above the display, in the same characters
+    // best lap: as drawn in the SVG (5 characters, e.g. -0.42), else above the display in the same characters
+    if (S.parts.delta?.slots) {
+      const P = S.parts.delta, sl = P.slots;
+      parts.delta.when = (c) => c.delta != null;
+      parts.delta.update = (p, c, v) => {
+        if (c.delta == null) return;
+        const d = clamp(c.delta, -9.99, 9.99), str = (d < 0 ? '-' : '+') + Math.abs(d).toFixed(2);
+        sl.forEach((q, i) => q && glyph(v, p[`delta${i}`], `delta${i}`, q, str[i] || '', d <= 0 ? 'var(--accent)' : 'var(--warn)'));
+      };
+      if (!P.keys.includes('warn')) parts.delta.colors = cols([...P.keys, 'warn']);
+    }
     const top = Math.min(...Object.values(S.parts).map((P) => P.box[1]));
-    parts.delta = { kind: 'delta', k: K, at: [+(O[0] + 420 * K).toFixed(1), +(O[1] + (top - 120) * K).toFixed(1)], box: [420, top - 120, 360, 110], minText: 10,
+    if (!S.parts.delta?.slots) parts.delta = { kind: 'delta', k: K, at: [+(O[0] + 420 * K).toFixed(1), +(O[1] + (top - 120) * K).toFixed(1)], box: [420, top - 120, 360, 110], minText: 10,
       colors: cols(['dim', 'accent', 'warn']),
       svg: () => hudText('BEST LAP', { cx: 600, y: top - 96, s: 0.24, sy: 1.2, step: 30, sw: 11, col: 'var(--dim)' }) + hudSlots('d', 6, { y: top - 45, sy: 1.2, sw: 11 }),
       when: (c) => c.delta != null,
@@ -241,7 +251,7 @@
     R: 'M5 75V5H75Q95 5 95 25Q95 45 75 45H5M57 45L95 75', S: 'M95 6H23Q5 6 5 23Q5 40 23 40H77Q95 40 95 57Q95 74 77 74H5',
     T: 'M5 5H95M50 5V75', U: 'M5 5V54Q5 75 26 75H74Q95 75 95 54V5', V: 'M5 5L45 75H55L95 5', W: 'M3 5L25 75L50 16L75 75L97 5',
     X: 'M5 5L95 75M5 75L95 5', Y: 'M5 5L50 44L95 5M50 44V75', Z: 'M5 5H95L5 75H95',
-    '/': 'M27 81L73 -1', '.': 'M50 72v3', '-': 'M22 40H78', '+': 'M22 40H78M50 12V68', '%': 'M19 75L81 5M36 19a14 14 0 1 1-28 0a14 14 0 1 1 28 0M92 61a14 14 0 1 1-28 0a14 14 0 1 1 28 0',
+    '/': 'M27 81L73 -1', '.': 'M50 72V75', '-': 'M22 40H78', '+': 'M22 40H78M50 12V68', '%': 'M19 75L81 5M36 19a14 14 0 1 1-28 0a14 14 0 1 1 28 0M92 61a14 14 0 1 1-28 0a14 14 0 1 1 28 0',
     '!': 'M50 5V48M50 72v3', '↑': 'M50 75V5M16 39L50 5L84 39',
   };
   const GLYPH_X = { 1: 39 };
