@@ -3124,6 +3124,13 @@
     },
     // Designs from before the bezel was its own part: the rim goes right under the portrait, in the same place.
     migrateParts(nodes,tree){
+      // Designs from before the needle lay on top: the untouched scale folder (scale over needle) goes above the readout.
+      const top=tree.filter(n=>n.type==='folder');
+      const sc=top.find(f=>f.key==='folder.scale'),ro=top.find(f=>f.key==='folder.readout');
+      if(sc&&sc.children.length===2&&sc.children.map(n=>n.part).join()===`${ID}/scale,${ID}/needle`){
+        sc.children.reverse();
+        if(ro&&tree.indexOf(sc)>tree.indexOf(ro)){tree.splice(tree.indexOf(sc),1);tree.splice(tree.indexOf(ro),0,sc);}
+      }
       if(nodes.some(n=>n.part===`${ID}/rim`))return;
       const walk=list=>{for(let i=0;i<list.length;i++){const n=list[i];
         if(n.type==='folder'){if(walk(n.children))return true;continue;}
@@ -3132,5 +3139,6 @@
         list.splice(i+1,0,rim);return true;}};
       walk(tree);
     },
-    layout:[{folder:'folder.extras',children:['delta']},{folder:'folder.readout',children:['unit','gear','speed','lamps','shiftlamp']},{folder:'folder.scale',children:['scale','needle']},{folder:'folder.gauges',children:['nitrous','boost']},{folder:'folder.housing',children:['panel','face','rim']}]});
+    // the needle lies on top of everything (top of a list = drawn last)
+    layout:[{folder:'folder.extras',children:['delta']},{folder:'folder.scale',children:['needle','scale']},{folder:'folder.readout',children:['unit','gear','speed','lamps','shiftlamp']},{folder:'folder.gauges',children:['nitrous','boost']},{folder:'folder.housing',children:['panel','face','rim']}]});
 })();
