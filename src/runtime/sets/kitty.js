@@ -45,19 +45,24 @@
   // Across: head on the left, triangle points down. Upright (left edge): head at the bottom, bar grows upwards,
   // triangle points right; the head stays upright.
   const barBox = (pos, v, th, pad) => v ? [pos.x - pad, pos.y - pos.len - pad, th + 2 * pad, pos.len + 2 * pad] : [pos.x - pad, pos.y - pad, pos.len + 2 * pad, th + 2 * pad];
-  const CAT_HEAD = `<path d="M-40 -18L-46 -64L-8 -44Z M40 -18L46 -64L8 -44Z" fill="var(--fur)" stroke="var(--lines)" stroke-width="6" stroke-linejoin="round"/>
-    <path d="M-36 -28L-39 -54L-17 -42Z M36 -28L39 -54L17 -42Z" fill="var(--light)"/>
-    <circle r="46" fill="var(--fur)" stroke="var(--lines)" stroke-width="6"/>
-    <circle cx="-18" cy="-6" r="8" fill="var(--lines)"/><circle cx="18" cy="-6" r="8" fill="var(--lines)"/>
-    <circle cx="-15" cy="-9" r="3" fill="var(--light)"/><circle cx="21" cy="-9" r="3" fill="var(--light)"/>
-    <path d="M-5 5H5L0 10Z" fill="var(--lines)" stroke="var(--lines)" stroke-width="2" stroke-linejoin="round"/>
-    <rect x="-5" y="14" width="10" height="9" rx="2" fill="var(--light)" stroke="var(--lines)" stroke-width="2"/>
-    <path d="M-12 13Q-6 21 0 13Q6 21 12 13 M-26 9L-44 5 M-26 15L-44 17 M26 9L44 5 M26 15L44 17" fill="none" stroke="var(--lines)" stroke-width="3" stroke-linecap="round"/>`;
+  // The head exactly as in the owner's picture (drawn there at 2x of a bar 220 high; scaled to the bar here).
+  const CAT_HEAD = `<g transform="scale(0.264) translate(-200 -270)" stroke="var(--lines)" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M28 175L38 64Q42 42 62 50L168 104Z M268 98L398 58Q422 52 420 76L402 212Z" fill="var(--fur)" stroke-width="22"/>
+    <path d="M60 140L66 84L118 104Z M308 110L392 88L378 172Z" fill="var(--light)" stroke="none"/>
+    <ellipse cx="200" cy="270" rx="188" ry="168" fill="var(--fur)" stroke-width="22"/>
+    <circle cx="105" cy="232" r="30" fill="var(--lines)" stroke="none"/><circle cx="285" cy="255" r="30" fill="var(--lines)" stroke="none"/>
+    <circle cx="112" cy="220" r="11" fill="var(--light)" stroke="none"/><circle cx="292" cy="243" r="11" fill="var(--light)" stroke="none"/>
+    <path d="M168 270Q185 262 202 270Q192 286 185 288Q178 286 168 270Z" fill="var(--lines)" stroke-width="4"/>
+    <path d="M158 312Q185 320 212 310L210 340Q208 364 185 364Q162 364 160 342Z" fill="var(--light)" stroke-width="8"/>
+    <path d="M185 318V332" stroke-width="5" fill="none"/>
+    <path d="M185 285V302 M128 300Q150 340 185 305Q215 340 245 318" fill="none" stroke-width="11"/>
+    <path d="M72 275L12 266 M70 292L18 312 M78 306L38 348 M300 318L372 326 M298 334L356 364 M292 346L330 392" fill="none" stroke-width="8"/>
+  </g>`;
   const kittyBar = (pos, v) => {
-    const th = 46, L = pos.len, S = 70, run = L - S, id = `kitty-drag-${v ? 'v' : 'h'}`;
+    const th = 46, L = pos.len, S = 104, run = L - S, id = `kitty-drag-${v ? 'v' : 'h'}`;
     const place = v ? `translate(${pos.x} ${pos.y}) rotate(-90)` : `translate(${pos.x} ${pos.y})`;
-    // the head sits at u 46 on the bar's middle line; upright it is not turned with the bar
-    const head = v ? `translate(${pos.x + th / 2} ${pos.y - 46})` : `translate(${pos.x + 46} ${pos.y + th / 2})`;
+    // the head sits at u 50 on the bar's middle line; upright it is not turned with the bar
+    const head = v ? `translate(${pos.x + th / 2} ${pos.y - 50})` : `translate(${pos.x + 50} ${pos.y + th / 2})`;
     const svg = () => `<defs><clipPath id="${id}"><rect x="${S - 30}" width="${L - S + 30}" height="${th}" rx="${th / 2}"/></clipPath></defs>
       <g data-p="bar"><g transform="${place}">
         <rect x="${S - 30}" width="${L - S + 30}" height="${th}" rx="${th / 2}" fill="var(--fur)" stroke="var(--lines)" stroke-width="12"/>
