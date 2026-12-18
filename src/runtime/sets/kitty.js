@@ -198,11 +198,11 @@
     }),
 
     // Shift light for drag races: a trail of six paw prints (the boost paw, drawn whole) at the top centre of the
-    // screen. Towards the shift point the prints turn white one by one; at the shift point the whole trail glows red
-    // and stays lit (nothing blinks). Drawn in picture pixels (k 1); the top edge sits at 20 % of the height.
+    // screen. The prints turn white one by one; then the whole trail glows in the game's rating colour: blue for a
+    // good shift, green for a perfect one, red for over rev (steady, nothing blinks). Drawn in picture pixels (k 1); the top edge sits at 20 % of the height.
     shift: {
       kind: 'shift', k: 1, at: [645, 216], box: [645, 216, 630, 167], show: 'drag',
-      colors: { fur: ['base', '#aeaeae'], lines: ['line', '#0a0a0a'], light: ['light', '#ffffff'], shift: [null, '#ff3b26'] },
+      colors: { fur: ['base', '#aeaeae'], lines: ['line', '#0a0a0a'], light: ['light', '#ffffff'], ...R.h.ZONE_COLORS },
       svg: () => {
         let prints = '';
         for (let i = 0; i < 6; i++) {
@@ -213,15 +213,13 @@
         return `<g data-p="trail" fill="var(--fur)" stroke="var(--lines)" stroke-width="7">${prints}</g>`;
       },
       update(p, c, v) {
-        // From 60 % of the shift point the prints turn white one by one.
-        const from = c.shiftAt * 0.6;
-        const lit = Math.ceil(clamp((c.rpm - from) / (c.shiftAt - from), 0, 1) * 6);
+        const { zone, fill } = R.h.shiftZone(c), lit = Math.ceil(fill * 6);
         for (let i = 0; i < 6; i++) {
-          const on = c.shift || i < lit;
-          attr(v, `f${i}`, p[`p${i}`], 'fill', c.shift ? 'var(--shift)' : on ? 'var(--light)' : 'var(--fur)');
+          const on = zone || i < lit;
+          attr(v, `f${i}`, p[`p${i}`], 'fill', zone ? `var(--${zone})` : on ? 'var(--light)' : 'var(--fur)');
           attr(v, `o${i}`, p[`p${i}`], 'fill-opacity', on ? '1' : '0.4');
         }
-        attr(v, 'trail', p.trail, 'style', c.shift ? 'filter: drop-shadow(0 0 8px var(--shift))' : '');
+        attr(v, 'trail', p.trail, 'style', zone ? `filter: drop-shadow(0 0 8px var(--${zone}))` : '');
       },
     },
 

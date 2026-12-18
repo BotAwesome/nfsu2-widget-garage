@@ -160,7 +160,9 @@ Set `prismglitch` (Anzeigename „Möbius“, Order 60) aus nfsu2-xyz/TACHOS/Pri
 - Flux HUD hat `delta` (Beste Runde über dem Tempo, grün schneller / rot langsamer, Ziffern als Formen, Zeichen `+ - .`)
   und `shift` (nur Drag, oben mittig bei 20 % Höhe: 2 × 7 schräge Segmente füllen sich von außen nach innen
   cyan → orange → rot, am Schaltpunkt alles und „SHIFT“ ruhig rot).
-- Regel des Besitzers: Drag-Schaltlichter zeigen Rot nur am Schaltpunkt, in jedem Preset. Dafür hat `shift` bei Kitty,
-  Möbius und Flux HUD einen eigenen Farbschlüssel `shift` ohne Rolle (Standard Rot, kein Preset ändert ihn, per Hand
-  einstellbar); davor nur Farben ohne Rot (Kitty weiß, Möbius cyan/magenta/gelb, Flux cyan/orange).
+- Drag-Schaltlichter wie im Spiel (NFSU2 färbt den Drehzahlmesser: grün Perfect Shift, blau Good Shift, rot Over Rev,
+  weiß Short Shift): `R.h.shiftZone(c)` nach Drehzahl / rote Linie: unter 90 % füllt sich das Licht (ohne Rot),
+  90–97 % alles blau, 97–103 % grün, darüber rot. Farben `good`, `perfect`, `over` (`R.h.ZONE_COLORS`) ohne Rolle:
+  kein Preset ändert sie, per Hand einstellbar. Flux HUD schreibt GOOD / PERFECT / OVER REV unter die Leiste.
+  Die Grenzen sind übernommen aus nfsu2-xyz/hud-stile (die Schwelle des Spiels selbst ist nicht gefunden).
 - Jeder Tacho hat genau 8 Presets, das letzte etwas verrückter (Candy).

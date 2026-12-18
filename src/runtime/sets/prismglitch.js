@@ -3092,16 +3092,16 @@
         attr(v,'t',p.t,'fill',c.delta<=0?'var(--fast)':'var(--slow)');},
       when:c=>c.delta!==null}),
     // Shift light for drag races: seven stars at the top centre of the screen (picture pixels, top edge at 20 %).
-    // Towards the shift point they light up one by one in the colours of the ring (no red); at the shift point all of
-    // them glow red (own colour, no preset changes it) and stay lit (nothing blinks).
-    shift:{kind:'shift',k:1,at:[664,216],box:[664,216,592,74],show:'drag',colors:{...pick('fill','ink','glow','ring','on'),shift:[null,'#ff3852']},
+    // They light up one by one in the colours of the ring; then all of them glow in the game's rating colour: blue
+    // good, green perfect, red over rev (own colours, no preset changes them) and stay lit (nothing blinks).
+    shift:{kind:'shift',k:1,at:[664,216],box:[664,216,592,74],show:'drag',colors:{...pick('fill','ink','glow','ring','on'),...R.h.ZONE_COLORS},
       svg:()=>Array.from({length:7},(_,i)=>`<path data-p="s${i}" d="${STAR}" transform="translate(${700+i*86} 253) scale(1.18)" fill="var(--fill)" fill-opacity=".3" stroke="var(--ink)" stroke-width="3" paint-order="stroke"/>`).join(''),
       update(p,c,v){
-        const from=c.shiftAt*0.6, lit=Math.ceil(clamp((c.rpm-from)/(c.shiftAt-from),0,1)*7);
-        for(let i=0;i<7;i++){const on=c.shift||i<lit;
-          attr(v,`f${i}`,p[`s${i}`],'fill',c.shift?'var(--shift)':on?`var(--${['glow','glow','ring','ring','on','on','on'][i]})`:'var(--fill)');
+        const {zone,fill}=R.h.shiftZone(c), lit=Math.ceil(fill*7);
+        for(let i=0;i<7;i++){const on=zone||i<lit;
+          attr(v,`f${i}`,p[`s${i}`],'fill',zone?`var(--${zone})`:on?`var(--${['glow','glow','ring','ring','on','on','on'][i]})`:'var(--fill)');
           attr(v,`o${i}`,p[`s${i}`],'fill-opacity',on?'1':'.3');
-          attr(v,`g${i}`,p[`s${i}`],'style',c.shift?'filter: drop-shadow(0 0 7px var(--shift))':'');}
+          attr(v,`g${i}`,p[`s${i}`],'style',zone?`filter: drop-shadow(0 0 7px var(--${zone}))`:'');}
       }},
   };
   // presets: palette roles plus the colours that follow no role (portrait streaks, backdrop, metal)

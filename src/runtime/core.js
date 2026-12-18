@@ -44,6 +44,15 @@
     return d;
   };
   // The end of a speed scale: the first of the given ends the car's top speed fits on (with a little room to spare).
+  // Drag shift rating as the game colours its rev counter, by revs against the red line: under 90 % too early
+  // (''), up to 97 % 'good' (blue), up to 103 % 'perfect' (green), above 'over' (over rev, red).
+  // `fill` is how far a light filling up towards the good window is (0..1, from 58 %).
+  const shiftZone = (c) => {
+    const r = c.gear > 0 ? c.rpm / Math.max(1, c.redline) : 0;
+    return { zone: r > 1.03 ? 'over' : r >= 0.97 ? 'perfect' : r >= 0.9 ? 'good' : '', fill: clamp((r - 0.58) / 0.32, 0, 1) };
+  };
+  // The three rating colours: own colours of each shift light, no preset changes them.
+  const ZONE_COLORS = { good: [null, '#2f8bff'], perfect: [null, '#22e05a'], over: [null, '#ff2b2b'] };
   const dialSpeed = (c, mphEnds, kmhEnds) => { const l = c.mph ? mphEnds : kmhEnds; return l.find((m) => m >= c.topSpeed * 1.04) ?? l[l.length - 1]; };
   const TRI = 'M0 -9 L10 7.5 L-10 7.5 Z';
   const at = (cx, cy, r, a) => { const [x, y] = pt(cx, cy, r, a); return `translate(${f1(x)} ${f1(y)}) rotate(${f1(a - 90)})`; };
@@ -462,7 +471,7 @@
   const api = {
     REF_W, REF_H, ROLES, KINDS, SHOW, ANCHORS, SETS, PARTS, BLANK_PALETTE,
     addSet, partsOf, element, folder, costumeFolder, newDesign, cleanDesign, flat, colorOf, rectOf, createHud, newId,
-    h: { clamp, f1, pt, arc, TRI, at, seg7, setSeg7, attr, text, dialSpeed },
+    h: { clamp, f1, pt, arc, TRI, at, seg7, setSeg7, attr, text, dialSpeed, shiftZone, ZONE_COLORS },
   };
   globalThis.WidgetGarageRuntime = api;
 })();
