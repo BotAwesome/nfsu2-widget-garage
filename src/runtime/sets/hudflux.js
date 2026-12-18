@@ -132,13 +132,13 @@
   };
 
   // Time against the best lap, above the speed: green when faster, red when slower.
-  parts.delta = part({ kind: 'delta', box: [760, -40, 480, 145], minText: 10,
+  parts.delta = part({ kind: 'delta', box: [760, -110, 480, 145], minText: 10,
     colors: { label: ['base', '#5d6478'], fast: ['accent', '#1fd67e'], slow: ['warn', '#ff3b3b'] },
-    svg: () => label(1000, -8, 'middle', 32, 'label', 'BEST LAP') + slots(0, 16, 0.72, 6, 96),
+    svg: () => label(1000, -78, 'middle', 32, 'label', 'BEST LAP') + slots(0, -54, 0.72, 6, 96),
     update(p, c, v) {
       if (c.delta == null) return;
       const d = clamp(c.delta, -99.99, 99.99), str = (d < 0 ? '-' : '+') + Math.abs(d).toFixed(2);
-      centre(p, v, str, 6, 1000, 16, 0.72, 96, d <= 0 ? 'var(--fast)' : 'var(--slow)');
+      centre(p, v, str, 6, 1000, -54, 0.72, 96, d <= 0 ? 'var(--fast)' : 'var(--slow)');
     },
     when: (c) => c.delta != null });
 
