@@ -20,9 +20,10 @@ const GAME = ['kitty', 'smoke', 'flames', 'tribal', 'wedge', 'outline', 'bronze'
 const FIRST = ['prismglitch', 'kitty', 'raccoon', 'fox', 'bluecarbon', 'retro', 'orangealloy', 'cluster', 'cyancircuit', 'sakurasamurai', 'classic', 'timemachine', 'initiald', 'ember', 'kitsunespirit', 'ivorybrass', 'crtgreen'];
 const groupOf = (s) => GAME.includes(s.id) ? 'game'
   : s.order >= 70 && s.order < 80 ? 'cars'
+  : s.order >= 80 && s.order < 90 ? 'hud'
   : (s.order >= 49 && s.order <= 57) || s.id === 'prismglitch' ? 'anime'
   : s.order >= 40 && s.id !== 'crtgreen' ? 'tuning' : 'own';
-const GROUPS = ['all', 'game', 'cars', 'tuning', 'anime', 'own'];
+const GROUPS = ['all', 'game', 'cars', 'hud', 'tuning', 'anime', 'own'];
 
 function setsInOrder() {
   const rank = (s) => (FIRST.includes(s.id) ? FIRST.indexOf(s.id) : 100 + (s.order ?? 99));

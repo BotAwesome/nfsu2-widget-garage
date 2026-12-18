@@ -149,3 +149,11 @@ Set `prismglitch` (Anzeigename „Möbius“, Order 60) aus nfsu2-xyz/TACHOS/Pri
   = Editor (Einstellungen je Tacho in `CFGS`; Schritt Character nur bei mehreren Themes). Schritt Size: ein Regler je
   eingeschaltetem Widget plus „All widgets“. Build: `npx vite build --config mockup/vite.editor2.mjs`, auf dem Server
   liegen index.html, editor.html, shift/ und assets/ flach (Pfade `../../assets/` → `./assets/`).
+
+## Heads-up-Displays (2026-12-18)
+- Neue Kategorie „Heads-up-Display“ (`filter.hud`, order 80–89 in `Start.jsx`). Erstes Set `hudflux` („Flux HUD“), nach
+  einem Bild eines E-Auto-HUD neu gezeichnet (Bildpixel 2000 × 667, k 0.36, unten mittig). Tempo groß und dreistellig
+  (führende Nullen grau), links Drehzahl (Halbmond + Zahl in Tausend, rot ab Rotbereich, am Schaltpunkt ganz rot),
+  rechts Nitro, unter dem Bogen der Gang (N, R, 1ST …), grüne Pfeile = Blinker. Ziffern als eigene Formen (`G` in der
+  Datei), also auf jedem PC gleich; die Schrift-Wahl des Editors wirkt nur auf Gang und Einheit. 6 Presets.
+  Nicht in Release 1.
