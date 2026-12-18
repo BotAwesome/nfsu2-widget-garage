@@ -3054,9 +3054,9 @@
         p.scale.innerHTML=s;
       }}),
     needle:part({kind:'rpm',box:[128,9,284,284],colors:pick('glow','ring','ink','text'),svg:()=>`<path data-p="track" fill="none" stroke="var(--glow)" stroke-width="2.4"/>
-      <g data-p="n"><path d="M88 -1 L104 -6 L102 0 L104 6 Z" fill="var(--ring)" stroke="var(--ink)" stroke-width="1.3"/>
-      <path d="M94 0 L136 -4.5 L140 0 L136 4.5 Z" fill="var(--glow)" stroke="var(--ink)" stroke-width="1.5"/>
-      <path d="M101 0 L136 -1.5 L138 0 L136 1.5 Z" fill="var(--text)"/></g>`,
+      <g data-p="n"><path d="M134 0 L92 -4.5 L88 0 L92 4.5 Z" fill="var(--glow)" stroke="var(--ink)" stroke-width="1.5"/>
+      <path d="M127 0 L92 -1.5 L90 0 L92 1.5 Z" fill="var(--text)"/>
+      <path d="M140 0 L124 -6 L126 0 L124 6 Z" fill="var(--ring)" stroke="var(--ink)" stroke-width="1.3"/></g>`,
       update(p,c,v){const a=angle(c,c.rpm);attr(v,'n',p.n,'transform',`translate(270 151) rotate(${f1(a)})`);attr(v,'track',p.track,'d',a>90?arc(X,Y,103,90,a):'');}}),
     speed:part({kind:'speed',box:[319,129,81,44],minText:36,colors:pick('text'),svg:()=>`<text data-p="t" x="394" y="165" text-anchor="end" fill="var(--text)" font-size="36" ${FONT}>0</text>`,
       update(p,c,v){text(v,'t',p.t,String(Math.round(clamp(c.speed,0,999))));}}),
