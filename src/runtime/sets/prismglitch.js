@@ -3119,8 +3119,9 @@
       rose:P({base:'#2c0f23',dark:'#13060f',light:'#af8590',glow:'#ffacdf',accent:'#ff558c',warn:'#ff3b5c',nitro:'#ffcc74'},'#c04bd8','#ff8f6b','#4a2238','#9a6f86'),
       sunset:P({base:'#1e0f2e',dark:'#0d0616',light:'#a487a0',glow:'#ff9e5e',accent:'#ff4fa3',warn:'#ff3f3f',nitro:'#ffd23f'},'#8b3dff','#ff6a2a','#3a1d4a','#8a6a95'),
       toxic:P({base:'#0f1a12',dark:'#050a06',light:'#7f9a86',glow:'#7dff6a',accent:'#d4ff3a',warn:'#ff3dbb',nitro:'#f4ff5e'},'#00c48c','#b6ff3a','#1b2d20','#5f7a66'),
-      gold:P({base:'#211919',dark:'#120e0b',light:'#a8987f',line:'#fff6e0',glow:'#ffcf73',accent:'#ff9354',warn:'#ff4a2a',nitro:'#ffe49e'},'#b5651d','#ffb347','#3a2c22','#b39463'),
       mono:P({base:'#151515',dark:'#050505',light:'#9a9a9a',line:'#ffffff',text:'#ffffff',glow:'#e6e6e6',accent:'#bdbdbd',warn:'#ff2a2a',nitro:'#ffffff'},'#7a7a7a','#cfcfcf','#2a2a2a','#8a8a8a'),
+      // the last one is the crazy one: lilac skin, every streak turned round the colour wheel
+      candy:P({base:'#1b0033',dark:'#0a0014',light:'#c9a2ff',line:'#fff200',text:'#fff200',glow:'#39ff14',accent:'#00f0ff',warn:'#ff6a00',nitro:'#ff2bd6'},'#ffea00','#00ffa2','#3d0a66','#ff5fd2'),
     },
     // Designs from before the bezel was its own part: the rim goes right under the portrait, in the same place.
     migrateParts(nodes,tree){

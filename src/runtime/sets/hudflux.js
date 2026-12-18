@@ -179,7 +179,10 @@
       midnight: { base: '#4a4f7a', line: '#dcdcff', text: '#eeeeff', light: '#eeeeff', accent: '#8f7bff', warn: '#ff4f9a', glow: '#8f7bff', nitro: '#ff7ad9' },
       sunset: { base: '#7a5a4f', line: '#ffe3c4', text: '#fff1dc', light: '#fff1dc', accent: '#ffc23d', warn: '#ff3b3b', glow: '#ff7a1a', nitro: '#ffd23f' },
       toxic: { base: '#4f6a52', line: '#eaffea', text: '#eaffea', light: '#eaffea', accent: '#7dff6a', warn: '#ff3dbb', glow: '#7dff6a', nitro: '#f4ff5e' },
+      gold: { base: '#6a5a3c', line: '#ffe7b0', text: '#ffe7b0', light: '#ffe7b0', accent: '#d4a017', warn: '#ff4a2a', glow: '#ffc23d', nitro: '#ff9354' },
       mono: { base: '#5a5a5a', line: '#ffffff', text: '#ffffff', light: '#ffffff', accent: '#ffffff', warn: '#ff2a2a', glow: '#ffffff', nitro: '#bdbdbd' },
+      // the last one is the crazy one
+      candy: { base: '#7a3aa0', line: '#00f0ff', text: '#fff200', light: '#fff200', accent: '#39ff14', warn: '#ff2bd6', glow: '#ff5fd2', nitro: '#39ff14' },
     },
     themes: { original: { palette: {} } },
     // Bottom of a list is drawn first.
