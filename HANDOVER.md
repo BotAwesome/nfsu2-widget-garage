@@ -160,3 +160,7 @@ Set `prismglitch` (Anzeigename „Möbius“, Order 60) aus nfsu2-xyz/TACHOS/Pri
 - Flux HUD hat `delta` (Beste Runde über dem Tempo, grün schneller / rot langsamer, Ziffern als Formen, Zeichen `+ - .`)
   und `shift` (nur Drag, oben mittig bei 20 % Höhe: 2 × 7 schräge Segmente füllen sich von außen nach innen
   cyan → orange → rot, am Schaltpunkt alles und „SHIFT“ ruhig rot).
+- Regel des Besitzers: Drag-Schaltlichter zeigen Rot nur am Schaltpunkt, in jedem Preset. Dafür hat `shift` bei Kitty,
+  Möbius und Flux HUD einen eigenen Farbschlüssel `shift` ohne Rolle (Standard Rot, kein Preset ändert ihn, per Hand
+  einstellbar); davor nur Farben ohne Rot (Kitty weiß, Möbius cyan/magenta/gelb, Flux cyan/orange).
+- Jeder Tacho hat genau 8 Presets, das letzte etwas verrückter (Candy).

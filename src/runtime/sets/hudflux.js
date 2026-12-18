@@ -143,7 +143,7 @@
     when: (c) => c.delta != null });
 
   // Shift light for drag races, at the top middle of the screen (picture pixels, top edge at 20 %): two rows of
-  // slanted segments fill from the outside in, cyan, orange, then red; at the shift point all of them and the word
+  // slanted segments fill from the outside in, cyan, then orange; at the shift point all of them and the word
   // SHIFT glow red and stay lit (nothing blinks).
   const SEG = 7, SX = 700, SW = 30, SS = 36;
   const segs = () => {
@@ -155,18 +155,19 @@
     return out;
   };
   parts.shift = { kind: 'shift', k: 1, at: [700, 216], box: [700, 216, 520, 58], show: 'drag', minText: 10,
-    colors: { bar: ['glow', '#19d9f3'], mid: ['nitro', '#f7a90c'], red: ['warn', '#ff3b3b'], dim: ['base', '#5d6478'] },
+    // the shift colour follows no preset: red unless set by hand, and the only red of the light
+    colors: { bar: ['glow', '#19d9f3'], mid: ['nitro', '#f7a90c'], shift: [null, '#ff2b2b'], dim: ['base', '#5d6478'] },
     svg: () => segs() + `<text data-p="t" x="960" y="268" text-anchor="middle" fill="var(--dim)" font-size="24" letter-spacing="6" ${LETTERS} transform="translate(960 0) scale(1.25 1) translate(-960 0)">SHIFT</text>`,
     update(p, c, v) {
       const from = c.shiftAt * 0.6, lit = Math.ceil(clamp((c.rpm - from) / (c.shiftAt - from), 0, 1) * SEG);
       for (let i = 0; i < SEG; i++) {
-        const on = c.shift || i < lit, col = c.shift || i >= 5 ? 'var(--red)' : i >= 3 ? 'var(--mid)' : 'var(--bar)';
+        const on = c.shift || i < lit, col = c.shift ? 'var(--shift)' : i >= 3 ? 'var(--mid)' : 'var(--bar)';
         for (const k of ['l', 'r']) {
           attr(v, `f${k}${i}`, p[`${k}${i}`], 'fill', on ? col : 'var(--dim)');
           attr(v, `o${k}${i}`, p[`${k}${i}`], 'fill-opacity', on ? '1' : '.35');
         }
       }
-      attr(v, 'tc', p.t, 'fill', c.shift ? 'var(--red)' : 'var(--dim)');
+      attr(v, 'tc', p.t, 'fill', c.shift ? 'var(--shift)' : 'var(--dim)');
     } };
 
   R.addSet({

@@ -202,7 +202,7 @@
     // and stays lit (nothing blinks). Drawn in picture pixels (k 1); the top edge sits at 20 % of the height.
     shift: {
       kind: 'shift', k: 1, at: [645, 216], box: [645, 216, 630, 167], show: 'drag',
-      colors: { fur: ['base', '#aeaeae'], lines: ['line', '#0a0a0a'], light: ['light', '#ffffff'], shift: ['glow', '#ff3b26'] },
+      colors: { fur: ['base', '#aeaeae'], lines: ['line', '#0a0a0a'], light: ['light', '#ffffff'], shift: [null, '#ff3b26'] },
       svg: () => {
         let prints = '';
         for (let i = 0; i < 6; i++) {
