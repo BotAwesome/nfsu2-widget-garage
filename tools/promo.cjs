@@ -38,7 +38,7 @@ const slug = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
   }, [set, W, H, fit, bg, extra]);
   const dim = (a, b = a) => `linear-gradient(rgba(8,11,16,${a}),rgba(8,11,16,${a}) 70%,rgba(8,11,16,${b})),url(/bg.webp) 50% 50%/cover`;
 
-  const out = `${ROOT}/Discord-Forum/${name}`, frames = fs.mkdtempSync(path.join(os.tmpdir(), 'wg-promo-'));
+  const file = name.replace(/:/g, ''), out = `${ROOT}/Discord-Forum/${file}`, frames = fs.mkdtempSync(path.join(os.tmpdir(), 'wg-promo-'));
   fs.mkdirSync(out, { recursive: true });
 
   // all colour presets side by side
@@ -65,13 +65,13 @@ const slug = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
       document.body.append(l);
     });
   }, [set, dim(0.78)]);
-  await pg.waitForTimeout(600); await pg.screenshot({ path: `${out}/${name} Colours.png` });
+  await pg.waitForTimeout(600); await pg.screenshot({ path: `${out}/${file} Colours.png` });
   if (process.argv.includes('--colours')) { fs.rmSync(frames, { recursive: true }); await b.close(); return; }
   await pg.setViewportSize({ width: 1440, height: 1080 });
   await stage(1440, 1080, [720, 542, 972, 762], dim(0.68)); await pg.waitForTimeout(500);
-  await pg.screenshot({ path: `${out}/${name}.png` });
+  await pg.screenshot({ path: `${out}/${file}.png` });
   for (let i = 0; i < 75; i++) { await pg.evaluate((t) => window.car(t), i * 0.08); await pg.waitForTimeout(30); await pg.screenshot({ path: `${frames}/${String(i).padStart(3, '0')}.png` }); }
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', '12.5', '-i', `${frames}/%03d.png`, '-vf', 'scale=960:720:flags=lanczos,split[a][b];[a]palettegen=max_colors=200:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle', '-loop', '0', `${out}/${name}.gif`]);
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', '12.5', '-i', `${frames}/%03d.png`, '-vf', 'scale=960:720:flags=lanczos,split[a][b];[a]palettegen=max_colors=200:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle', '-loop', '0', `${out}/${file}.gif`]);
   fs.rmSync(frames, { recursive: true });
 
   await pg.setViewportSize({ width: 1200, height: 630 });
