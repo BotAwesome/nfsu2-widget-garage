@@ -222,6 +222,11 @@ CFGS.ravenblade=anime("Raven Blade",{"base": ["Backdrop & dial", "Portrait backd
 CFGS.tougeracer=anime("Touge Racer",{"base": ["Backdrop & dial", "Portrait backdrop and dial"], "dark": ["Dark", "Outlines, shadows and number field"], "line": ["Lines & highlights", "Scale, highlights and strokes"], "light": ["Light tones", "Portrait light tones and unlit nitrous"], "text": ["Numbers", "Speed, gear and labels"], "accent": ["Accent", "Portrait accent, gear field and needle tip"], "warn": ["Red zone", "High rpm, shift lamp and slower lap"], "glow": ["Glow", "Portrait highlights, needle and frames"], "nitro": ["Nitrous", "Nitrous, portrait details and indicators"]},"Anime street racer against a mountain pass and hairpin road.",{back:'Backdrop',ring:'Accent',red:'Red zone',glow:'Glow',on:'Nitrous'});
 CFGS.oceandragon=anime("Ocean Dragon",{"base": ["Backdrop & dial", "Portrait backdrop and dial"], "dark": ["Dark", "Outlines, shadows and number field"], "line": ["Lines & highlights", "Scale, highlights and strokes"], "light": ["Light tones", "Portrait light tones and unlit nitrous"], "text": ["Numbers", "Speed, gear and labels"], "accent": ["Accent", "Portrait accent, gear field and needle tip"], "warn": ["Red zone", "High rpm, shift lamp and slower lap"], "glow": ["Glow", "Portrait highlights, needle and frames"], "nitro": ["Nitrous", "Nitrous, portrait details and indicators"]},"Blue-haired anime warrior with an ocean dragon and silver scale.",{back:'Backdrop',ring:'Accent',red:'Red zone',glow:'Glow',on:'Nitrous'});
 CFGS.yugimuto=anime('Yugi Muto',{},'Yugi Muto with the Millennium Puzzle',{gold:'Gold',magenta:'Magenta',jacket:'Jacket',shine:'Highlights'});
+CFGS.lcdcluster=anime('LCD Cluster',{},'Green LCD dashboard',{lcd:'LCD background',ink:'Housing',edge:'Bezel',off:'Unlit',amber:'Amber',green:'Green'});CFGS.lcdcluster.partName={...CFGS.lcdcluster.partName,dial:['LCD','Screen background'],rim:['Housing','Outer case'],rpmbar:['RPM bar','Segmented rev arc']};
+CFGS.lcdcluster.widgets=[...CFGS.lcdcluster.widgets,{key:'clock',name:'Clock',parts:['clock']}];CFGS.lcdcluster.partName.clock=['Clock','Local time, HH:MM:SS'];CFGS.lcdcluster.movable={...CFGS.lcdcluster.movable,clock:'Clock'};
+CFGS.lcdcluster.widgets.push({key:'customtext',name:'Custom text',parts:['customtext']});CFGS.lcdcluster.partName.customtext=['Custom text','Your own text on the housing'];CFGS.lcdcluster.movable.customtext='Custom text';
+
+
 // gauges redrawn from the Need for Speed series
 CFGS.mostwanted05={...CFGS.prismglitch,name:'Most Wanted (2005)',widgets:CFGS.prismglitch.widgets.map(w=>w.key==='main'?{...w,name:'Most Wanted (2005)'}:w),
   role:{base:['Rev band','Band behind the rev marks'],dark:['Dark','LCD digits, dial, outlines'],line:['Lines','Rings and marks'],light:['Hub','Middle of the needle'],text:['Numbers','Scale, unit, Best lap'],accent:['Orange','LCD fields and outer arc'],warn:['Red zone','High rpm, slower lap'],glow:['Needle','Rev and boost needle'],nitro:['Green','Nitrous, faster lap']},
@@ -424,6 +429,7 @@ function design(){let d=R.newDesign(SET,S.theme);
  // new pieces take the size their widget has now
  for(const [k,list] of Object.entries(fresh))if(S.scales[k]!==100)scaleWidget(k,S.scales[k]/100,list);
  for(const {n} of R.flat(d.tree))applyVisibility(n);
+ if(SET==='lcdcluster')d.settings.customText=S.customText??'LCD CLUSTER';
  S.fresh=false;return d}
 function mount(){hud?.destroy();world.replaceChildren();const root=document.createElement('div');root.style.cssText='position:absolute;inset:0';world.appendChild(root);
  S.d=design();fontCss();hud=R.createHud(root,S.d,{preview:true});hud.setInfo(INFO);hud.place(1,[0,0],1920);hud.update(carAt({...defaultSim(),playing:true},0));eyeCss?.();renderStrip();fit(true);requestAnimationFrame(()=>fit(true))}
@@ -465,7 +471,7 @@ const pages={
   <ul class="roles">${ROLES_ON.map(k=>`<li><span class="n">${ROLE[k][0]}<small>${ROLE[k][1]}</small></span><label>${S.d.palette[k]}<input type="color" data-k="${k}" value="${S.d.palette[k]}" aria-label="${ROLE[k][0]}"></label></li>`).join('')}</ul>
   <p class="fnote">Click any part of the gauge to change its own colours${SET==='prismglitch'?' (hair, skin, each streak colour, metal …)':SET==='sakurasamurai'?' (hair, skin, clothes, eyes, metal …)':''}.</p>`,
  CHARACTER:()=>`<div class="sub">Character</div><div class="motifs">${themes.map(id=>`<button data-m="${id}" aria-pressed="${id==S.theme}"><span class="thumb" data-thumb="${id}"></span><span>${id==='trollface'?'Trollface':NAMES[id]||id}</span></button>`).join('')}</div>`,
- FONT:()=>fontPage(),
+ FONT:()=>fontPage()+(SET==='lcdcluster'?`<div class="sub">Custom text</div><input data-customtext aria-label="Custom text" maxlength="32" value="${(S.customText??'LCD CLUSTER').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}" style="width:100%;padding:10px;background:#171717;color:#fff;border:1px solid #555"><p class="fnote">Idea by awesomeBunny69</p>`:''),
  LAYOUT:()=>layoutPage(),
  'SIZE':()=>sizePage()};
 // size in game: one slider for everything, then one per widget that is switched on
@@ -491,6 +497,7 @@ $('dots').onclick=e=>{const b=e.target.closest('[data-s]');if(b){S.step=+b.datas
 $('page').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.l){S.pal=b.dataset.l;S.own=null;mount()}if(b.dataset.m){S.theme=b.dataset.m;mount()}if(b.matches('[data-pcfonts]')){pcFonts();return}if(b.dataset.fstep){stepFont(+b.dataset.fstep);return}if(b.matches('[data-ownpick]')){$('page').querySelector('[data-ownfile]').click();return}if(b.dataset.tx)S.tx=b.dataset.tx;render()};
 $('page').oninput=e=>{const t=e.target;
+ if(t.matches('[data-customtext]')){S.customText=t.value.slice(0,32);S.d.settings.customText=S.customText;redraw();return}
  if(t.dataset.k){S.own={...S.own,[t.dataset.k]:t.value};S.d.palette={...S.d.palette,[t.dataset.k]:t.value};redraw();t.parentNode.firstChild.textContent=t.value;
   $('page').querySelectorAll('.look').forEach(l=>l.setAttribute('aria-pressed',false));{const o=$('page').querySelector('.sub output');if(o)o.textContent='Custom'}}
  if(t.dataset.r){if(t.dataset.r=='fs')S.T[S.tx].s=+t.value;else S[t.dataset.r]=+t.value;t.style.setProperty('--v',t.value);t.previousElementSibling.querySelector('output').textContent=t.value+' %';t.dataset.r=='sz'?fit():redraw()}

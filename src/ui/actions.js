@@ -13,7 +13,7 @@ export const labelsOf = (t) => ({
   good: t('color.good'), perfect: t('color.perfect'), over: t('color.over'),
   roles: Object.fromEntries(R().ROLES.map((r) => [r, t(`role.${r}`)])),
   presets: new Proxy({}, { get: (_, id) => (typeof id === 'string' ? t(`pal.${id}`) : undefined) }),
-  parts: { delta: t('el.delta'), shift: t('el.shift'), shiftleft: t('el.shiftleft'), boost: t('el.boost'), nitrous: t('el.nitrous'), lamps: t('el.lamps') },
+  parts: { customtext: t('el.customtext'), clock: t('el.clock'), delta: t('el.delta'), shift: t('el.shift'), shiftleft: t('el.shiftleft'), boost: t('el.boost'), nitrous: t('el.nitrous'), lamps: t('el.lamps') },
 });
 export const widgetText = (design, t) => widgetHtml(design, SOURCES, labelsOf(t));
 export function downloadWidget(design, t) {

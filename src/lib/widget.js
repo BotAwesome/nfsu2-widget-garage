@@ -27,7 +27,7 @@ export const EN = {
   roles: {}, presets: {}, parts: {},
 };
 // parts that can be switched on and off in the game, by the name of their part in the set
-const EXTRAS = { delta: ['delta'], shift: ['shift'], shiftleft: ['shiftleft'], boost: ['boost'], nitrous: ['nitrous', 'nosbar'], lamps: ['lamps'] };
+const EXTRAS = { customtext: ['customtext'], clock: ['clock'], delta: ['delta'], shift: ['shift'], shiftleft: ['shiftleft'], boost: ['boost'], nitrous: ['nitrous', 'nosbar'], lamps: ['lamps'] };
 const hex6 = (c) => { c = String(c || '').toLowerCase(); return /^#[0-9a-f]{6}$/.test(c) ? c : /^#[0-9a-f]{3}$/.test(c) ? `#${[...c.slice(1)].map((x) => x + x).join('')}` : '#ffffff'; };
 
 /** The settings the widget offers in the game (F9 > Settings > Widgets) and what the widget needs to apply them. */
@@ -41,6 +41,7 @@ export function widgetSettings(design, L = EN) {
   out.push({ key: 'units', label: lbl(L.units), type: 'select', default: design.settings.units, group: L.groupGeneral,
     options: [{ value: 'auto', label: lbl(L.unitAuto) }, { value: 'kmh', label: 'km/h' }, { value: 'mph', label: 'mph' }] });
   out.push({ key: 'scale', label: lbl(L.size), type: 'number', min: 50, max: 200, step: 5, default: 100, unit: '%', group: L.groupGeneral });
+  if(nodes.some(n=>nameOf(n)==='customtext'))out.push({key:'customText',label:'Custom text',type:'text',maxLength:32,default:String(design.settings.customText??'LCD CLUSTER').slice(0,32),group:L.groupGeneral});
   // colour presets of the tacho, each as its palette and the colours that follow no role
   const presets = Object.keys(set.palettes || {});
   const pre = Object.fromEntries(presets.map((id) => [id, { palette: themePalette(design.base, design.theme, id), parts: set.palettes[id].parts || {} }]));
@@ -84,7 +85,7 @@ export function widgetHtml(design, sources, labels = {}) {
   const runtime = [sources.core, ...sets.map((id) => sources.sets[id])].join('\n');
   // Artwork credits of the tachos used (e.g. an illustration a set is drawn after) travel with the widget.
   const credits = sets.map((id) => globalThis.WidgetGarageRuntime?.SETS[id]?.credit).filter(Boolean)
-    .map((c) => `${c.role === 'illustration' ? 'Illustration' : 'Artwork'}: ${c.name} (${c.work}) ${c.url}`);
+    .map((c) => `${c.role === 'idea' ? 'Idea' : c.role === 'illustration' ? 'Illustration' : 'Artwork'}: ${c.name} (${c.work}) ${c.url}`);
   const L = { ...EN, ...labels };
   const S = widgetSettings(design, L);
   const manifest = {
@@ -157,7 +158,7 @@ ${runtime.replace(/<\/script/gi, '<\\/script')}
       if (['shift', 'shiftleft'].includes(nameOf(n))) for (const z of ['good', 'perfect', 'over']) if (cfg['z_' + z]) n.colors = { ...n.colors, [z]: cfg['z_' + z] };
       for (const [key, names] of Object.entries(EXTRAS)) if (names.includes(nameOf(n)) && cfg['show_' + key] !== undefined) n.visible = !!cfg['show_' + key];
     }
-    d.settings = { ...d.settings, units: cfg.units || d.settings.units };
+    d.settings = { ...d.settings, units: cfg.units || d.settings.units, ...(cfg.customText!==undefined?{customText:String(cfg.customText).slice(0,32)}:{}) };
     for (const k of ['shiftGood', 'shiftPerfect', 'shiftOver']) if (cfg[k] !== undefined) d.settings[k] = cfg[k];
     return R.cleanDesign(d);
   }

@@ -1,2 +1,2 @@
 // Release 1: only the NFSU 2 redraws and the anime tachos (vite build --mode release swaps this in for boot-sets.js).
-import.meta.glob('./runtime/sets/{kitty,smoke,flames,tribal,wedge,outline,bronze,propeller,arc,carbon,sparkle,haze,ring,starlight,ember,oem,pro,yugimuto,sakurasamurai,cyberpulse,mechastrike,kitsunespirit,thunderspirit,lunastar,ravenblade,tougeracer,oceandragon,prismglitch}.js', { eager: true });
+import.meta.glob('./runtime/sets/{lcdcluster,kitty,smoke,flames,tribal,wedge,outline,bronze,propeller,arc,carbon,sparkle,haze,ring,starlight,ember,oem,pro,yugimuto,sakurasamurai,cyberpulse,mechastrike,kitsunespirit,thunderspirit,lunastar,ravenblade,tougeracer,oceandragon,prismglitch}.js', { eager: true });

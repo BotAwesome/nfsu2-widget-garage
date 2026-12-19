@@ -8,6 +8,7 @@ export const R = globalThis.WidgetGarageRuntime;
 export const GROUPS = { character: 'Character gauges', nfs: 'Need for Speed series', hud: 'Heads-up displays' };
 export const LOOKS = { calm: 'Calm', bold: 'Bold', wide: 'Wide', drag: 'Made for drag' };
 export const GAUGES = [
+  { set: 'lcdcluster', name: 'LCD Cluster', group: 'hud', look: 'bold', text: 'Green monochrome LCD dashboard with a segmented rev arc and shoulder shift lights.' },
   { set: 'kitty', name: 'Kitty', group: 'character', look: 'bold', text: 'The cat gauge: costumes, a paw for boost, paw prints as nitrous.' },
   { set: 'prismglitch', name: 'Möbius', group: 'character', look: 'bold', text: 'An anime portrait with a star eye inside a neon ring.' },
   { set: 'yugimuto', name: 'Yugi Muto', group: 'character', look: 'bold', text: 'Yugi Muto fan art with the Millennium Puzzle.' },

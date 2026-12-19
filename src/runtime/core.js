@@ -14,7 +14,7 @@
   // A palette for a project that starts without a tacho.
   const BLANK_PALETTE = { base: '#9aa0a8', dark: '#08090a', line: '#111316', light: '#ffffff', text: '#eeeeee', accent: '#ff7a1a', warn: '#e0261a', glow: '#ff3b26', nitro: '#3cb4ff' };
   // Kinds that can be swapped between tachos (every part of a kind goes and comes together).
-  const KINDS = ['speed', 'gear', 'rpm', 'nitrous', 'boost', 'delta', 'shift', 'lamps'];
+  const KINDS = ['speed', 'gear', 'rpm', 'nitrous', 'boost', 'delta', 'shift', 'lamps', 'clock', 'customtext'];
   const SHOW = ['always', 'race', 'roam', 'drag'];
   const ANCHORS = ['auto', 'l', 'c', 'r'];
   const COLOR = /^#[0-9a-f]{6}$/i;
@@ -480,7 +480,7 @@
       settings: { units: ['auto', 'kmh', 'mph'].includes(s.units) ? s.units : 'auto', shiftPct: clamp(+s.shiftPct || 96, 80, 100),
         nosPct: s.nosPct !== false, hotkey: /^[A-Z]$/.test(s.hotkey) ? s.hotkey : 'K',
         ...(() => { const [g, p, o] = zonesOf(s); return { shiftGood: Math.round(g * 100), shiftPerfect: Math.round(p * 100), shiftOver: Math.round(o * 100) }; })(),
-        showHidden: !!s.showHidden },
+        showHidden: !!s.showHidden, ...(s.customText!==undefined?{customText:String(s.customText).slice(0,32)}:{}) },
       ...(Object.keys(fonts).length ? { fonts } : {}),
       tree,
     };
