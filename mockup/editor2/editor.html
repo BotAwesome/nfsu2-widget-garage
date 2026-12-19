@@ -734,12 +734,30 @@ const SNAP=7,BODY=['dial','rim','face','panel','frame','scale','ring'];
 const guides=['v','h'].map(c=>{const d=document.createElement('div');d.className='guide '+c;stage.appendChild(d);return d});
 const hideGuides=()=>guides.forEach(g=>{g.style.display='none'});
 const midOf=r=>[(r.x0+r.x1)/2,(r.y0+r.y1)/2];
+// the true middle of a bar, dial or field: its biggest shape counts, not the marker, icon or label beside it.
+// Bars made of several pieces count as one; parts that are only digits keep the middle of everything.
+// a long arc (100 degrees or more): its middle is the middle of the circle, not of the box around it.
+// The runtime writes an arc as pieces of one radius, one after the other.
+function roundOf(s){const d=s.e.getAttribute('d')||'',n='[ ,]*(-?[\\d.]+)',m=d.match(new RegExp('^M'+n+n+'((?:A'+n+n+n+n+n+n+n+')+)'));if(!m)return s;
+ let x=+m[1],y=+m[2],c=null,sum=0,R=0;for(const a of m[3].split('A').slice(1)){const [r,,,big,cw,x2,y2]=a.trim().split(/[ ,]+/).map(Number),q=Math.hypot(x2-x,y2-y)/2;if(!q||q>r*1.001||(R&&r!==R))break;
+  if(!c){R=r;const h=Math.sqrt(Math.max(0,r*r-q*q))*(big===cw?-1:1);c=[(x+x2)/2-(y2-y)/2/q*h,(y+y2)/2+(x2-x)/2/q*h]}
+  const t=2*Math.asin(Math.min(1,q/r));sum+=big?Math.PI*2-t:t;x=x2;y=y2}
+ const b=s.e.getBBox();if(!c||sum<1.745||R<Math.max(b.width,b.height)*.4)return s;
+ const p=new DOMPoint(...c).matrixTransform(s.e.getScreenCTM()),w=R*(s.x1-s.x0)/b.width;return {x0:p.x-w,y0:p.y-w,x1:p.x+w,y1:p.y+w}}
+const FIELDS=['shift','shiftleft','nitrous','boost','delta',...BODY];
+function coreOf(els){const all=rectOf(els),k=els.length===1&&els[0].matches('svg[data-id]')?nodeOf(els[0])?.part?.split('/')[1]:null;if(!FIELDS.includes(k))return all;
+ const sh=[];for(const e of els[0].querySelectorAll('path,circle,ellipse,rect,polygon')){if(e.closest('defs,clipPath,mask'))continue;const r=e.getBoundingClientRect(),a=r.width*r.height;if(a)sh.push({e,a,x0:r.left,y0:r.top,x1:r.right,y1:r.bottom})}
+ if(!sh.length)return all;const big=sh.reduce((m,s)=>s.a>m.a?s:m),W=all.x1-all.x0,H=all.y1-all.y0;
+ const fits=c=>(W>=H?(c.x1-c.x0)/W:(c.y1-c.y0)/H)>=.65&&(k!=='delta'||(c.x1-c.x0)*(c.y1-c.y0)>=W*H*.3);
+ if(fits(big))return roundOf(big);
+ if(k==='delta'||(!k.startsWith('shift')&&big.e.tagName!=='rect'))return all;
+ const m=sh.filter(s=>s.a>=big.a*.5),u={x0:Math.min(...m.map(s=>s.x0)),y0:Math.min(...m.map(s=>s.y0)),x1:Math.max(...m.map(s=>s.x1)),y1:Math.max(...m.map(s=>s.y1))};return fits(u)?u:all}
 // all middles a piece can snap to, read once when the drag starts; lines and picture come first and win unless another middle is 3 px closer
 function snapSpots(own){const w=world.getBoundingClientRect(),pic={x0:w.left,y0:w.top,x1:w.right,y1:w.bottom,first:true},out=[pic];
  if(helpers.mid&&own){const x=w.left+lines[0]*window.K,y=w.top+lines[1]*window.K;out.unshift({...pic,x0:x,x1:x,axis:0},{...pic,y0:y,y1:y,axis:1})}
  for(const svg of world.querySelectorAll('svg[data-id]')){const k=nodeOf(svg)?.part?.split('/')[1];
   if(!k||own?.some(e=>e===svg||svg.contains(e))||!(MOVABLE.includes(k)||BODY.includes(k))||!svg.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;
-  const r=rectOf([svg]);if(r.x1>r.x0&&r.y1>r.y0)out.push(r)}
+  const r=coreOf([svg]);if(r.x1>r.x0&&r.y1>r.y0)out.push(r)}
  return out}
 // corrects the way moved and shows a line for every middle that is hit
 function snapMove(d,dx,dy){const m=midOf(d.r0),way=[dx,dy],sr=stage.getBoundingClientRect();
@@ -752,7 +770,7 @@ function canMove(svg,x,y){const n=nodeOf(svg);if(!n)return false;return MOVABLE.
 stage.addEventListener('pointerdown',e=>{const svg=partAt(e.clientX,e.clientY);if(!svg||!canMove(svg,e.clientX,e.clientY))return;
  // select what is under the pointer, then move it
  dragged=false;stage.dispatchEvent(new MouseEvent('click',{clientX:e.clientX,clientY:e.clientY,bubbles:true}));const t=target();if(!t)return;t.start();
- drag={t,x:e.clientX,y:e.clientY,r0:rectOf(t.els),spots:snapSpots(t.els),hit:[]};dragged=false;e.preventDefault();stage.classList.add('dragging');try{stage.setPointerCapture(e.pointerId)}catch{}});
+ drag={t,x:e.clientX,y:e.clientY,r0:coreOf(t.els),spots:snapSpots(t.els),hit:[]};dragged=false;e.preventDefault();stage.classList.add('dragging');try{stage.setPointerCapture(e.pointerId)}catch{}});
 stage.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!dragged&&Math.hypot(dx,dy)<4)return;dragged=true;if(e.altKey||!helpers.snap){hideGuides();drag.t.move(dx,dy)}else drag.t.move(...snapMove(drag,dx,dy));placeBox()});
 // the guide lines: a movable piece under the pointer goes first; a line snaps to the same middles
 [...mids.children].forEach((el,a)=>{let mv=null;
