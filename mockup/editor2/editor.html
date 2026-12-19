@@ -466,11 +466,11 @@ const pals=Object.keys(set.palettes), themes=Object.keys(set.themes);
 const swatch=id=>{const p=applyPalette(R.newDesign(SET,S.theme),id).palette;return `--c:${p.glow};background:${p.base}`};
 const pages={
  COLOUR:()=>`<div class="sub">Presets<output>${S.own?'Custom':NAMES[S.pal]||S.pal}</output></div>
-  <div class="looks">${pals.map(id=>`<button class="look" data-l="${id}" aria-pressed="${!S.own&&id==S.pal}"><span class="face" style="${swatch(id)}"></span>${id==='trollface'?'Trollface':NAMES[id]||id}</button>`).join('')}</div>
+  <div class="looks">${pals.map(id=>`<button class="look" data-l="${id}" aria-pressed="${!S.own&&id==S.pal}"><span class="face" style="${swatch(id)}"></span>${id==='shocked'?'Shocked':id==='trollface'?'Trollface':NAMES[id]||id}</button>`).join('')}</div>
   <div class="sub">Single colours</div>
   <ul class="roles">${ROLES_ON.map(k=>`<li><span class="n">${ROLE[k][0]}<small>${ROLE[k][1]}</small></span><label>${S.d.palette[k]}<input type="color" data-k="${k}" value="${S.d.palette[k]}" aria-label="${ROLE[k][0]}"></label></li>`).join('')}</ul>
   <p class="fnote">Click any part of the gauge to change its own colours${SET==='prismglitch'?' (hair, skin, each streak colour, metal …)':SET==='sakurasamurai'?' (hair, skin, clothes, eyes, metal …)':''}.</p>`,
- CHARACTER:()=>`<div class="sub">Character</div><div class="motifs">${themes.map(id=>`<button data-m="${id}" aria-pressed="${id==S.theme}"><span class="thumb" data-thumb="${id}"></span><span>${id==='trollface'?'Trollface':NAMES[id]||id}</span></button>`).join('')}</div>`,
+ CHARACTER:()=>`<div class="sub">Character</div><div class="motifs">${themes.map(id=>`<button data-m="${id}" aria-pressed="${id==S.theme}"><span class="thumb" data-thumb="${id}"></span><span>${id==='shocked'?'Shocked':id==='trollface'?'Trollface':NAMES[id]||id}</span></button>`).join('')}</div>`,
  FONT:()=>fontPage()+(SET==='lcdcluster'?`<div class="sub">Custom text</div><input data-customtext aria-label="Custom text" maxlength="32" value="${(S.customText??'LCD CLUSTER').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}" style="width:100%;padding:10px;background:#171717;color:#fff;border:1px solid #555"><p class="fnote">Idea by awesomeBunny69</p>`:''),
  LAYOUT:()=>layoutPage(),
  'SIZE':()=>sizePage()};

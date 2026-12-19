@@ -2,7 +2,7 @@ import sakura from "./sakurasamurai.mjs";
 const roles={"back": "base", "outline": "dark", "skin": "light", "hair": "dark", "magenta": "accent", "gold": "nitro", "jacket": "base", "shine": "line", "eyes": "glow"};
 const base={"base": "#240b28", "dark": "#11111b", "line": "#fff3cf", "light": "#edb282", "text": "#fff8e4", "accent": "#a62968", "warn": "#ef465a", "glow": "#c5a3e6", "nitro": "#e5bf61"};
 export default {
-  variants: {trollface: "yugimuto-trollface.svg"},
+  variants: {trollface: "yugimuto-trollface.svg", shocked: "yugimuto-shocked.svg"},
   "id": "yugimuto",
   "name": "Yugi Muto",
   "order": 61,
