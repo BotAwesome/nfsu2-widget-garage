@@ -7,8 +7,9 @@
     "dev": "vite --port 8766 --strictPort",
     "build": "vite build",
     "build:release": "vite build --mode release",
-    "deploy": "npm test && npm run build:release && node tools/deploy.mjs",
-    "test": "node --test test/*.test.js"
+    "deploy": "npm test && npm run build:site && node tools/deploy.mjs",
+    "test": "node --test test/*.test.js",
+    "build:site": "node tools/build-site.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

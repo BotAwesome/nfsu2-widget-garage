@@ -121,7 +121,9 @@
   const centre = (p, v, str, n, cx, y, s, step, col) => {
     const adv = (ch) => (ch === '.' ? step * 0.42 : step);
     const w = [...str].reduce((a, ch) => a + adv(ch), 0) - (step - 120 * s);
-    let x = cx - w / 2;
+    // Centre from the visible sign to the last digit, including the narrow 1.
+    const inset = (24 + (str.endsWith('1') ? 64 : 113) - 120) * s / 2;
+    let x = cx - w / 2 - inset;
     for (let i = 0; i < n; i++) {
       const ch = str[i] ?? ' ';
       attr(v, `g${i}`, p[`g${i}`], 'd', G[ch] || '');
@@ -138,7 +140,7 @@
     update(p, c, v) {
       if (c.delta == null) return;
       const d = clamp(c.delta, -99.99, 99.99), str = (d < 0 ? '-' : '+') + Math.abs(d).toFixed(2);
-      centre(p, v, str, 6, 1000, -54, 0.72, 96, d <= 0 ? 'var(--fast)' : 'var(--slow)');
+      centre(p, v, str, 6, 1000, -54, 0.68, 89, d <= 0 ? 'var(--fast)' : 'var(--slow)');
     },
     when: (c) => c.delta != null });
 

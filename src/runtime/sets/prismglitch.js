@@ -3092,8 +3092,8 @@
     delta:part({kind:'delta',box:[-46,36,156,66],minText:10,colors:{ink:C.ink,glow:C.glow,ring:C.ring,text:C.text,fast:[null,'#3dffa0'],slow:['warn','#ff3852']},
       svg:()=>`<path d="M-24 38H108L88 100H-44Z" fill="var(--ink)" stroke="var(--glow)" stroke-width="1.35"/>
       <path d="M-24 38H60L57 42H-25Z" fill="var(--ring)"/>
-      <text x="-14" y="56" fill="var(--text)" font-size="10" ${FONT} letter-spacing="1.5">BEST LAP</text>
-      <text data-p="t" x="84" y="91" text-anchor="end" fill="var(--fast)" font-size="30" ${FONT}>-0.00</text>`,
+      <text x="31" y="55" text-anchor="middle" fill="var(--text)" font-size="10" ${FONT} letter-spacing="1.5">BEST LAP</text>
+      <text data-p="t" x="30" y="90" text-anchor="middle" fill="var(--fast)" font-size="25" ${FONT}>-0.00</text>`,
       update(p,c,v){if(c.delta===null)return;
         text(v,'t',p.t,`${c.delta<0?'−':'+'}${Math.abs(c.delta).toFixed(2)}`);
         attr(v,'t',p.t,'fill',c.delta<=0?'var(--fast)':'var(--slow)');},

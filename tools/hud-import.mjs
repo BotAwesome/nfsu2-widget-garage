@@ -131,7 +131,8 @@ for (const dir of sets) {
   const H = read(path.join(SRC, dir, hudFile));
   if (H.vb[2] !== 1200) note(name, `HUD viewBox ist ${H.vb.join(' ')}, erwartet Breite 1200`);
   const colors = Object.fromEntries(Object.entries(H.style).map(([c, v]) => [keyOf(c), v]));
-  const spec = { id, name: `${name} HUD`, order: order++, h: H.vb[3], colors, parts: {} };
+  const displayName = { hudclean: "Claw", hudapexv2: "Arch", huddragv2: "Arrow", hudprism: "Circuit", hudribbon: "Ramp" }[id] || name;
+  const spec = { id, name: `${displayName} HUD`, order: order++, h: H.vb[3], colors, parts: {} };
   for (const g of H.root.kids) {
     if (g.tag !== 'g' || !g.attrs.id) { if (g.tag !== 'style') note(name, `Element außerhalb der Teile (${g.tag})`); continue; }
     const pid = g.attrs.id;

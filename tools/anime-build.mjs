@@ -29,7 +29,7 @@ for (const id of ids) {
   const S = (await import(new URL(`${id}.mjs`, DIR))).default, p = S.palette;
   const face = Object.fromEntries(Object.entries(S.face).map(([k, [role, col]]) => [k, [role, col || p[role]]]));
   const rules = new Map();
-  const art = [...readFileSync(new URL(`${id}.svg`, DIR), 'utf8').matchAll(/<path class="(\w+)" fill="(#\w{6})" d="([^"]*)"\/>/g)].map(([, key, hex, d]) => {
+  const art = S.rawArt ? [readFileSync(new URL(`${id}.svg`, DIR), 'utf8').replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '')] : [...readFileSync(new URL(`${id}.svg`, DIR), 'utf8').matchAll(/<path class="(\w+)" fill="(#\w{6})" d="([^"]*)"\/>/g)].map(([, key, hex, d]) => {
     if (!face[key]) throw Error(`${id}: the portrait uses the unknown colour ${key}`);
     if (hex === face[key][1]) return `<path d="${d}" fill="var(--${key})"/>`;
     const k = `${key}|${hex}`;
@@ -40,7 +40,22 @@ for (const id of ids) {
   for (const k of Object.keys(C)) C[k][1] ??= p[C[k][0]];
   const css = [...rules.values()].map(([c, r]) => `.${c}{fill:${r}}`).join('');
   const put = { COLORS: C, FACE: { ...face, band: ['dark', p.dark], groove: ['line', p.line] }, LETTER: [S.letter, p[S.letter]], NAME: S.name, ORDER: S.order, BAND: S.band ?? 0.63, PALETTES: S.palettes };
-  const body = frame.replace(/__(BARFRAME|BARFILL|ART_AT)__/g, (_, k) => ({ BARFRAME: S.barFrame, BARFILL: S.barFill, ART_AT: S.artAt })[k]).replace(/__([A-Z]+)__/g, (_, k) => (k === 'BAND' ? put[k] : JSON.stringify(put[k])));
+  let body = frame.replace(/__(BARFRAME|BARFILL|ART_AT)__/g, (_, k) => ({ BARFRAME: S.barFrame, BARFILL: S.barFill, ART_AT: S.artAt })[k]).replace(/__([A-Z]+)__/g, (_, k) => (k === 'BAND' ? put[k] : JSON.stringify(put[k])));
+  if (S.rawArt) body = body.replace('box:[319,129,81,44]', 'box:[319,123,81,55]').replace('box:[302,188,39,29]', 'box:[302,183,39,38]');
+  if (S.variants) {
+    const variants = Object.entries(S.variants).map(([theme, file]) => {
+      const svg = readFileSync(new URL(file, DIR), 'utf8').replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+      return `<g data-character="${theme}" style="display:none">${svg}</g>`;
+    });
+    art.splice(0, art.length, `<g data-character="original">${art.join('\n')}</g>`, ...variants);
+    body = body.replace('themes:{original:{palette:{}}}', 'themes:' + JSON.stringify(Object.fromEntries(['original', ...Object.keys(S.variants)].map(theme => [theme, {palette:{}}]))));
+    body = body.replace('  R.addSet(', `  parts.face.update=(p,c,v)=>{
+    if(v.cache.character===c.theme)return;
+    v.cache.character=c.theme;
+    for(const g of v.svg.querySelectorAll('[data-character]'))g.style.display=g.dataset.character===c.theme?'':'none';
+  };
+  R.addSet(`);
+  }
   writeFileSync(new URL(`../src/runtime/sets/${id}.js`, import.meta.url), `// ${S.name} | Widget Garage. Written by tools/anime-build.mjs: change tools/anime/${id}.mjs, ${id}.svg or frame.js.txt.
 // DE: ${S.de}
 // EN: ${S.en}

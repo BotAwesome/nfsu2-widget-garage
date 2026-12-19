@@ -10,8 +10,8 @@
 
 [![Open in the browser](https://img.shields.io/badge/open-in%20the%20browser-ff7a1a)](https://botawesome.github.io/nfsu2-widget-garage/)
 [![License: Unlicense](https://img.shields.io/badge/license-Unlicense-1a1c19)](LICENSE)
-![One HTML file](https://img.shields.io/badge/offline-one%20HTML%20file-2b2b2b)
-![8 languages](https://img.shields.io/badge/languages-8-2b2b2b)
+![Customisable](https://img.shields.io/badge/HUD-customisable-2b2b2b)
+
 
 [**Open the tool**](https://botawesome.github.io/nfsu2-widget-garage/) ·
 [Into the game](#into-the-game) ·
@@ -25,7 +25,7 @@ Sister tools: [Design Garage](https://github.com/BotAwesome/nfsu2-design-garage)
 ## What it does
 
 - **A live catalog** of speedometers over a night drive: the NFSU 2 gauge packs (redrawn) and anime tachos.
-- **Download right away** or **customize** first: character (for example Kitty's costumes) and one of six colour presets,
+- **Download right away** or **customize** first: character (for example Kitty's costumes) and one of eight colour presets,
   or your own colours, corner and size, swap single gauges between tachos.
 - **One widget file** (`.html`) with only the tacho you use.
 

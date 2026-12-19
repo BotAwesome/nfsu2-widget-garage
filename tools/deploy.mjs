@@ -1,7 +1,7 @@
 // Publishes the release build (dist/index.html and the background pictures) to the gh-pages branch, which GitHub
 // Pages serves. usage: npm run deploy   (tests, builds release 1, then pushes; history of the branch is kept)
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,7 +22,7 @@ try {
     git(work, 'init', '--quiet', '--initial-branch', BRANCH);
     git(work, 'remote', 'add', 'origin', remote);
   }
-  for (const file of ['index.html', 'bg.webp', 'bg-small.webp']) copyFileSync(join(root, 'dist', file), join(work, file));
+  cpSync(join(root, 'dist'), work, { recursive: true });
   writeFileSync(join(work, '.nojekyll'), '');
   git(work, 'add', '--all');
   if (!git(work, 'status', '--porcelain')) {

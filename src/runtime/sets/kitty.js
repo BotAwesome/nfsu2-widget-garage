@@ -117,10 +117,10 @@
         <path d="M398 136 Q430 128 455 131 Q462 134 458 148 Q446 176 424 198 Z" fill="url(#kt-ear)"/>
         <path d="M150 57 C232 62 302 96 350 148 C385 190 405 240 410 300 C414 345 405 385 388 412 C350 445 280 462 190 466 L0 440 L0 40 Z" fill="var(--fur)"/>
         <path d="M150 57 C232 62 302 96 350 148 C385 190 405 240 410 300 C414 345 405 385 388 412 C350 445 280 462 190 466 C150 467 110 462 60 448" fill="none" stroke="var(--lines)" stroke-width="13"/>
-        <path d="M103 100 Q124 104 135 125 Q118 112 103 100 Z" fill="var(--lines)" stroke="var(--lines)" stroke-width="5"/>
-        <path d="M285 177 Q328 167 341 207 Q322 182 285 177 Z" fill="var(--lines)" stroke="var(--lines)" stroke-width="5"/>
-        <ellipse cx="88" cy="221" rx="28" ry="32" fill="var(--eye)"/><ellipse cx="98" cy="214" rx="12" ry="14" fill="var(--shine)"/>
-        <ellipse cx="272" cy="280" rx="27" ry="32" fill="var(--eye)"/><ellipse cx="267" cy="265" rx="12" ry="15" fill="var(--shine)"/>
+        <path data-detail="browL" d="M103 100 Q124 104 135 125 Q118 112 103 100 Z" fill="var(--lines)" stroke="var(--lines)" stroke-width="5"/>
+        <path data-detail="browR" d="M285 177 Q328 167 341 207 Q322 182 285 177 Z" fill="var(--lines)" stroke="var(--lines)" stroke-width="5"/>
+        <ellipse data-detail="eyeL" cx="88" cy="221" rx="28" ry="32" fill="var(--eye)"/><ellipse data-detail="eyeL" cx="98" cy="214" rx="12" ry="14" fill="var(--shine)"/>
+        <ellipse data-detail="eyeR" cx="272" cy="280" rx="27" ry="32" fill="var(--eye)"/><ellipse data-detail="eyeR" cx="267" cy="265" rx="12" ry="15" fill="var(--shine)"/>
         <path d="M360 328 Q420 332 463 380 M343 359 Q398 378 428 437 M316 386 Q352 422 366 477" fill="none" stroke="var(--lines)" stroke-width="11"/>
         <circle cx="131" cy="470" r="11" fill="none" stroke="var(--lines)" stroke-width="7"/><circle cx="167" cy="475" r="12" fill="none" stroke="var(--lines)" stroke-width="7"/>
         </g><circle cx="254" cy="254" r="255" fill="url(#kt-vignette)"/></g>`,
@@ -251,8 +251,8 @@
       colors: { bubble: ['dark', '#0b0d0b'], line: ['light', '#ffffff'], fast: [null, '#6fe07a'], slow: [null, '#e23b2e'] },
       svg: () => `<rect x="-590" y="50" width="290" height="130" rx="65" fill="var(--bubble)" stroke="var(--line)" stroke-width="14"/>
         <path d="M-304 96 L-276 115 L-304 134 Z" fill="var(--line)"/>
-        <text data-p="lbl" x="-445" y="94" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" fill="#c9ccd1">BEST LAP</text>
-        <text data-p="t" x="-445" y="158" text-anchor="middle" font-family="Arial, sans-serif" font-style="italic" font-weight="700" font-size="62" fill="var(--fast)">-0.00</text>`,
+        <text data-p="lbl" x="-445" y="91" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" fill="#c9ccd1">BEST LAP</text>
+        <text data-p="t" x="-448" y="158" text-anchor="middle" font-family="Arial, sans-serif" font-style="italic" font-weight="700" font-size="62" fill="var(--fast)">-0.00</text>`,
       update(p, c, v) {
         if (c.delta === null) return;
         text(v, 't', p.t, `${c.delta < 0 ? '−' : '+'}${Math.abs(c.delta).toFixed(2)}`);

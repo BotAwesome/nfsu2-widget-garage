@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Widget Garage – Editor concept</title>
+<style>
+:root{--accent:#ff7a1a;--ink:#f2efe9;--mute:#9a958c;--line:#ffffff1f;--bg:#0e0d0c;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Segoe UI Variable","Segoe UI",system-ui;height:100vh;display:grid;grid-template:56px 1fr 132px/1fr 380px;overflow:hidden}
+header{grid-column:1/-1;display:flex;align-items:center;gap:20px;padding:0 24px;border-bottom:1px solid var(--line)}
+.logo{font:700 17px Bahnschrift,sans-serif;letter-spacing:.14em;color:inherit;text-decoration:none}.logo b{color:var(--accent)}
+.crumb{color:var(--mute);font-size:14px}.crumb strong{color:var(--ink);font-weight:600}
+header .sp{flex:1}
+.ghost{background:none;border:1px solid var(--line);color:var(--ink);padding:9px 16px;border-radius:999px;font:inherit;cursor:pointer}
+.cta{background:var(--accent);color:#111;border:0;padding:10px 22px;border-radius:999px;font:600 15px "Segoe UI",sans-serif;cursor:pointer}
+.stage{position:relative;background:#050505;overflow:hidden}
+.world{background:url(../../public/bg.webp) 0 0/1920px 1080px}
+.stage::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,transparent 30%,#000a 100%);pointer-events:none}
+
+aside{grid-row:2/4;grid-column:2;border-left:1px solid var(--line);display:grid;grid-template-rows:auto auto 1fr auto;min-height:0}
+/* step header */
+.stephead{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;padding:18px 20px 8px}
+.stephead h2{margin:0;text-align:center;font:700 22px Bahnschrift,sans-serif;letter-spacing:.2em}
+.arrow{all:unset;cursor:pointer;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);font-size:20px}
+.arrow:hover{border-color:#ffffff66}.arrow:disabled{opacity:.25;cursor:default}
+.arrow:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.dots{display:flex;justify-content:center;gap:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.dots button{all:unset;cursor:pointer;font-size:12px;color:var(--mute);padding:4px 2px;border-bottom:2px solid transparent}
+.dots button[aria-current=step]{color:var(--ink);border-color:var(--accent)}
+.page{overflow:auto;padding:20px 24px}
+.foot{display:flex;gap:10px;padding:16px 24px;border-top:1px solid var(--line)}
+.foot button{flex:1}
+.sub{margin:22px 0 12px;font:600 12px Bahnschrift,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);display:flex;justify-content:space-between}
+.sub output{color:var(--ink);letter-spacing:0;text-transform:none;font-size:14px}
+.sub:first-child{margin-top:0}
+
+.looks{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 10px}
+.look{all:unset;cursor:pointer;display:grid;justify-items:center;gap:6px;font-size:12px;color:var(--mute)}
+.look .face{width:58px;height:58px;border-radius:50%;position:relative;box-shadow:inset 0 0 0 1px #fff2}
+.look .face::after{content:"";position:absolute;inset:7px;border-radius:50%;border:3px solid var(--c);border-left-color:transparent;transform:rotate(-45deg)}
+.look[aria-pressed=true]{color:var(--ink)}.look[aria-pressed=true] .face{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.look:focus-visible .face{outline:2px solid var(--ink);outline-offset:6px}
+
+/* direct colour list */
+.roles{list-style:none;margin:0;padding:0}
+.roles li{display:grid;grid-template-columns:1fr auto;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.roles li:last-child{border:0}
+.roles .n{display:grid}.roles .n small{color:var(--mute);font-size:12px}
+.roles label{display:flex;align-items:center;gap:10px;cursor:pointer;font:13px ui-monospace,Consolas,monospace;color:var(--mute)}
+.roles input[type=color]{appearance:none;width:34px;height:34px;border:0;padding:0;background:none;cursor:pointer}
+.roles input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.roles input[type=color]::-webkit-color-swatch{border:2px solid #ffffff40;border-radius:50%}
+.roles input[type=color]::-moz-color-swatch{border:2px solid #ffffff40;border-radius:50%}
+
+.seg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.seg button span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px}
+.page select{width:100%;background:var(--bg,#111);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit}
+.seg button{all:unset;cursor:pointer;text-align:center;padding:16px 0 10px;border-radius:14px;border:1px solid var(--line);display:grid;gap:4px}
+.seg button span:first-child{font-size:34px;font-weight:700}.seg button span:last-child{font-size:12px;color:var(--mute)}
+.seg button[aria-pressed=true]{border-color:var(--ink);background:#ffffff0d}
+.tabs4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border:1px solid var(--line);border-radius:14px}
+.tabs4 button{all:unset;cursor:pointer;text-align:center;padding:8px 0;border-radius:10px;font-size:13px;color:var(--mute)}
+.tabs4 button[aria-pressed=true]{background:#ffffff14;color:var(--ink)}.tabs4 button:focus-visible{outline:2px solid var(--ink)}
+.fnav{display:flex;align-items:center;gap:6px}.fnav output{margin-right:4px}
+.ghost.sm{padding:3px 10px;font-size:13px;letter-spacing:0}
+.fsearch{width:100%;margin:0 0 8px;background:#ffffff0a;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font:inherit}
+.flist{max-height:min(46vh,360px);overflow:auto;border:1px solid var(--line);border-radius:14px;padding:4px;overscroll-behavior:contain;scrollbar-width:thin}
+.flist:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.fgrp{position:sticky;top:-4px;z-index:1;background:var(--bg);padding:8px 10px 4px;font:600 11px Bahnschrift,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.fo{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 12px;border-radius:10px;cursor:pointer;content-visibility:auto;contain-intrinsic-size:auto 46px}
+.fo:hover{background:#ffffff0a}
+.fo[aria-selected=true]{background:#ffffff17;box-shadow:inset 3px 0 0 var(--accent)}
+.fo .pv{font-size:26px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fo .nm{font-size:12px;color:var(--mute);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fo[aria-selected=true] .nm{color:var(--ink)}
+.fnone{color:var(--mute);font-size:13px;padding:10px 12px;margin:0}
+.fadd{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.fnote{color:var(--mute);font-size:12px;margin:8px 0 0}
+.motifs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.motifs button{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:4px}
+.motifs .thumb{position:relative;display:block;height:110px;overflow:hidden;pointer-events:none}.motifs span{font-size:13px}
+.motifs button[aria-pressed=true]{border-color:var(--ink);background:#ffffff0d}
+
+input[type=range]{--t:6px;--th:22px;--min:0;--max:100;--v:50;--p:calc((var(--v) - var(--min))/(var(--max) - var(--min))*100%);appearance:none;width:100%;height:2.5rem;margin:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:var(--t);border-radius:99px;background:linear-gradient(to right,var(--ink) var(--p),#ffffff2a var(--p))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:var(--th);height:var(--th);margin-top:calc((var(--t) - var(--th))/2);border-radius:50%;background:var(--ink);box-shadow:0 2px 8px #000a}
+input[type=range]::-moz-range-track{height:var(--t);border-radius:99px;background:#ffffff2a}
+input[type=range]::-moz-range-progress{height:var(--t);border-radius:99px;background:var(--ink)}
+input[type=range]::-moz-range-thumb{width:var(--th);height:var(--th);border:0;border-radius:50%;background:var(--ink)}
+input[type=range]:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:8px}
+.ends{display:flex;justify-content:space-between;color:var(--mute);font-size:12px;margin-top:-4px}
+
+nav{grid-column:1;border-top:1px solid var(--line);display:flex;gap:6px;padding:14px 24px;overflow:auto hidden;align-items:center}
+nav .grp{font:600 11px Bahnschrift,sans-serif;letter-spacing:.16em;color:var(--mute);writing-mode:vertical-rl;transform:rotate(180deg);padding:0 6px}
+.card{all:unset;cursor:pointer;flex:0 0 112px;height:100px;border-radius:14px;display:grid;justify-items:center;align-content:end;gap:6px;padding-bottom:10px;font-size:12px;color:var(--mute)}
+.card .mini{width:46px;height:46px;border-radius:50%;border:3px solid var(--c);border-left-color:transparent;transform:rotate(-45deg)}
+.wcard{position:relative;padding:0;flex-basis:128px}
+.card .wsel,.card[data-w]{all:unset;cursor:pointer;display:grid;justify-items:center;align-content:end;gap:6px;width:100%;height:100%;padding-bottom:10px;border-radius:14px;box-sizing:border-box}
+.card[data-w]{padding-bottom:10px;flex:0 0 112px}
+.wthumb{position:relative;display:block;width:92px;height:56px;overflow:hidden;pointer-events:none}
+.wthumb.scr{display:grid;place-items:center}.wthumb.scr i{width:72px;height:41px;border-radius:4px;background:url(../../public/bg.webp) center/cover;box-shadow:inset 0 0 0 1px #fff3}
+.wn{font-size:12px;white-space:nowrap}.wn small{font-size:10px;color:var(--accent);margin-left:2px}
+.wsel[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 0 0 1px #ffffff40;background:#ffffff0c}
+.wsel:focus-visible,.card[data-w]:focus-visible{outline:2px solid var(--ink)}
+.wcard.off .wthumb{opacity:.35;filter:grayscale(1)}
+.sw{all:unset;cursor:pointer;position:absolute;top:6px;right:6px;width:28px;height:16px;border-radius:9px;background:#ffffff26;transition:background .2s}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:translate .2s}
+.sw[aria-checked=true]{background:var(--accent)}.sw[aria-checked=true]::after{translate:12px 0}
+.sw:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.card:hover{background:#ffffff08}.card[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 0 0 1px #ffffff40;background:#ffffff0c}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.pop{position:fixed;z-index:20;min-width:240px;background:#1a1917;border:1px solid #ffffff2a;border-radius:16px;padding:16px;box-shadow:0 20px 50px #000c}
+.pop h3{margin:0 0 4px;font:700 16px Bahnschrift,sans-serif;letter-spacing:.08em}
+.pop p{margin:0 0 12px;color:var(--mute);font-size:12px}
+.pop .x{position:absolute;right:10px;top:8px;all:unset;cursor:pointer;color:var(--mute);font-size:18px;padding:4px 8px}
+.pop .roles li{padding:8px 0}
+.pop .seg{grid-template-columns:repeat(4,1fr);margin-top:8px}.pop .seg button span:first-child{font-size:18px}
+.world-hover{cursor:pointer}
+.world-move{cursor:grab}
+.stage{user-select:none;-webkit-user-select:none;touch-action:none}
+.stage.dragging,.stage.dragging *{cursor:grabbing!important}
+
+.stage svg[data-id] text{pointer-events:bounding-box}
+
+.bbox{position:absolute;z-index:5;border:1.5px dashed #fff;outline:1px solid #0008;pointer-events:none;display:none}
+.bbox i{position:absolute;width:14px;height:14px;background:#fff;border:2px solid #111;border-radius:3px;pointer-events:auto}
+.bbox i[data-c=nw]{left:-8px;top:-8px;cursor:nwse-resize}.bbox i[data-c=ne]{right:-8px;top:-8px;cursor:nesw-resize}
+.bbox b{position:absolute;left:50%;top:-30px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#fff;border:2px solid #111;pointer-events:auto;cursor:grab}
+.bbox b::after{content:'';position:absolute;left:5px;top:14px;width:2px;height:12px;background:#fff}
+.bbox i[data-c=sw]{left:-8px;bottom:-8px;cursor:nesw-resize}.bbox i[data-c=se]{right:-8px;bottom:-8px;cursor:nwse-resize}
+
+/* ---------- phone ---------- */
+@media (pointer:coarse){
+ .kb{display:none}
+ .bbox i{width:24px;height:24px;border-radius:6px}.bbox i[data-c=nw]{left:-14px;top:-14px}.bbox i[data-c=ne]{right:-14px;top:-14px}
+ .bbox i[data-c=sw]{left:-14px;bottom:-14px}.bbox i[data-c=se]{right:-14px;bottom:-14px}
+ .bbox b{width:26px;height:26px;margin-left:-13px;top:-48px}.bbox b::after{left:10px;top:24px;height:20px}
+}
+@media (max-width:760px){
+ body{height:100dvh;grid-template:48px 64px minmax(220px,40dvh) 1fr/100%}
+ header{gap:10px;padding:0 12px}.logo{font-size:14px;letter-spacing:.1em}.crumb{display:none}
+ header .ghost{padding:7px 12px;font-size:14px}.cta{padding:8px 14px;font-size:14px}
+ /* the widgets as one row of equal chips: picture, name, switch, all on one line; swipe sideways for more */
+ nav{grid-row:2;grid-column:1;border-top:0;border-bottom:1px solid var(--line);padding:0 12px;gap:8px;scrollbar-width:none}
+ nav::-webkit-scrollbar{display:none}
+ nav{mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}
+ nav .grp{display:none}
+ nav .card{flex:0 0 auto;width:auto;height:44px;padding:0;border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;background:none;box-shadow:none}
+ nav .card .wsel,nav .card[data-w]{display:flex;align-items:center;gap:8px;width:auto;height:100%;padding:0 12px 0 6px;border-radius:11px;box-shadow:none;background:none}
+ nav .card[aria-pressed=true],nav .wcard:has(.wsel[aria-pressed=true]){border-color:var(--ink);background:#ffffff12}
+ nav .wsel[aria-pressed=true]{background:none;box-shadow:none}
+ .wthumb{width:40px;height:30px;flex:none}.wthumb.scr i{width:38px;height:22px}
+ .wn{font-size:13px;line-height:1}.wn small{font-size:10px}
+ .sw{position:relative;top:auto;right:auto;flex:none;margin:0 10px 0 -2px}
+ .stage{grid-row:3;grid-column:1}
+ aside{grid-row:4;grid-column:1;border-left:0;border-top:1px solid var(--line);min-height:0}
+ .stephead{grid-template-columns:44px 1fr 44px;padding:10px 12px 4px}.stephead h2{font-size:18px;letter-spacing:.14em}
+ .dots{gap:10px;padding:0 8px 10px;overflow-x:auto;justify-content:flex-start}.dots button{white-space:nowrap;font-size:12px}
+ .page{padding:14px 16px}
+ .foot{padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+ .looks{gap:12px 6px}.look .face{width:50px;height:50px}
+ .motifs .thumb{height:90px}
+ .roles input[type=color]{width:38px;height:38px}
+}
+</style><style>header .gauges-link{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;text-decoration:none}header .gauges-link:hover,header .gauges-link:focus-visible{border-color:currentColor}@media(max-width:940px){header .crumb{display:none}}@media(max-width:760px){header .logo{display:none}header .sp{display:none}header .gauges-link{margin-right:auto}}@media(max-width:380px){header{gap:5px;padding:0 6px}header .ghost,header .cta{font-size:13px;padding:7px 8px}}</style><style>
+#partsDialog{background:#19191b;color:var(--ink);border:1px solid #ffffff38;border-radius:18px;padding:20px;width:min(410px,94vw);max-height:85dvh;margin:auto}
+#partsDialog::backdrop{background:#0007}
+#partsDialog form{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#partsList{overflow:auto;max-height:55dvh;margin:12px 0}
+#partsList label{display:flex;align-items:center;gap:12px;min-height:40px;border-bottom:1px solid #ffffff15;cursor:pointer}
+#partsList label:hover{background:#ffffff09}
+#partsList input{width:18px;height:18px;accent-color:#ff821c}
+@media(max-width:1110px){header .crumb{display:none}}
+@media(max-width:850px){header .logo{display:none}}
+@media(max-width:470px){header{gap:4px;padding:0 6px}header .ghost,header .cta{font-size:13px;padding:7px 8px}header .gauges-link{font-size:0;gap:0}header .gauges-link span{font-size:18px}}
+</style></head><body>
+<header><a class="logo" href="index.html" title="Pick another gauge">WIDGET <b>GARAGE</b></a><div class="crumb">Gauge · <strong id="title">90er</strong></div><div class="sp"></div>
+ <a class="ghost gauges-link" href="index.html"><span aria-hidden="true">&larr;</span> All gauges</a><button class="ghost" id="partsBtn" aria-haspopup="dialog">Parts</button> <button class="ghost" id="reset">Reset</button><button class="cta">Download</button></header>
+<dialog id="partsDialog" aria-labelledby="partsTitle"><form method="dialog"><strong id="partsTitle">Visible parts</strong><button class="cta">Done</button></form>
+<div id="partsList"></div><button class="ghost" id="showParts">Show all</button> <button class="ghost" id="hideParts">Hide all</button></dialog>
+<main class="stage"><svg id="g" viewBox="0 0 520 520"></svg></main>
+<aside>
+ <div class="stephead"><button class="arrow" id="prev" aria-label="Back">←</button><h2 id="stepName"></h2><button class="arrow" id="next" aria-label="Next">→</button></div>
+ <div class="dots" id="dots"></div>
+ <div class="page" id="page"></div>
+ <div class="foot"><button class="ghost" id="prev2">Back</button><button class="cta" id="next2">Next</button></div>
+</aside>
+<nav id="strip"></nav>
+<style id="fontcss"></style>
+<script type="module">
+await import('/src/boot.js');
+const { carAt, defaultSim, INFO } = await import('/src/lib/sim.js');
+const { applyPalette, swapKind } = await import('/src/lib/ops.js');
+const { FONTS } = await import('/src/lib/fonts.js');
+const R = globalThis.WidgetGarageRuntime;
+const $=id=>document.getElementById(id);
+// which tacho: ?set=kitty or ?set=prismglitch (the start page links here)
+const CFGS={
+ kitty:{name:'Kitty',
+  widgets:[{key:'main',name:'Kitty'},{key:'boost',name:'Boost paw',parts:['boost']},{key:'delta',name:'Best lap',parts:['delta'],scene:'race'},{key:'shift',name:'Drag bar top',parts:['shift'],scene:'drag',tag:'Drag'},{key:'shiftleft',name:'Drag bar left',parts:['shiftleft'],scene:'drag',tag:'Drag'}],
+  role:{base:['Fur','Colour of the cat'],dark:['Number field','Field behind the speed'],line:['Outlines','Lines and strokes'],light:['Shine','Bright spots'],text:['Numbers','Speed, gear, scale'],accent:['Accent','Small details'],warn:['Red zone','High rpm'],glow:['Needle','Needle glow'],nitro:['Nitrous','Nitrous gauge']},
+  partName:{delta:['Best lap','Time against your best lap'],shift:['Drag bar top','Drag races: fills with the revs, blue good, green perfect, red over rev'],shiftleft:['Drag bar left','Drag races: the same bar up the left edge'],rim:['Rim','Outer ring'],face:['Cat','Head and face'],mouth:['Mouth','Mouth and tongue'],panel:['Number field','Field behind the speed'],scale:['Scale','Rpm ring'],pointer:['Needle','Pointer'],gear:['Gear','Gear display'],speed:['Speed','Speed'],unit:['Unit','km/h or mph'],nitrous:['Nitrous','Nitrous gauge'],boost:['Paw','Boost'],patch:['Eye patch','Pirate'],tattoo:['Skull tattoo','Pirate'],glasses:['Glasses','Nerd'],tuft:['Tuft','Nerd']},
+  movable:{speed:'Speed',gear:'Gear',unit:'Unit',boost:'Paw',mouth:'Mouth',patch:'Eye patch',tattoo:'Skull tattoo',glasses:'Glasses',tuft:'Tuft',delta:'Best lap',shift:'Drag bar top',shiftleft:'Drag bar left'},
+  keyName:{},subs:true},
+ prismglitch:{name:'Möbius',
+  widgets:[{key:'main',name:'Möbius'},{key:'boost',name:'Boost',parts:['boost']},{key:'delta',name:'Best lap',parts:['delta'],scene:'race'},{key:'shift',name:'Drag bar top',parts:['shift'],scene:'drag',tag:'Drag'},{key:'shiftleft',name:'Drag bar left',parts:['shiftleft'],scene:'drag',tag:'Drag'}],
+  role:{base:['Dial & hair','Dark ground and hair'],dark:['Dark','Edges, outlines, number field'],line:['Lines & shine','Scale, strokes, light strands'],light:['Skin','Face and grey parts'],text:['Numbers','Speed and labels'],accent:['Magenta','Streaks, gear, needle tip'],warn:['Red','Red zone and red streaks'],glow:['Cyan','Needle, frame, cyan streaks'],nitro:['Yellow','Nitrous and yellow streaks']},
+  partName:{rim:['Rim','Bezel and colour ring'],face:['Portrait','Hair, skin and streaks'],panel:['Readout','Field behind the speed'],scale:['Scale','Rpm ring'],needle:['Needle','Pointer'],gear:['Gear','Gear display'],speed:['Speed','Speed'],unit:['Unit','km/h or mph'],shiftlamp:['Shift lamp','Lights at the shift point'],nitrous:['Nitrous','Nitrous bar'],boost:['Boost','Boost gauge'],lamps:['Lamps','Indicators and high beam'],delta:['Best lap','Time against your best lap'],shift:['Drag bar top','Drag races: fills with the revs, blue good, green perfect, red over rev'],shiftleft:['Drag bar left','Drag races: the same bar up the left edge']},
+  movable:{speed:'Speed',unit:'Unit',gear:'Gear',shiftlamp:'Shift lamp',nitrous:'Nitrous',lamps:'Lamps',panel:'Readout',boost:'Boost',delta:'Best lap',shift:'Drag bar top',shiftleft:'Drag bar left'},
+  keyName:{ink:'Dark',dial:'Dial',metal:'Metal',line:'Lines',fill:'Grey',text:'Numbers',ring:'Magenta',red:'Red',glow:'Cyan',on:'Yellow',back:'Backdrop',hair:'Hair',skin:'Skin',shine:'Shine',outline:'Outline',cyan:'Cyan streaks',violet:'Violet streaks',magenta:'Magenta streaks',pink:'Pink streaks',orange:'Orange streaks',yellow:'Yellow streaks',band:'Number band',groove:'Groove',fast:'Faster',slow:'Slower'},subs:false}};
+// anime gauges on the Möbius frame (tools/anime-build.mjs): the same parts, their own words for the colours
+const anime=(name,role,portrait,keys)=>{const M=CFGS.prismglitch;return {...M,name,widgets:M.widgets.map(w=>w.key==='main'?{...w,name}:w),role:{...M.role,...role},
+  partName:{...M.partName,face:['Portrait',portrait]},keyName:{ink:'Dark',dial:'Dial',metal:'Metal',line:'Lines',fill:'Grey',text:'Numbers',letter:'Letter',back:'Backdrop',hair:'Hair',skin:'Skin',outline:'Outline',eyes:'Eyes',lips:'Lips',band:'Number band',groove:'Groove',fast:'Faster',slow:'Slower',...keys}}};
+CFGS.sakurasamurai=anime('Sakura Samurai',
+  {base:['Backdrop','Night sky and dial'],dark:['Dark','Edges, outlines, number field'],line:['Lines & collar','Scale, strokes, collar'],light:['Skin','Face and unlit nitrous'],accent:['Kimono','Kimono, gear field, needle tip'],warn:['Red zone','High rpm, shift lamp, slower lap'],glow:['Blossoms','Blossoms, needle, frames'],nitro:['Gold','Nitrous and indicators']},
+  'Hair, skin, kimono, moon and blossoms',{moon:'Moon',blossom:'Blossoms',kimono:'Kimono',collar:'Collar',cord:'Cord & tassels',ring:'Kimono red',red:'Red zone',glow:'Blossom pink',on:'Gold'});
+CFGS.cyberpulse=anime("Cyber Pulse",{"base": ["Backdrop & dial", "Portrait backdrop and dial"], "dark": ["Dark", "Outlines, shadows and number field"], "line": ["Lines & highlights", "Scale, highlights and strokes"], "light": ["Light tones", "Portrait light tones and unlit nitrous"], "text": ["Numbers", "Speed, gear and labels"], "accent": ["Accent", "Portrait accent, gear field and needle tip"], "warn": ["Red zone", "High rpm, shift lamp and slower lap"], "glow": ["Glow", "Portrait highlights, needle and frames"], "nitro": ["Nitrous", "Nitrous, portrait details and indicators"]},"Cyan-haired anime driver with a headset and magenta circuitry.",{back:'Backdrop',ring:'Accent',red:'Red zone',glow:'Glow',on:'Nitrous'});
+CFGS.mechastrike=anime("Mecha Strike",{"base": ["Backdrop & dial", "Portrait backdrop and dial"], "dark": ["Dark", "Outlines, shadows and number field"], "line": ["Lines & highlights", "Scale, highlights and strokes"], "light": ["Light tones", "Portrait light tones and unlit nitrous"], "text": ["Numbers", "Speed, gear and labels"], "accent": ["Accent", "Portrait accent, gear field and needle tip"], "warn": ["Red zone", "High rpm, shift lamp and slower lap"], "glow": ["Glow", "Portrait highlights, needle and frames"], "nitro": ["Nitrous", "Nitrous, portrait details and indicators"]},"Angular red and white anime mecha with green sensor eyes.",{back:'Backdrop',ring:'Accent',red:'Red zone',glow:'Glow',on:'Nitrous'});
+CFGS.kitsunespirit=anime("Kitsune Spirit",{"base": ["Backdrop & dial", "Portrait backdrop and dial"], "dark": ["Dark", "Outlines, shadows and number field"], "line": ["Lines & highlights", "Scale, highlights and strokes"], "light": ["Light tones", "Portrait light tones and unlit nitrous"], "text": ["Numbers", "Speed, gear and labels"], "accent": ["Accent", "Portrait accent, gear field and needle tip"], "warn": ["Red zone", "High rpm, shift lamp and slower lap"], "glow": ["Glow", "Portrait highlights, needle and frames"], "nitro": ["Nitrous", "Nitrous, portrait details and indicators"]},"White-haired fox spirit with red markings and a matching fox mask.",{back:'Backdrop',ring:'Accent',red:'Red zone',glow:'Glow',on:'Nitrous'});
+CFGS.thunderspirit=anime("Thunder Spirit",{"base": ["Backdrop & dial", "Portrait backdrop and dial"], "dark": ["Dark", "Outlines, shadows and number field"], "line": ["Lines & highlights", "Scale, highlights and strokes"], "light": ["Light tones", "Portrait light tones and unlit nitrous"], "text": ["Numbers", "Speed, gear and labels"], "accent": ["Accent", "Portrait accent, gear field and needle tip"], "warn": ["Red zone", "High rpm, shift lamp and slower lap"], "glow": ["Glow", "Portrait highlights, needle and frames"], "nitro": ["Nitrous", "Nitrous, portrait details and indicators"]},"Spiky-haired anime fighter framed by golden lightning.",{back:'Backdrop',ring:'Accent',red:'Red zone',glow:'Glow',on:'Nitrous'});
+CFGS.lunastar=anime("Luna Star",{"base": ["Backdrop & dial", "Portrait backdrop and dial"], "dark": ["Dark", "Outlines, shadows and number field"], "line": ["Lines & highlights", "Scale, highlights and strokes"], "light": ["Light tones", "Portrait light tones and unlit nitrous"], "text": ["Numbers", "Speed, gear and labels"], "accent": ["Accent", "Portrait accent, gear field and needle tip"], "warn": ["Red zone", "High rpm, shift lamp and slower lap"], "glow": ["Glow", "Portrait highlights, needle and frames"], "nitro": ["Nitrous", "Nitrous, portrait details and indicators"]},"Magical anime heroine with violet hair, stars and a crescent moon.",{back:'Backdrop',ring:'Accent',red:'Red zone',glow:'Glow',on:'Nitrous'});
+CFGS.ravenblade=anime("Raven Blade",{"base": ["Backdrop & dial", "Portrait backdrop and dial"], "dark": ["Dark", "Outlines, shadows and number field"], "line": ["Lines & highlights", "Scale, highlights and strokes"], "light": ["Light tones", "Portrait light tones and unlit nitrous"], "text": ["Numbers", "Speed, gear and labels"], "accent": ["Accent", "Portrait accent, gear field and needle tip"], "warn": ["Red zone", "High rpm, shift lamp and slower lap"], "glow": ["Glow", "Portrait highlights, needle and frames"], "nitro": ["Nitrous", "Nitrous, portrait details and indicators"]},"Silver-haired anime swordsman with a red moon and raven artwork.",{back:'Backdrop',ring:'Accent',red:'Red zone',glow:'Glow',on:'Nitrous'});
+CFGS.tougeracer=anime("Touge Racer",{"base": ["Backdrop & dial", "Portrait backdrop and dial"], "dark": ["Dark", "Outlines, shadows and number field"], "line": ["Lines & highlights", "Scale, highlights and strokes"], "light": ["Light tones", "Portrait light tones and unlit nitrous"], "text": ["Numbers", "Speed, gear and labels"], "accent": ["Accent", "Portrait accent, gear field and needle tip"], "warn": ["Red zone", "High rpm, shift lamp and slower lap"], "glow": ["Glow", "Portrait highlights, needle and frames"], "nitro": ["Nitrous", "Nitrous, portrait details and indicators"]},"Anime street racer against a mountain pass and hairpin road.",{back:'Backdrop',ring:'Accent',red:'Red zone',glow:'Glow',on:'Nitrous'});
+CFGS.oceandragon=anime("Ocean Dragon",{"base": ["Backdrop & dial", "Portrait backdrop and dial"], "dark": ["Dark", "Outlines, shadows and number field"], "line": ["Lines & highlights", "Scale, highlights and strokes"], "light": ["Light tones", "Portrait light tones and unlit nitrous"], "text": ["Numbers", "Speed, gear and labels"], "accent": ["Accent", "Portrait accent, gear field and needle tip"], "warn": ["Red zone", "High rpm, shift lamp and slower lap"], "glow": ["Glow", "Portrait highlights, needle and frames"], "nitro": ["Nitrous", "Nitrous, portrait details and indicators"]},"Blue-haired anime warrior with an ocean dragon and silver scale.",{back:'Backdrop',ring:'Accent',red:'Red zone',glow:'Glow',on:'Nitrous'});
+CFGS.yugimuto=anime('Yugi Muto',{},'Yugi Muto with the Millennium Puzzle',{gold:'Gold',magenta:'Magenta',jacket:'Jacket',shine:'Highlights'});
+// gauges redrawn from the Need for Speed series
+CFGS.mostwanted05={...CFGS.prismglitch,name:'Most Wanted (2005)',widgets:CFGS.prismglitch.widgets.map(w=>w.key==='main'?{...w,name:'Most Wanted (2005)'}:w),
+  role:{base:['Rev band','Band behind the rev marks'],dark:['Dark','LCD digits, dial, outlines'],line:['Lines','Rings and marks'],light:['Hub','Middle of the needle'],text:['Numbers','Scale, unit, Best lap'],accent:['Orange','LCD fields and outer arc'],warn:['Red zone','High rpm, slower lap'],glow:['Needle','Rev and boost needle'],nitro:['Green','Nitrous, faster lap']},
+  partName:{...CFGS.prismglitch.partName,dial:['Dial','Dark glass behind the gauge'],rim:['Outer arc','Orange arc around the gauge'],gear:['Gear','LCD field with the gear'],speed:['Speed','LCD field with the speed'],shiftlamp:['Shift arrow','Dark at the shift point'],nitrous:['Nitrous','Green arc and bottle']},
+  movable:{speed:'Speed',unit:'Unit',gear:'Gear',shiftlamp:'Shift arrow',nitrous:'Nitrous',rim:'Outer arc',boost:'Boost',delta:'Best lap',shift:'Drag bar top',shiftleft:'Drag bar left'},
+  keyName:{ink:'Dark',band:'Rev band',line:'Lines',hub:'Hub',text:'Numbers',lcd:'Orange',red:'Red',needle:'Needle',on:'Green',fast:'Faster',slow:'Slower'}};
+CFGS.underground03={...CFGS.mostwanted05,name:'Underground (2003)',widgets:CFGS.prismglitch.widgets.map(w=>w.key==='main'?{...w,name:'Underground (2003)'}:w.key==='boost'?{...w,name:'Turbo'}:w),
+  role:{base:['Grey','Number field and rev band'],dark:['Dark','Glass and outlines'],line:['Blue rings','Outer lines, marks, hub'],light:['Needle','Rev and turbo needle'],text:['Numbers','Scale, speed, hub'],accent:['Orange','Gear, drag bar, slower lap'],warn:['Red zone','High rpm, shift lamp'],glow:['Labels','Unit, Turbo, Best lap'],nitro:['Green','Nitrous, faster lap']},
+  partName:{...CFGS.prismglitch.partName,dial:['Dial','Dark glass behind the scale'],panel:['Number field','Field behind gear and speed'],gear:['Gear','Seven-segment digit'],speed:['Speed','Seven-segment digits'],shiftlamp:['Shift lamp','Middle of the hub, lit at the shift point'],nitrous:['Nitrous','Green fan around the hub'],boost:['Turbo','Boost dial']},
+  movable:{speed:'Speed',unit:'Unit',gear:'Gear',nitrous:'Nitrous',panel:'Number field',boost:'Turbo',delta:'Best lap',shift:'Drag bar top',shiftleft:'Drag bar left'},
+  keyName:{ink:'Dark',panel:'Grey',line:'Blue rings',needle:'Needle',text:'Numbers',orange:'Orange',red:'Red',label:'Labels',on:'Green',shine:'N2O label',fast:'Faster',slow:'Slower'}};
+CFGS.carbon06={...CFGS.mostwanted05,name:'Carbon (2006)',widgets:CFGS.prismglitch.widgets.map(w=>w.key==='main'?{...w,name:'Carbon (2006)'}:w),
+  role:{base:['Grey','Unlit shift arrows'],dark:['Dark','Outlines'],line:['Drag frame','Frame of the drag bars'],light:['White','Speed, unit, drag bar'],text:['Numbers','Gear and rev numbers'],accent:['Rev bar','Curved bar'],warn:['Red zone','High rpm, slower lap'],glow:['Shift arrows','Lit at the shift point'],nitro:['Bars','Nitrous, boost, faster lap']},
+  partName:{...CFGS.prismglitch.partName,rpmbar:['Rev bar','Curved bar, fills from the bottom'],scale:['Rev numbers','Numbers beside the bar'],gear:['Gear','Digit and cog'],speed:['Speed','Segment digits'],shiftlamp:['Shift arrows','Above the rev bar, lit at the shift point'],nitrous:['Nitrous','Top bar with the bottle'],boost:['Boost','Second bar with the gauge']},
+  movable:{speed:'Speed',unit:'Unit',gear:'Gear',nitrous:'Nitrous',boost:'Boost',shiftlamp:'Shift arrows',delta:'Best lap',shift:'Drag bar top',shiftleft:'Drag bar left'},
+  keyName:{ink:'Dark',off:'Unlit arrows',line:'Frame',digits:'White',text:'Numbers',green:'Rev bar',red:'Red',lamp:'Lit arrows',bar:'Bars',fast:'Faster',slow:'Slower'}};
+CFGS.prostreet07={...CFGS.mostwanted05,name:'ProStreet (2007)',widgets:CFGS.prismglitch.widgets.map(w=>w.key==='main'?{...w,name:'ProStreet (2007)'}:w),
+  role:{base:['Dial','Dial face'],dark:['Dark','Rims and frames'],line:['Rev strokes','Lit strokes, bottle, drag bar'],light:['Strip','Strip and best lap field'],text:['Numbers','Digits, numbers, words'],accent:['Unlit strokes','Rev and boost strokes'],warn:['Red zone','High rpm, slower lap'],glow:['Shift','Word SHIFT, lit'],nitro:['Green','Nitrous, faster lap']},
+  partName:{...CFGS.prismglitch.partName,dial:['Dial','Glass behind the scale'],rim:['Rim','Black rim'],panel:['Strip','Dark strip at the bottom'],rpmbar:['Rev strokes','Light up one after the other'],scale:['Rev numbers','Numbers round the strokes'],gear:['Gear','Seven-segment digit'],speed:['Speed','Framed digits'],shiftlamp:['Shift','Word SHIFT, lit at the shift point'],nitrous:['Nitrous','Green bar with the bottle'],boost:['Boost','Small gauge behind the dial']},
+  movable:{speed:'Speed',unit:'Unit',gear:'Gear',nitrous:'Nitrous',shiftlamp:'Shift',panel:'Strip',boost:'Boost',delta:'Best lap',shift:'Drag bar top',shiftleft:'Drag bar left'},
+  keyName:{face:'Dial',ink:'Dark',band:'Strip',lit:'Lit strokes',text:'Numbers',off:'Unlit strokes',red:'Red',glow:'Shift',on:'Green',fast:'Faster',slow:'Slower'}};
+CFGS.undercover08={...CFGS.mostwanted05,name:'Undercover (2008)',widgets:CFGS.prismglitch.widgets.map(w=>w.key==='main'?{...w,name:'Undercover (2008)'}:w),
+  role:{base:['Number fields','Behind gear and speed'],dark:['Dark','Glass behind the dial'],line:['Lines','Circle, strokes, boost outline'],light:['Top left bar','Fixed bar, drag bar'],text:['Numbers','Digits, numbers, unit'],accent:['Boost','Boost bar fill'],warn:['Red zone','High rpm, shift lamp, slower lap'],glow:['Needle','Rev needle'],nitro:['Nitrous','Bar, bottle, faster lap']},
+  partName:{...CFGS.prismglitch.partName,dial:['Dial','Dark glass'],rim:['Top left bar','Fixed bar'],scale:['Rev scale','Strokes and numbers'],gear:['Gear','Digit in its field'],speed:['Speed','Digits in their field'],shiftlamp:['Shift lamp','Red end of the inner arc, lit at the shift point'],nitrous:['Nitrous','Bottom left bar'],boost:['Boost','Outlined bar on the right']},
+  movable:{speed:'Speed',unit:'Unit',gear:'Gear',nitrous:'Nitrous',rim:'Top left bar',boost:'Boost',delta:'Best lap',shift:'Drag bar top',shiftleft:'Drag bar left'},
+  keyName:{ink:'Dark',lcd:'Number fields',line:'Lines',rim:'Top left bar',text:'Numbers',needle:'Needle',red:'Red',orange:'Boost',on:'Nitrous',fast:'Faster',slow:'Slower',shine:'Slower digits'}};
+CFGS.world10={...CFGS.mostwanted05,name:'World (2010)',widgets:CFGS.prismglitch.widgets.map(w=>w.key==='main'?{...w,name:'World (2010)'}:w),
+  role:{base:['Unlit','Unlit bars and blocks'],dark:['Dark','Outlines'],line:['Line','Line under the bars, gear arrow'],light:['Labels','Unit, RPM, Best lap, needle'],text:['Numbers','Speed, gear, rpm'],accent:['Flame','Boost, slower lap'],warn:['Red zone','High rpm, shift point'],glow:['Rev bars','Lit bars'],nitro:['Nitrous','Ring, bottle, faster lap']},
+  partName:{...CFGS.prismglitch.partName,rpmbar:['Rev bars','Light up from the left'],scale:['RPM number','Revs in steps of 100'],gear:['Gear','Slanted digit'],speed:['Speed','Big slanted digits'],shiftlamp:['Line and arrow','Turn red at the shift point'],nitrous:['Nitrous','Ring with the bottle'],boost:['Boost','Flame with eight blocks and a needle']},
+  movable:{speed:'Speed',unit:'Unit',gear:'Gear',scale:'RPM number',rpmbar:'Rev bars',shiftlamp:'Line and arrow',nitrous:'Nitrous',boost:'Boost',delta:'Best lap',shift:'Drag bar top',shiftleft:'Drag bar left'},
+  keyName:{off:'Unlit',ink:'Dark',line:'Line',label:'Labels',digits:'Numbers',hot:'Flame',red:'Red',bar:'Rev bars',on:'Nitrous',fast:'Faster',slow:'Slower'}};
+CFGS.nfs94={...CFGS.mostwanted05,name:'The Need for Speed (1994)',widgets:CFGS.prismglitch.widgets.map(w=>w.key==='main'?{...w,name:'The Need for Speed (1994)'}:w),
+  role:{base:['Face','Dial face'],dark:['Dark','Strip, shadows and backings'],line:['Marks','Marks, rim and knob'],light:['Hub','Hub cap'],text:['Text','Numbers and unit'],accent:['Red band','Band at the end of the scale'],warn:['Needle','Needle, speed and shift lamp'],glow:['Yellow','Gear and boost'],nitro:['Nitrous','Nitrous marks and best lap when faster']},
+  partName:{...CFGS.prismglitch.partName,dial:['Dial','Dark glass'],rim:['Rim','Thin rim'],panel:['Strip','Black strip with shifter knob'],scale:['Scale','Marks, numbers and red band'],needle:['Needle','Slim red needle'],shiftlamp:['Hub cap','Steel cap, lit at shift point'],speed:['Speed','Red italic speed'],gear:['Gear','Yellow gear'],unit:['Unit','Speed unit'],nitrous:['Nitrous','Arc of marks, lower left'],boost:['Boost','Arc of marks, lower right']},
+  movable:{speed:'Speed',gear:'Gear',unit:'Unit',panel:'Strip',nitrous:'Nitrous',boost:'Boost',delta:'Best lap',shift:'Drag bar top',shiftleft:'Drag bar left'},
+  keyName:{ink:'Dark',dial:'Face',tick:'Marks',rim:'Rim',hub:'Hub',num:'Numbers',text:'Text',band:'Red band',needle:'Needle',red:'Red',lamp:'Shift lamp',yellow:'Yellow',on:'Nitrous',fast:'Faster',slow:'Slower'}};
+CFGS.nfsii97={...CFGS.mostwanted05,name:'Need for Speed II (1997)',widgets:CFGS.prismglitch.widgets.map(w=>w.key==='main'?{...w,name:'Need for Speed II (1997)'}:w),
+  role:{base:['Plate','The brown plates and the lap field'],dark:['Edge','Outlines, shadow and lower edges'],line:['Track','Empty bars and the gear button'],light:['Yellow','Rev bar start, speed digits, boost bar'],text:['Text','Gear digit, labels and rev numbers'],accent:['Orange','End of the yellow-to-orange fill'],warn:['Red','Redline part, slower lap time'],glow:['Lamp','Gear button ring at the shift point'],nitro:['Nitrous','Nitrous bar and faster lap time']},
+  partName:{...CFGS.prismglitch.partName,panel:['Plate','Main brown plate'],frame:['Bar plate','Second plate for nitrous and boost'],face:['Gear button','Oval button'],rpmbar:['Rev bar','Curved bar, yellow to orange'],scale:['Rev numbers','Thousands under the bar'],shiftlamp:['Shift lamp','Button ring lights at the shift point'],gear:['Gear','Gear digit'],speed:['Speed','Slanted techno digits'],unit:['Unit','KM/H or MPH'],nitrous:['Nitrous','Slim bar with label'],boost:['Boost','Slim bar with label']},
+  movable:{speed:'Speed',unit:'Unit',gear:'Gear',scale:'Rev numbers',nitrous:'Nitrous',boost:'Boost',delta:'Best lap',shift:'Drag bar top',shiftleft:'Drag bar left'},
+  keyName:{panel:'Plate',ink:'Edge',track:'Track',face:'Button',yellow:'Yellow',digits:'Digits',label:'Label',text:'Gear digit',orange:'Orange',red:'Red',shift:'Lamp',on:'Nitrous',fast:'Faster',slow:'Slower'}};
+CFGS.hotpursuit98={...CFGS.mostwanted05,name:'III: Hot Pursuit (1998)',widgets:CFGS.prismglitch.widgets.map(w=>w.key==='main'?{...w,name:'III: Hot Pursuit (1998)'}:w),
+  role:{base:['Glass','Light grey faces of the dials and the gear plate'],dark:['Black','Needles, hubs and the gear letters'],line:['Lines','Outer rings, scale bands and bars'],light:['Current gear','Letter of the current gear and the drag bar fill'],text:['Numbers','Scale numbers and the speed digits'],accent:['Boost','Boost segments'],warn:['Red','Redline of the rev ring and slower best lap'],glow:['Shift lamp','The word SHIFT when it lights'],nitro:['Nitrous','Nitrous segments and faster best lap']},
+  partName:{...CFGS.prismglitch.partName,dial:['Dials','Grey glass'],rim:['Rings','Outer rings'],panel:['Plates','Behind the gears and the speed'],speedo:['Speed scale','Band and numbers'],speedNeedle:['Speed needle','Black needle'],scale:['Rev ring','Segmented band and numbers'],needle:['Rev needle','Black needle'],shiftlamp:['Shift lamp','SHIFT word'],speed:['Speed','Digits'],unit:['Unit','KM/H or MPH'],gear:['Gears','N 1 2 3 4 5 6 R'],nitrous:['Nitrous','Segmented arc'],boost:['Boost','Segmented arc']},
+  movable:{speed:'Speed',unit:'Unit',gear:'Gears',nitrous:'Nitrous',boost:'Boost',shiftlamp:'Shift lamp',delta:'Best lap',shift:'Drag bar top',shiftleft:'Drag bar left'},
+  keyName:{face:'Glass',ink:'Black',ring:'Rings',tick:'Ticks',num:'Numbers',digits:'Digits',needle:'Needle',hub:'Hub',lit:'Current gear',red:'Red',lamp:'Shift lamp',on:'Nitrous',hot:'Boost',fast:'Faster',slow:'Slower'}};
+CFGS.highstakes99={...CFGS.mostwanted05,name:'High Stakes (1999)',widgets:CFGS.prismglitch.widgets.map(w=>w.key==='main'?{...w,name:'High Stakes (1999)'}:w),
+  role:{base:['Bars','Empty part of the nitrous and boost bars'],dark:['Edge','Dark edge round everything, gear disc'],line:['Lines','Dial bands and ticks'],light:['Labels','Unit, N2O, BOOST and best lap texts'],text:['Numbers','Dial numbers and speed digits'],accent:['Orange','Small orange numbers, boost fill, faster lap'],warn:['Red zone','Red zone, gear digit, shift ring, slower lap'],glow:['Needles','The two needles'],nitro:['Nitrous','Nitrous fill']},
+  partName:{...CFGS.prismglitch.partName,scale:['Rev scale','Band, ticks and numbers'],needle:['Rev needle','Red needle'],speedo:['Speed dial','Band, ticks and numbers'],speedNeedle:['Speed needle','Red needle'],speed:['Speed','Digits and other unit'],unit:['Unit','mph or km/h'],gear:['Gear','Black disc'],shiftlamp:['Shift ring','Ring round the gear'],nitrous:['Nitrous','Slim bar'],boost:['Boost','Slim bar']},
+  movable:{speed:'Speed',unit:'Unit',gear:'Gear',nitrous:'Nitrous',boost:'Boost',delta:'Best lap',shift:'Drag bar top',shiftleft:'Drag bar left'},
+  keyName:{ink:'Edge',off:'Empty bar',line:'Band',label:'Label',text:'Numbers',orange:'Orange',red:'Red',needle:'Needle',on:'Nitrous',fast:'Faster',slow:'Slower'}};
+CFGS.porsche00={...CFGS.mostwanted05,name:'Porsche Unleashed (2000)',widgets:CFGS.prismglitch.widgets.map(w=>w.key==='main'?{...w,name:'Porsche Unleashed (2000)'}:w),
+  role:{base:['Glass','Dark glass behind the dials'],dark:['Rim','Rims, hubs, dark edges'],line:['Marks','Scale marks'],light:['Labels','RPM x1000, unit, N2O, BOOST'],text:['Numbers','Numbers of both scales'],accent:['Digits','Speed, gear, boost marks'],warn:['Red','Red marks, shift hub, slower lap'],glow:['Needles','Both needles'],nitro:['Nitrous','Nitrous marks']},
+  partName:{...CFGS.prismglitch.partName,dial:['Glass','Dark glass behind both dials'],rim:['Rims','Thick black rims'],scale:['Rev scale','Numbers and marks of the rev counter'],needle:['Rev needle','Needle of the rev counter'],shiftlamp:['Shift hub','Hub of the rev counter, red at the shift point'],speedo:['Speed scale','Numbers and marks of the speed dial'],speedNeedle:['Speed needle','Needle and hub of the speed dial'],speed:['Speed','Speed as digits'],unit:['Unit','KM/H or MPH'],gear:['Gear','Gear digit'],nitrous:['Nitrous','Arc of marks in the speed dial'],boost:['Boost','Arc of marks in the rev counter']},
+  movable:{speed:'Speed',unit:'Unit',gear:'Gear',nitrous:'Nitrous',boost:'Boost',delta:'Best lap',shift:'Drag bar top',shiftleft:'Drag bar left'},
+  keyName:{ink:'Dark',dial:'Glass',rim:'Rim',hub:'Hub',tick:'Marks',label:'Labels',num:'Numbers',digits:'Digits',hot:'Boost marks',red:'Red',lamp:'Shift hub',needle:'Needle',on:'Nitrous',fast:'Faster',slow:'Slower'}};
+CFGS.hotpursuit02={...CFGS.mostwanted05,name:'Hot Pursuit 2 (2002)',widgets:CFGS.prismglitch.widgets.map(w=>w.key==='main'?{...w,name:'Hot Pursuit 2 (2002)'}:w),
+  role:{base:['Band','Rev band, hub plate and slim bands (dark glass)'],dark:['Dark','Black rim, hub and edges'],line:['Marks','Blue marks of the rev scale'],light:['Hub ring','Grey ring around the hub, drag bar frame'],text:['Numbers','Rev numbers and gear'],accent:['Orange','Speed, unit, boost bar, slower lap'],warn:['Red','Red arc and shift light'],glow:['Needle','Needle'],nitro:['Nitrous','Nitrous bar, faster lap']},
+  partName:{...CFGS.prismglitch.partName,panel:['Rev band','Dark band with black rim'],dial:['Hub','Hub plate with gear plate and ring'],scale:['Scale','Marks, numbers and red arc'],needle:['Needle','Rev needle'],shiftlamp:['Shift light','Red dot on the hub plate'],gear:['Gear','Gear digit'],speed:['Speed','Speed digits'],unit:['Unit','KM/H or MPH'],nitrous:['Nitrous','Slim nitrous band'],boost:['Boost','Slim boost band']},
+  movable:{speed:'Speed',unit:'Unit',gear:'Gear',nitrous:'Nitrous',boost:'Boost',shiftlamp:'Shift light',delta:'Best lap',shift:'Drag bar top',shiftleft:'Drag bar left'},
+  keyName:{band:'Band',ink:'Dark',tick:'Marks',ring:'Hub ring',num:'Numbers',needle:'Needle',red:'Red',lamp:'Shift light',orange:'Orange',hot:'Boost',on:'Nitrous',fast:'Faster',slow:'Slower'}};
+CFGS.underground04={...CFGS.mostwanted05,name:'Underground 2 (2004)',widgets:CFGS.prismglitch.widgets.map(w=>w.key==='main'?{...w,name:'Underground 2 (2004)'}:w),
+  role:{base:['Band and panel','Rev band, readout panel and boost track'],dark:['Glass','Dark glass behind the dials and the arc edge'],line:['Marks','Scale marks and the hub rings'],light:['Ring','The dark partial ring around the hub'],text:['Numbers','Rev numbers, speed, unit and boost numbers'],accent:['Orange','Gear digit and boost needle'],warn:['Red','Red zones, hub ring at the shift point, slower lap'],glow:['Needle','Rev needle'],nitro:['Nitrous','Nitrous arc and faster lap']},
+  partName:{...CFGS.prismglitch.partName,dial:['Dial','Dark glass'],ring:['Hub ring','Dark partial ring'],panel:['Panel','Slanted readout panel'],scale:['Rev scale','Band, marks and numbers'],needle:['Needle','Rev needle'],shiftlamp:['Shift ring','Hub ring, red at the shift point'],gear:['Gear','Gear digit'],speed:['Speed','Speed digits'],unit:['Unit','MPH or KM/H'],nitrous:['Nitrous','N2O arc with flag'],boost:['Boost','Round boost dial']},
+  movable:{speed:'Speed',unit:'Unit',gear:'Gear',nitrous:'Nitrous',boost:'Boost',delta:'Best lap',shift:'Drag bar top',shiftleft:'Drag bar left'},
+  keyName:{ink:'Glass',band:'Band',panel:'Panel',ring:'Ring',rim:'Bar fill',line:'Marks',text:'Numbers',needle:'Needle',orange:'Orange',red:'Red',on:'Nitrous',fast:'Faster',slow:'Slower'}};
+CFGS.nitro09={...CFGS.mostwanted05,name:'Nitro (2009)',widgets:CFGS.prismglitch.widgets.map(w=>w.key==='main'?{...w,name:'Nitro (2009)'}:w),
+  role:{base:['Empty chambers','The empty part of the bottle chambers'],dark:['Dark','Plates and the edge round texts'],line:['Outline','Bottle outline, valve and rev bar frame'],light:['Labels','KM/H, rev numbers, N2O and BOOST'],text:['Digits','Speed and gear digits'],accent:['Rev bar and boost','Rev bar and the boost chamber'],warn:['Warning','Redline of the rev bar and slower best lap'],glow:['Shift light','Edge of the gear plate at the shift point'],nitro:['Nitrous','Nitrous chamber and faster best lap']},
+  partName:{...CFGS.prismglitch.partName,panel:['Plates','Dark plates behind speed and gear'],frame:['Bottle','Outline and valve of the bottle'],rpmbar:['Rev bar','Slanted bar for the revs'],scale:['Rev numbers','Thousands above the rev bar'],speed:['Speed','Speed digits'],unit:['Unit','KM/H or MPH'],gear:['Gear','Gear on its own plate'],shiftlamp:['Shift light','Edge of the gear plate'],nitrous:['Nitrous','Upper chamber'],boost:['Boost','Lower chamber']},
+  movable:{speed:'Speed',unit:'Unit',gear:'Gear',rpmbar:'Rev bar',nitrous:'Nitrous',boost:'Boost',delta:'Best lap',shift:'Drag bar top',shiftleft:'Drag bar left'},
+  keyName:{ink:'Dark',off:'Empty',frame:'Outline',label:'Labels',digits:'Digits',bar:'Rev bar',yellow:'Boost',red:'Red',lamp:'Shift light',green:'Nitrous',fast:'Faster',slow:'Slower'}};
+CFGS.hotpursuit10={...CFGS.mostwanted05,name:'Hot Pursuit (2010)',widgets:CFGS.prismglitch.widgets.map(w=>w.key==='main'?{...w,name:'Hot Pursuit (2010)'}:w),
+  role:{base:['Frames','Faint frames round gear and speed'],dark:['Dark','Glass behind the dial and the dark edges'],line:['Arcs','Double arcs, ticks and drag bar frame'],light:['Numbers','Rev numbers and the unit'],text:['Digits','Speed and drag bar fill'],accent:['Boost','Boost bar and the gear digit'],warn:['Danger','Red sector, shift light and slower lap'],glow:['Needle','Rev needle'],nitro:['Nitrous','Nitrous bar and faster lap']},
+  partName:{...CFGS.prismglitch.partName,dial:['Dial','Dark glass'],ring:['Arcs','Double arcs'],scale:['Rev scale','Ticks, numbers and red sector'],needle:['Needle','Short red needle'],shiftlamp:['Shift light','Frame round the gear'],gear:['Gear','Gear digit'],speed:['Speed','Wide digits in a frame'],unit:['Unit','KM/H or MPH'],nitrous:['Nitrous','Blue bar with bottle'],boost:['Boost','Red bar with gauge icon']},
+  movable:{speed:'Speed',unit:'Unit',gear:'Gear',nitrous:'Nitrous',boost:'Boost',delta:'Best lap',shift:'Drag bar top',shiftleft:'Drag bar left'},
+  keyName:{ink:'Dark',off:'Frame',line:'Arcs',label:'Numbers',text:'Digits',hot:'Boost',red:'Danger',needle:'Needle',on:'Nitrous',fast:'Faster',slow:'Slower'}};
+CFGS.therun11={...CFGS.mostwanted05,name:'The Run (2011)',widgets:CFGS.prismglitch.widgets.map(w=>w.key==='main'?{...w,name:'The Run (2011)'}:w),
+  role:{base:['Meter ground','Faint meter field and level strokes'],dark:['Edge','Thin dark edge round everything'],line:['Arcs','Rev arc, ticks and meter frames'],light:['Labels','Meter labels and unit'],text:['Digits','Speed, gear and rev numbers'],accent:['Boost','Boost meter fill'],warn:['Red zone','Needle, end arc, red numbers, shift bracket'],glow:['Brackets','Brackets round speed and gear'],nitro:['Nitrous','Nitrous fill, faster lap']},
+  partName:{...CFGS.prismglitch.partName,ring:['Rev arc','Thin white arc'],frame:['Speed brackets','Grey brackets round the speed'],scale:['Rev scale','Ticks, numbers, red end arc'],needle:['Needle','Thin orange-red needle tip'],speed:['Speed','Big narrow digits'],unit:['Unit','KM/H or MPH'],gear:['Gear','Gear with shifter symbol'],shiftlamp:['Shift bracket','Gear bracket, orange-red at the shift point'],nitrous:['Nitrous','Left meter, teal'],boost:['Boost','Right meter, yellow']},
+  movable:{speed:'Speed',unit:'Unit',gear:'Gear',nitrous:'Nitrous meter',boost:'Boost meter',delta:'Best lap',shift:'Drag bar top',shiftleft:'Drag bar left'},
+  keyName:{ink:'Dark',off:'Meter ground',line:'Arcs',label:'Labels',digits:'Digits',frame:'Brackets',needle:'Needle',red:'Red zone',yellow:'Boost',on:'Nitrous',fast:'Faster',slow:'Slower'}};
+CFGS.mostwanted12={...CFGS.mostwanted05,name:'Most Wanted (2012)',widgets:CFGS.prismglitch.widgets.map(w=>w.key==='main'?{...w,name:'Most Wanted (2012)'}:w),
+  role:{base:['Plates','The two teal plates'],dark:['Unlit','Unlit strokes and digits, drag bar track'],line:['Strokes','Rev strokes, drag bar frame'],light:['Labels','Unit, GEAR, N2O, BOOST, rev numbers'],text:['Digits','Speed, gear and best lap digits'],accent:['Slower','Best lap when slower'],warn:['Redline','Red rev strokes, rev numbers, shift lamp'],glow:['Boost','Boost stroke row'],nitro:['Nitrous','Nitrous stroke row, best lap when faster']},
+  partName:{...CFGS.prismglitch.partName,panel:['Upper plate','Long teal plate'],frame:['Lower plate','Narrow teal plate'],rpmbar:['Rev strokes','Row of strokes that light up with the revs'],scale:['Rev numbers','Numbers under the strokes'],speed:['Speed','Seven-segment speed'],unit:['Unit','KM/H or MPH'],gear:['Gear','Gear digit with the word GEAR'],shiftlamp:['Shift lamp','Field behind the gear, red at the shift point'],nitrous:['Nitrous','Slim stroke row'],boost:['Boost','Slim stroke row']},
+  movable:{speed:'Speed',unit:'Unit',gear:'Gear',nitrous:'Nitrous',boost:'Boost',rpmbar:'Rev strokes',delta:'Best lap',shift:'Drag bar top',shiftleft:'Drag bar left'},
+  keyName:{panel:'Plate',ink:'Unlit',bar:'Strokes',label:'Labels',digits:'Digits',red:'Red',hot:'Boost',on:'Nitrous',fast:'Faster',slow:'Slower'}};
+CFGS.payback17={...CFGS.mostwanted05,name:'Payback (2017)',widgets:CFGS.prismglitch.widgets.map(w=>w.key==='main'?{...w,name:'Payback (2017)'}:w),
+  role:{base:['Unlit','Faint unlit parts of all arcs'],dark:['Edge','Thin dark edge round everything'],line:['Line','Line between speed and gear, drag bar frame'],light:['Labels','Rev numbers, unit, best lap title'],text:['Digits','Speed, gear, white rev arc'],accent:['Orange','Orange dashes and boost'],warn:['Red','Red end of the arc, shift line, slower lap'],glow:['Amber','First dash before the red'],nitro:['Nitrous','Nitrous arc, flame, faster lap']},
+  partName:{...CFGS.prismglitch.partName,rpmbar:['Rev arc','White arc with dashes and red end'],scale:['Rev numbers','Numbers outside the arc'],speed:['Speed','Big condensed digits'],unit:['Unit','KM/H or MPH'],gear:['Gear','Gear digit'],shiftlamp:['Shift line','Vertical line, red at the shift point'],nitrous:['Nitrous','Light blue arc with flame'],boost:['Boost','Short orange arc with small gauge']},
+  movable:{speed:'Speed',unit:'Unit',gear:'Gear',shiftlamp:'Shift line',nitrous:'Nitrous',boost:'Boost',delta:'Best lap',shift:'Drag bar top',shiftleft:'Drag bar left'},
+  keyName:{off:'Unlit',ink:'Dark',line:'Line',label:'Labels',digits:'Digits',bar:'Arc',orange:'Orange',amber:'Amber',red:'Red',on:'Nitrous',fast:'Faster',slow:'Slower'}};
+CFGS.rivals13={...CFGS.mostwanted05,name:'Rivals (2013)',widgets:CFGS.prismglitch.widgets.map(w=>w.key==='main'?{...w,name:'Rivals (2013)'}:w),
+  role:{base:['Bar track','The unfilled boost bar'],dark:['Glass','The dark glass behind the dials and the ticks'],line:['Lines','The white lines of the horseshoe, the nitrous ring and the boost bar'],light:['Labels','RPM label, 0 1/2 1 labels and the gear cog'],text:['Digits','Rev numbers, speed, gear and N2O'],accent:['Boost','The filling of the boost bar'],warn:['Warning','The red end of the scale, the lit shift cog'],glow:['Needles','The orange needles'],nitro:['Nitrous','The blue nitrous arc']},
+  partName:{...CFGS.prismglitch.partName,dial:['Dial','Dark glass behind the horseshoe'],face:['Nitrous glass','Dark glass behind the nitrous dial'],frame:['Horseshoe','The two white lines of the rev band'],scale:['Rev scale','Ticks, numbers and the red end'],needle:['Needle','Orange tapered rev needle'],shiftlamp:['Shift cog','Turns red at the shift point'],gear:['Gear','Gear digit'],speed:['Speed','Big speed digits with the line above'],unit:['Unit','km/h or mph'],nitrous:['Nitrous','Small dial with blue arc and needle'],boost:['Boost','Curved boost bar with gauge icon']},
+  movable:{speed:'Speed',unit:'Unit',gear:'Gear',shiftlamp:'Shift cog',nitrous:'Nitrous dial',boost:'Boost bar',delta:'Best lap',shift:'Drag bar top',shiftleft:'Drag bar left'},
+  keyName:{ink:'Glass',off:'Bar track',line:'Lines',label:'Labels',digits:'Digits',needle:'Needle',orange:'Boost fill',red:'Red',on:'Nitrous',fast:'Faster',slow:'Slower'}};
+CFGS.nfs15={...CFGS.mostwanted05,name:'Need for Speed (2015)',widgets:CFGS.prismglitch.widgets.map(w=>w.key==='main'?{...w,name:'Need for Speed (2015)'}:w),
+  role:{base:['LCD','The blue speed field'],dark:['Edges and hub','Thin dark edges, black hub, digits in the LCD'],line:['Marks','Rev marks, boost marks and drag bar frame'],light:['Labels','RPM, BOOST, N2O, unit and drag bar fill'],text:['Numbers','The numbers of the rev scale'],accent:['Needles','The three needles'],warn:['Red zone','Red marks, numbers, gear digit and empty nitrous end'],glow:['Shift hub','The hub when it is time to shift'],nitro:['Nitrous','The nitrous arc']},
+  partName:{...CFGS.prismglitch.partName,scale:['Rev scale','Marks and numbers'],needle:['Rev needle','Needle of the rev counter'],shiftlamp:['Shift hub','Hub that lights at the shift point'],gear:['Gear','Red seven-segment digit'],speed:['Speed','Blue LCD field'],unit:['Unit','km/h or mph'],boost:['Boost','Small gauge upper left'],nitrous:['Nitrous','Small gauge lower left']},
+  movable:{speed:'Speed',unit:'Unit',gear:'Gear',nitrous:'Nitrous',boost:'Boost',delta:'Best lap',shift:'Drag bar top',shiftleft:'Drag bar left'},
+  keyName:{ink:'Dark',lcd:'LCD',line:'Marks',label:'Labels',text:'Numbers',needle:'Needle',red:'Red',lamp:'Shift hub',on:'Nitrous',fast:'Faster',slow:'Slower'}};
+CFGS.heat19={...CFGS.mostwanted05,name:'Heat (2019)',widgets:CFGS.prismglitch.widgets.map(w=>w.key==='main'?{...w,name:'Heat (2019)'}:w),
+  role:{base:['Faint','Gaps and dividers'],dark:['Dark','Thin edge round everything'],line:['Arc','Rev arc, marks and strokes'],light:['Numbers','Scale numbers and labels'],text:['Digits','Speed, gear and best lap digits'],accent:['Needle','Needle'],warn:['Red','Red end, lit shift strokes, slower lap'],glow:['Boost','Boost bar and gauge icon'],nitro:['Nitrous','Nitrous arc, bottle and faster lap']},
+  partName:{...CFGS.prismglitch.partName,scale:['Scale','Rev arc, marks and numbers'],needle:['Needle','Needle beside the middle'],shiftlamp:['Shift strokes','Fine strokes, red at shift point'],speed:['Speed','Wide techno digits'],unit:['Unit','Speed unit'],gear:['Gear','Gear digit'],nitrous:['Nitrous','Blue arc with bottle'],boost:['Boost','White bar with gauge icon']},
+  movable:{speed:'Speed',unit:'Unit',gear:'Gear',nitrous:'Nitrous',boost:'Boost',delta:'Best lap',shift:'Drag bar top',shiftleft:'Drag bar left'},
+  keyName:{off:'Faint',ink:'Dark',line:'Arc',num:'Numbers',digits:'Digits',needle:'Needle',red:'Red',bar:'Boost',on:'Nitrous',fast:'Faster',slow:'Slower'}};
+CFGS.hudflux={name:'Flux HUD',pivot:[960,1050],carry:['delta'],
+  widgets:[{key:'main',name:'Flux HUD'},{key:'delta',name:'Best lap',parts:['delta'],scene:'race'},{key:'shift',name:'Drag bar top',parts:['shift'],scene:'drag',tag:'Drag'},{key:'shiftleft',name:'Drag bar left',parts:['shiftleft'],scene:'drag',tag:'Drag'}],
+  role:{base:['Grey','Leading zeros, unlit segments, labels'],dark:['Dark','Not used'],line:['Arc','The thin arc under the speed'],light:['Light','Not used'],text:['Numbers','Speed, revs, nitrous, gear'],accent:['Green','Turn signals, faster lap'],warn:['Red','Red zone, shift point, slower lap'],glow:['Cyan','Rev crescent'],nitro:['Orange','Nitrous crescent']},
+  partName:{speed:['Speed','Big digits'],unit:['Unit','km/h or mph'],frame:['Arc','Thin arc under the speed'],gear:['Gear','Gear under the arc'],lamps:['Arrows','Turn signals'],rpmbar:['Rev crescent','Revs'],tach:['Revs','Revs in thousands'],nosbar:['Nitrous crescent','Nitrous'],nitrous:['Nitrous','Nitrous in per cent'],delta:['Best lap','Time against your best lap'],shift:['Drag bar top','Drag races: fills with the revs, blue good, green perfect, red over rev'],shiftleft:['Drag bar left','Drag races: the same bar up the left edge']},
+  movable:{speed:'Speed',unit:'Unit',gear:'Gear',lamps:'Arrows',frame:'Arc',rpmbar:'Rev crescent',tach:'Revs',nosbar:'Nitrous crescent',nitrous:'Nitrous',delta:'Best lap',shift:'Drag bar top',shiftleft:'Drag bar left'},
+  keyName:{digits:'Digits',dim:'Grey',label:'Label',line:'Line',lamp:'Arrows',bar:'Bar',red:'Red',mid:'Middle',fast:'Faster',slow:'Slower',text:'Text'},subs:false};
+// the HUDs imported from the owner's SVGs share one config; colour keys are the SVG class names
+for(const [id,nm] of [['hudclean','Claw HUD'],['hudapexv2','Arch HUD'],['huddragv2','Arrow HUD'],['hudorbit','Orbit HUD'],['hudprism','Circuit HUD'],['hudribbon','Ramp HUD'],['hudwing','Wing HUD'],['hudhalo','Halo HUD'],['hudpulse','Pulse HUD'],['hudvector','Vector HUD']])
+ CFGS[id]={name:nm,pivot:[960,1050],carry:['delta'],
+  widgets:[{key:'main',name:nm},{key:'delta',name:'Best lap',parts:['delta'],scene:'race'},{key:'shift',name:'Drag bar top',parts:['shift'],scene:'drag',tag:'Drag'},{key:'shiftleft',name:'Drag bar left',parts:['shiftleft'],scene:'drag',tag:'Drag'}],
+  role:{base:['Grey','Leading zeros, unlit strokes'],dark:['Dark','Not used'],line:['Lines','Thin lines and frames'],light:['Light','Not used'],text:['Numbers','Speed, revs, labels'],accent:['Green','Gear, arrows, faster lap'],warn:['Red','Red zone, slower lap'],glow:['Cyan','Nitrous, left caps'],nitro:['Orange','Revs, right caps']},
+  partName:{speed:['Speed','Big digits'],unit:['Unit','km/h or mph'],frame:['Frame','Lines and shapes'],gear:['Gear','Gear'],lamps:['Arrows','Turn signals'],shiftup:['Upshift arrows','Light up at the shift point'],rpmbar:['Rev bar','Revs'],tach:['Revs','Revs as a number'],nosbar:['Nitrous bar','Nitrous'],nitrous:['Nitrous','Nitrous label and per cent'],delta:['Best lap','Time against your best lap'],shift:['Drag bar top','Drag races: fills with the revs, blue good, green perfect, red over rev'],shiftleft:['Drag bar left','Drag races: the same bar up the left edge']},
+  movable:{speed:'Speed',unit:'Unit',gear:'Gear',lamps:'Arrows',shiftup:'Upshift arrows',frame:'Frame',rpmbar:'Rev bar',tach:'Revs',nosbar:'Nitrous bar',nitrous:'Nitrous',delta:'Best lap',shift:'Drag bar top',shiftleft:'Drag bar left'},
+  keyName:{text:'Numbers',dim:'Grey',line:'Lines',accent:'Green',glow:'Cyan',nitro:'Orange',warn:'Red',track:'Bar before the windows'},subs:false};
+const SET=CFGS[(document.querySelector('meta[name=wg-set]')?.content || new URLSearchParams(location.search).get('set'))]?(document.querySelector('meta[name=wg-set]')?.content || new URLSearchParams(location.search).get('set')):'kitty', set=R.SETS[SET], CFG=CFGS[SET];
+const NAMES={original:'Original',midnight:'Midnight',sunset:'Sunset',toxic:'Toxic',candy:'Candy',gold:'Gold',mono:'Mono',ice:'Ice',rose:'Rose',pirate:'Pirate',nerd:'Nerd'};
+const ROLE=CFG.role;
+// fonts: '' = as drawn; built-in ones carry only the characters a gauge shows; own files travel whole; s:<name> = installed on this PC
+const FONTDATA={...FONTS};const OWN=[];
+const fontList=()=>[{id:'',name:'Original'},...Object.entries(FONTS).map(([id,f])=>({id,name:f.name})),...OWN];
+const famOf=id=>!id?'Arial, sans-serif':id.startsWith('s:')?`"${id.slice(2)}", Arial, sans-serif`:`"wgf-${id}", Arial, sans-serif`;
+const pvStyle=id=>{const f=FONTDATA[id];return `font-family:${famOf(id).replace(/"/g,"'")};font-style:${!id?'italic':f&&typeof f.italic==='boolean'?(f.italic?'italic':'normal'):'normal'}`};
+const SAMPLE={tach:'6450',delta:'-0.42',speed:'128',gear:'N 4',unit:'KM/H',nitrous:'N2O 85%'};
+// every font the user can pick, in groups; PC fonts appear after the browser has allowed reading them
+function fontOptions(){const own=OWN.filter(f=>!f.id.startsWith('s:'));const pc=(S.pcFonts||[]).map(n=>({id:'s:'+n,name:n}));
+ const cur=S.T[S.tx].f;if(cur?.startsWith('s:')&&!pc.some(o=>o.id===cur))pc.unshift({id:cur,name:cur.slice(2)});
+ return [...[{id:'',name:'Original'},...Object.entries(FONTS).map(([id,f])=>({id,name:f.name}))].map(o=>({...o,grp:'Built in'})),
+  ...own.map(o=>({...o,grp:'Your files'})),...pc.map(o=>({...o,grp:'On this PC'}))]}
+const fontName=id=>fontOptions().find(o=>o.id===id)?.name||id.replace(/^s:/,'');
+function visibleFonts(){const q=(S.ffilter||'').toLowerCase();return fontOptions().filter(o=>!q||o.name.toLowerCase().includes(q))}
+function fontRows(){let g='';const cur=S.T[S.tx].f;return visibleFonts().map(o=>{const h=o.grp!==g?`<div class="fgrp" role="presentation">${g=o.grp}</div>`:'';
+  return h+`<div role="option" class="fo" id="fo-${btoa(unescape(encodeURIComponent(o.id))).replace(/=/g,'')||'orig'}" data-fo="${o.id.replace(/"/g,'&quot;')}" aria-selected="${o.id===cur}"><span class="pv" style="${pvStyle(o.id).replace(/"/g,'&quot;')}">${SAMPLE[S.tx]}</span><span class="nm">${o.name.replace(/</g,'&lt;')}</span></div>`}).join('')||'<p class="fnone">No font with that name.</p>'}
+function fontPage(){const t=S.T[S.tx];return `<div class="sub">Text</div><div class="tabs4">${TEXTS.map(([k,l])=>`<button data-tx="${k}" aria-pressed="${k==S.tx}">${l}</button>`).join('')}</div>
+  <div class="sub">Font<span class="fnav"><output id="fcur">${fontName(t.f)}</output><button class="ghost sm" data-fstep="-1" aria-label="Previous font">↑</button><button class="ghost sm" data-fstep="1" aria-label="Next font">↓</button></span></div>
+  ${S.pcFonts||OWN.length>2?`<input type="search" class="fsearch" data-ffilter placeholder="Search fonts" value="${(S.ffilter||'').replace(/"/g,'&quot;')}" aria-label="Search fonts">`:''}
+  <div class="flist" id="flist" role="listbox" tabindex="0" aria-label="Fonts">${fontRows()}</div>
+  <div class="fadd"><button class="ghost" data-ownpick>+ Font file</button><input type="file" data-ownfile accept=".ttf,.otf,.woff,.woff2" hidden>${'queryLocalFonts' in window&&!S.pcFonts?'<button class="ghost" data-pcfonts>Fonts on this PC</button>':''}</div>
+  <p class="fnote">Arrow keys go through the list. A font file goes into the widget; a font on this PC is only named, so the game PC needs it too.</p>
+  <div class="sub">Size<output>${t.s} %</output></div><input type="range" data-r="fs" min="70" max="130" value="${t.s}" aria-label="Text size"><div class="ends"><span>smaller</span><span>bigger</span></div>`}
+// pick a font without redrawing the page, so the list keeps its place and focus
+function chooseFont(id){S.T[S.tx].f=id;redraw();const l=$('flist');if(!l)return;
+ let sel=null;for(const o of l.querySelectorAll('[role=option]')){const on=o.dataset.fo===id;o.setAttribute('aria-selected',on);if(on)sel=o}
+ $('fcur').textContent=fontName(id);if(sel){l.setAttribute('aria-activedescendant',sel.id);const lr=l.getBoundingClientRect(),r=sel.getBoundingClientRect();
+  if(r.top<lr.top)l.scrollTop-=lr.top-r.top+30;else if(r.bottom>lr.bottom)l.scrollTop+=r.bottom-lr.bottom+4}}
+function stepFont(d){const v=visibleFonts();if(!v.length)return;const i=v.findIndex(o=>o.id===S.T[S.tx].f);
+ const n=d==='home'?0:d==='end'?v.length-1:i<0?0:Math.max(0,Math.min(v.length-1,i+d));chooseFont(v[n].id)}
+// the editor page itself shows the font buttons in their own font
+function pageFaces(){$('fontcss').textContent=Object.entries(FONTDATA).map(([id,f])=>`@font-face{font-family:"wgf-${id}";src:url("${f.data}")}`).join('\n')}
+// a tacho with only one character skips that step
+const STEPS=Object.keys(set.themes||{}).length>1?['COLOUR','CHARACTER','FONT','LAYOUT','SIZE']:['COLOUR','FONT','LAYOUT','SIZE'];
+const S={step:0,theme:'original',pal:'original',tx:'speed',T:{speed:{f:'',s:100},gear:{f:'',s:100},unit:{f:'',s:100},nitrous:{f:'',s:100}},sz:80,d:null};
+const TEXTS=[['speed','Speed'],['gear','Gear'],['unit','Unit'],['nitrous','Nitrous'],['tach','RPM'],['delta','Best Lap']].filter(([key])=>{
+ const part=R.PARTS[SET+'/'+key];
+ return part && (key!=='nitrous'||SET.startsWith('hud')||part.svg().includes('<text'));
+});
+S.T=Object.fromEntries(TEXTS.map(([key])=>[key,{f:'',s:100}]));
+
+// stage: the HUD is drawn on a 1920x1080 picture and moved so the tacho sits in the middle
+const stage=document.querySelector('.stage'); $('g').remove();
+const world=document.createElement('div');world.className='world';world.style.cssText='position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;z-index:1';
+stage.appendChild(world);
+let hud;
+// the widgets on the game screen: the tacho and extras that can be switched on; each sits where the game would show it
+const WIDGETS=CFG.widgets;
+const EXTRA=Object.fromEntries(WIDGETS.flatMap(w=>(w.parts||[]).map(k=>[k,w.key])));
+const keyOf=n=>n.part.split('/')[1];
+const widgetOf=n=>EXTRA[keyOf(n)]||'main';
+// every extra starts switched on: the user sees everything and turns off what they do not want
+S.on=Object.fromEntries(WIDGETS.filter(w=>w.parts).map(w=>[w.key,true]));S.view='all';
+// size in game: every widget has its own size (100 % = as drawn)
+const fullScales=()=>Object.fromEntries(WIDGETS.map(w=>[w.key,100]));
+S.scales=fullScales();
+// the tacho grows from the bottom right corner of the screen, where it sits; the shift light from its own top centre;
+// the boost gauge and best lap from their own middle, so they stay where they are
+const PIVOT=[1890,1050];
+function boxOf(nodes){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const n of nodes){const r=R.rectOf(n);x0=Math.min(x0,r.x);y0=Math.min(y0,r.y);x1=Math.max(x1,r.x+r.w);y1=Math.max(y1,r.y+r.h)}return {x0,y0,x1,y1}}
+function pivotOf(key,nodes){if(key==='main')return CFG.pivot||PIVOT;const b=boxOf(nodes);return key==='shift'?[(b.x0+b.x1)/2,b.y0]:key==='shiftleft'?[b.x0,(b.y0+b.y1)/2]:[(b.x0+b.x1)/2,(b.y0+b.y1)/2]}
+function scaleNode(n,f,P){n.x=P[0]+(n.x-P[0])*f;n.y=P[1]+(n.y-P[1])*f;n.s*=f;if(n.ox!=null){n.ox=P[0]+(n.ox-P[0])*f;n.oy=P[1]+(n.oy-P[1])*f;n.os*=f}}
+// grow or shrink the nodes of one widget by f
+function scaleWidget(key,f,nodes){const all=nodes?null:R.flat(S.d.tree).map(x=>x.n);nodes=nodes||all.filter(n=>widgetOf(n)===key);if(!nodes.length)return;const P=pivotOf(key,nodes);for(const n of nodes)scaleNode(n,f,P);
+ // widgets that sit on the tacho (Flux HUD: best lap above the speed) move along with it and keep their own size
+ if(key==='main'&&all)for(const n of all.filter(n=>(CFG.carry||[]).includes(widgetOf(n)))){const b=boxOf([n]),bx=(b.x0+b.x1)/2,by=b.y1;
+  const dx=P[0]+(bx-P[0])*f-bx,dy=P[1]+(by-P[1])*f-by;n.x+=dx;n.y+=dy;if(n.ox!=null){n.ox+=dx;n.oy+=dy}}}
+const prune=(list,keep)=>list.flatMap(n=>n.type==='folder'?[{...n,children:prune(n.children,keep)}]:keep(n)?[n]:[]);
+function design(){let d=R.newDesign(SET,S.theme);
+ d.tree=prune(d.tree,n=>!EXTRA[keyOf(n)]||S.on[EXTRA[keyOf(n)]]);
+ const have=new Set(R.flat(d.tree).map(x=>keyOf(x.n)));
+ for(const w of WIDGETS)if(w.parts&&S.on[w.key])for(const k of w.parts)if(!have.has(k))d.tree.unshift(R.element(`${SET}/${k}`));
+ d=applyPalette(d,S.pal);if(S.own)d.palette={...d.palette,...S.own};
+ // a new preset or character keeps where the user put things and how big they made them
+ const old=S.d&&!S.fresh?new Map(R.flat(S.d.tree).map(x=>[x.n.part,x.n])):new Map();const fresh={};
+ for(const {n} of R.flat(d.tree)){const o=old.get(n.part);
+  if(o){Object.assign(n,{x:o.x,y:o.y,s:o.s});if(o.ox!=null)Object.assign(n,{ox:o.ox,oy:o.oy,os:o.os});if(o.r)n.r=o.r}else(fresh[widgetOf(n)]??=[]).push(n)}
+ // new pieces take the size their widget has now
+ for(const [k,list] of Object.entries(fresh))if(S.scales[k]!==100)scaleWidget(k,S.scales[k]/100,list);
+ for(const {n} of R.flat(d.tree))applyVisibility(n);
+ S.fresh=false;return d}
+function mount(){hud?.destroy();world.replaceChildren();const root=document.createElement('div');root.style.cssText='position:absolute;inset:0';world.appendChild(root);
+ S.d=design();fontCss();hud=R.createHud(root,S.d,{preview:true});hud.setInfo(INFO);hud.place(1,[0,0],1920);hud.update(carAt({...defaultSim(),playing:true},0));eyeCss?.();renderStrip();fit(true);requestAnimationFrame(()=>fit(true))}
+// the box of a widget on the 1920x1080 picture
+function widgetBox(key){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ for(const {n} of R.flat(S.d.tree)){if(n.visible===false)continue;const w=widgetOf(n);if(w!==key&&!(key==='main'&&w==='boost'))continue;const r=R.rectOf(n);x0=Math.min(x0,r.x);y0=Math.min(y0,r.y);x1=Math.max(x1,r.x+r.w);y1=Math.max(y1,r.y+r.h)}
+ return x1>x0?{x:x0,y:y0,w:x1-x0,h:y1-y0}:null}
+// the whole screen in the size step, otherwise zoomed in on the chosen widget
+function fit(instant){const sr=stage.getBoundingClientRect();if(!sr.width)return;
+ const all=STEPS[S.step]==='SIZE'||S.view==='all';const b=all?null:widgetBox(S.view);
+ let k,cx,cy;if(!b){k=Math.min(sr.width/1920,sr.height/1080);cx=960;cy=540}
+ else{k=Math.min(sr.width/b.w,sr.height/b.h)*(S.view==='main'?0.8:0.6);k=Math.min(k,sr.width/1920*6);cx=b.x+b.w/2;cy=b.y+b.h/2}
+ // the view stays on the picture: no black beyond the edge of the screenshot
+ const vw=sr.width/k,vh=sr.height/k;cx=vw>=1920?960:Math.min(Math.max(cx,vw/2),1920-vw/2);cy=vh>=1080?540:Math.min(Math.max(cy,vh/2),1080-vh/2);
+ window.K=k;world.style.transition=instant||matchMedia('(prefers-reduced-motion: reduce)').matches?'none':'transform .45s cubic-bezier(.3,.7,.2,1)';
+ world.style.transform=`translate(${sr.width/2-cx*k}px,${sr.height/2-cy*k}px) scale(${k})`}
+addEventListener('resize',()=>fit(true));
+world.addEventListener('transitionend',()=>placeBox?.());
+// each text of the gauge has its own font and size: stored on the part, drawn by the runtime (also in the widget)
+function fontCss(){const fonts={};
+ for(const {n} of R.flat(S.d.tree)){const t=S.T[n.part.split('/')[1]];if(!t)continue;
+  if(t.f||t.s!==100)n.font={f:t.f,s:t.s};else delete n.font;if(t.f&&FONTDATA[t.f])fonts[t.f]=FONTDATA[t.f]}
+ S.d.fonts=fonts}
+const redraw=()=>{fontCss();hud.sync(structuredClone(S.d));subCss()};
+pageFaces();
+// which roles really change something on Kitty
+function effective(){
+ const roles=new Set();
+ for(const part of R.partsOf(SET))for(const [role] of Object.values(part.colors||{}))if(role)roles.add(role);
+ return R.ROLES.filter(role=>roles.has(role));
+}
+const ROLES_ON=effective();
+const pals=Object.keys(set.palettes), themes=Object.keys(set.themes);
+const swatch=id=>{const p=applyPalette(R.newDesign(SET,S.theme),id).palette;return `--c:${p.glow};background:${p.base}`};
+const pages={
+ COLOUR:()=>`<div class="sub">Presets<output>${S.own?'Custom':NAMES[S.pal]||S.pal}</output></div>
+  <div class="looks">${pals.map(id=>`<button class="look" data-l="${id}" aria-pressed="${!S.own&&id==S.pal}"><span class="face" style="${swatch(id)}"></span>${id==='trollface'?'Trollface':NAMES[id]||id}</button>`).join('')}</div>
+  <div class="sub">Single colours</div>
+  <ul class="roles">${ROLES_ON.map(k=>`<li><span class="n">${ROLE[k][0]}<small>${ROLE[k][1]}</small></span><label>${S.d.palette[k]}<input type="color" data-k="${k}" value="${S.d.palette[k]}" aria-label="${ROLE[k][0]}"></label></li>`).join('')}</ul>
+  <p class="fnote">Click any part of the gauge to change its own colours${SET==='prismglitch'?' (hair, skin, each streak colour, metal …)':SET==='sakurasamurai'?' (hair, skin, clothes, eyes, metal …)':''}.</p>`,
+ CHARACTER:()=>`<div class="sub">Character</div><div class="motifs">${themes.map(id=>`<button data-m="${id}" aria-pressed="${id==S.theme}"><span class="thumb" data-thumb="${id}"></span><span>${id==='trollface'?'Trollface':NAMES[id]||id}</span></button>`).join('')}</div>`,
+ FONT:()=>fontPage(),
+ LAYOUT:()=>layoutPage(),
+ 'SIZE':()=>sizePage()};
+// size in game: one slider for everything, then one per widget that is switched on
+const shown=()=>WIDGETS.filter(w=>!w.parts||S.on[w.key]);
+function sizeRow(key,name,v){return `<div class="sub">${name}<output>${v} %</output></div><input type="range" data-scale="${key}" min="50" max="150" value="${v}" aria-label="${name} size"><div class="ends"><span>small</span><span>big</span></div>`}
+function sizePage(){const w=shown(),vs=w.map(x=>S.scales[x.key]),same=vs.every(v=>v===vs[0]);
+ return sizeRow('all','All widgets',same?vs[0]:Math.round(vs.reduce((a,b)=>a+b,0)/vs.length))+`<p class="fnote" style="margin:-2px 0 6px">${same?'':'The widgets have different sizes; this slider changes all of them by the same step.'}</p>`+w.map(x=>sizeRow(x.key,x.name,S.scales[x.key])).join('')}
+function thumbs(){for(const el of document.querySelectorAll('[data-thumb]')){const d=applyPalette(swapKind(R.newDesign(SET,el.dataset.thumb),'delta',''),S.pal);if(S.own)d.palette={...d.palette,...S.own};
+ const box=document.createElement('div');box.style.cssText='position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0';el.appendChild(box);
+ const h=R.createHud(box,d,{preview:false});h.setInfo(INFO);h.place(1,[0,0],1920);h.update(carAt(defaultSim(),0));
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const b0=box.getBoundingClientRect();for(const e of box.querySelectorAll('svg[data-id]')){const r=e.getBoundingClientRect();const cs=getComputedStyle(e);if(!r.width||cs.display=='none'||cs.visibility=='hidden'||e.closest('[style*="display: none"]'))continue;x0=Math.min(x0,r.left);y0=Math.min(y0,r.top);x1=Math.max(x1,r.right);y1=Math.max(y1,r.bottom)}
+ const k=Math.min(el.clientWidth/(x1-x0),el.clientHeight/(y1-y0));box.style.transform=`translate(${-(x0-b0.left)*k+(el.clientWidth-(x1-x0)*k)/2}px,${-(y0-b0.top)*k}px) scale(${k})`}}
+let render=function(){const name=STEPS[S.step];$('stepName').textContent=name;
+ $('dots').innerHTML=STEPS.map((s,i)=>`<button data-s="${i}" ${i==S.step?'aria-current="step"':''}>${i+1} ${s[0]+s.slice(1).toLowerCase()}</button>`).join('');
+ $('prev').disabled=$('prev2').disabled=S.step==0;$('next').disabled=S.step==STEPS.length-1;$('next2').textContent=S.step==STEPS.length-1?'Download':'Next';
+ $('page').innerHTML=pages[name]();$('page').querySelectorAll('input[type=range]').forEach(r=>{r.style.setProperty('--min',r.min);r.style.setProperty('--max',r.max);r.style.setProperty('--v',r.value)});
+ if(name==='CHARACTER')thumbs();
+ if(S.fitStep!==name){const was=S.fitStep;S.fitStep=name;if(was&&(was==='SIZE'||name==='SIZE'))fit()}
+ if(name==='FONT'){const l=$('flist'),o=l?.querySelector('[aria-selected=true]');if(o){l.setAttribute('aria-activedescendant',o.id);l.scrollTop=o.offsetTop-l.offsetTop-40}}}
+const go=d=>{if(S.sel){S.sel=null;render();return}if(d>0&&S.step==STEPS.length-1){document.querySelector('header .cta').click();return}S.step=Math.max(0,Math.min(STEPS.length-1,S.step+d));render()};
+$('prev').onclick=$('prev2').onclick=()=>go(-1);$('next').onclick=$('next2').onclick=()=>go(1);
+$('dots').onclick=e=>{const b=e.target.closest('[data-s]');if(b){S.step=+b.dataset.s;render()}};
+$('page').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.l){S.pal=b.dataset.l;S.own=null;mount()}if(b.dataset.m){S.theme=b.dataset.m;mount()}if(b.matches('[data-pcfonts]')){pcFonts();return}if(b.dataset.fstep){stepFont(+b.dataset.fstep);return}if(b.matches('[data-ownpick]')){$('page').querySelector('[data-ownfile]').click();return}if(b.dataset.tx)S.tx=b.dataset.tx;render()};
+$('page').oninput=e=>{const t=e.target;
+ if(t.dataset.k){S.own={...S.own,[t.dataset.k]:t.value};S.d.palette={...S.d.palette,[t.dataset.k]:t.value};redraw();t.parentNode.firstChild.textContent=t.value;
+  $('page').querySelectorAll('.look').forEach(l=>l.setAttribute('aria-pressed',false));{const o=$('page').querySelector('.sub output');if(o)o.textContent='Custom'}}
+ if(t.dataset.r){if(t.dataset.r=='fs')S.T[S.tx].s=+t.value;else S[t.dataset.r]=+t.value;t.style.setProperty('--v',t.value);t.previousElementSibling.querySelector('output').textContent=t.value+' %';t.dataset.r=='sz'?fit():redraw()}
+ if(t.matches('[data-ownfile]'))ownFile(t.files[0]);
+ if(t.matches('[data-scale]')){const key=t.dataset.scale,v=+t.value;
+  if(key==='all'){const w=shown(),avg=w.reduce((a,x)=>a+S.scales[x.key],0)/w.length,d=v-avg;
+   for(const x of w){const nv=Math.max(50,Math.min(150,Math.round(S.scales[x.key]+d)));if(nv!==S.scales[x.key]){scaleWidget(x.key,nv/S.scales[x.key]);S.scales[x.key]=nv}}}
+  else{scaleWidget(key,v/S.scales[key]);S.scales[key]=v}
+  redraw();syncSizeUi(t)}
+ if(t.matches('[data-ffilter]')){S.ffilter=t.value;$('flist').innerHTML=fontRows()}};
+$('page').addEventListener('click',e=>{const o=e.target.closest('[data-fo]');if(o){chooseFont(o.dataset.fo);$('flist').focus({preventScroll:true})}});
+$('page').addEventListener('keydown',e=>{if(!e.target.matches('#flist,[data-ffilter]'))return;
+ const k={ArrowDown:1,ArrowUp:-1,PageDown:5,PageUp:-5,Home:'home',End:'end'}[e.key];if(k==null||(e.target.matches('[data-ffilter]')&&typeof k==='string'))return;
+ e.preventDefault();stepFont(k)});
+// own font file: read whole (not cut down), checked by the browser before it is used
+async function ownFile(file){if(!file)return;if(file.size>2e6){alert('This font file is too big (2 MB at most).');return}
+ const data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(file)});
+ const id='u-'+(OWN.filter(f=>!f.id.startsWith('s:')).length+1);const name=file.name.replace(/\.[^.]+$/,'').slice(0,40);
+ const url='data:font/'+(file.name.split('.').pop().toLowerCase()||'ttf')+';base64,'+String(data).split(',')[1];
+ try{await new FontFace('probe-'+id,`url("${url}")`).load()}catch{alert('This file is not a font the browser can read.');return}
+ FONTDATA[id]={name,data:url};OWN.push({id,name});pageFaces();S.T[S.tx].f=id;redraw();render()}
+// fonts installed on this PC (Chrome and Edge on a computer ask for permission first)
+async function pcFonts(){try{const list=await window.queryLocalFonts();S.pcFonts=[...new Set(list.map(f=>f.family))].sort();render()}catch{alert('The browser did not allow reading the installed fonts.')}}
+// the strip: the whole screen, Kitty and the extras; an extra is switched on with its switch or by choosing it
+matchMedia('(max-width:760px)').addEventListener('change',()=>renderStrip());
+function renderStrip(){
+ $('strip').innerHTML=`<span class="grp">NFSU 2</span><button class="card" data-w="all" aria-pressed="${S.view==='all'}"><span class="wthumb scr"><i></i></span><span class="wn">Full view</span></button>`+
+  WIDGETS.map(w=>`<div class="card wcard${w.parts&&!S.on[w.key]?' off':''}"><button class="wsel" data-w="${w.key}" aria-pressed="${S.view===w.key}"><span class="wthumb" data-wthumb="${w.key}"></span><span class="wn">${w.name}${w.tag?` <small>${w.tag}</small>`:''}</span></button>${w.parts?`<button class="sw" role="switch" data-sw="${w.key}" aria-checked="${!!S.on[w.key]}" aria-label="${w.name} on"></button>`:''}</div>`).join('');
+ for(const el of $('strip').querySelectorAll('[data-wthumb]'))wthumb(el)}
+// a small still picture of one widget, in the current colours
+function wthumb(el){const key=el.dataset.wthumb,w=WIDGETS.find(x=>x.key===key);let d=R.newDesign(SET,S.theme);
+ d.tree=prune(d.tree,n=>widgetOf(n)===key);if(w.parts)for(const k of w.parts)if(!R.flat(d.tree).some(x=>keyOf(x.n)===k))d.tree.unshift(R.element(`${SET}/${k}`));
+ d=applyPalette(d,S.pal);if(S.own)d.palette={...d.palette,...S.own};
+ const box=document.createElement('div');box.style.cssText='position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;pointer-events:none';el.appendChild(box);
+ const h=R.createHud(box,d,{preview:true});h.setInfo(INFO);h.place(1,[0,0],1920);h.update(carAt({...defaultSim(),scene:w.scene||'race',playing:false,rpm:6300,gear:3},0));
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const {n} of R.flat(d.tree)){const r=R.rectOf(n);x0=Math.min(x0,r.x);y0=Math.min(y0,r.y);x1=Math.max(x1,r.x+r.w);y1=Math.max(y1,r.y+r.h)}
+ const W=el.clientWidth,H=el.clientHeight,k=Math.min(W/(x1-x0),H/(y1-y0));box.style.transform=`translate(${(W-(x1-x0)*k)/2-x0*k}px,${(H-(y1-y0)*k)/2-y0*k}px) scale(${k})`}
+function chooseWidget(key){if(key!=='all'&&key!=='main'&&!S.on[key]){S.on[key]=true;S.view=key;mount()}else{S.view=key;renderStrip();fit()}
+ const w=WIDGETS.find(x=>x.key===key);sim.scene=w?.scene||'race'}
+$('strip').addEventListener('click',e=>{const sw=e.target.closest('[data-sw]');
+ if(sw){const k=sw.dataset.sw;S.on[k]=!S.on[k];if(!S.on[k]&&S.view===k){S.view='main';sim.scene='race'}if(S.pick&&S.pick.kind==='node'&&EXTRA[S.pick.part]===k&&!S.on[k])S.pick=null;mount();render();return}
+ const b=e.target.closest('[data-w]');if(b)chooseWidget(b.dataset.w)});
+$('title').textContent=CFG.name;document.title='Widget Garage – '+CFG.name;
+$('reset').onclick=()=>{hiddenParts.clear();sim.scene='race';Object.assign(S,{theme:'original',pal:'original',own:null,scales:fullScales(),view:'main',on:{boost:true,delta:false,shift:false,shiftleft:false},sel:null,pick:null,fresh:true,tx:'speed',pcFonts:null,
+  T:Object.fromEntries(TEXTS.map(([k])=>[k,{f:'',s:100}])),subs:Object.fromEntries(Object.keys(SUBS).map(k=>[k,{dx:0,dy:0,s:1,r:0}]))});
+ mount();render()};
+// download the widget for nfsu2.xyz (colours, costume, places and sizes; fonts, rotation and face pieces are demo only)
+// the widget maker (with every tacho's source) loads only when someone downloads
+document.querySelector('header .cta').onclick=async()=>{const [{downloadWidget},{translator}]=await Promise.all([import('/src/ui/actions.js'),import('/src/lib/i18n.js')]);const out=structuredClone(S.d);out.tree=prune(out.tree,n=>n.visible!==false);downloadWidget(out,translator('en'))};
+
+// --- click any part of the tacho ---
+const PARTNAME=CFG.partName;
+const hiddenParts=new Set();
+function applyVisibility(n){
+ n.visible=!hiddenParts.has(keyOf(n));
+ if(n.part==='kitty/face')n.hiddenDetails=Object.keys(SUBS).filter(k=>hiddenParts.has(k))
+}
+function changeVisibility(keys,on){
+ for(const key of keys){
+  if(EXTRA[key])S.on[EXTRA[key]]=on;
+  else if(on)hiddenParts.delete(key);else hiddenParts.add(key)
+ }
+ S.sel=null;S.pick=null;
+ if(S.view!=='main'&&S.view!=='all'&&!S.on[S.view]){S.view='all';sim.scene='race'}
+ if(keys.some(k=>EXTRA[k]))mount();
+ else{for(const {n} of R.flat(S.d.tree))applyVisibility(n);redraw();renderStrip();fit(true)}
+ render()
+}
+function partsList(){
+ const list=$('partsList');list.replaceChildren();
+ function row(key,name,checked){
+  const label=document.createElement('label'),input=document.createElement('input');
+  input.type='checkbox';input.dataset.part=key;input.checked=checked;
+  input.onchange=()=>changeVisibility([key],input.checked);
+  label.append(input,name);list.append(label)
+ }
+ for(const {n} of R.flat(S.d.tree)){
+  const k=keyOf(n);if(EXTRA[k])continue;
+  row(k,PARTNAME[k]?.[0]||NODE_NAMES[k]||k,!hiddenParts.has(k));
+  if(k==='face')for(const [id,part] of Object.entries(SUBS))row(id,part.name,!hiddenParts.has(id))
+ }
+ for(const w of WIDGETS)if(w.parts)row(w.parts[0],w.name,!!S.on[w.key])
+}
+$('partsBtn').onclick=()=>{partsList();$('partsDialog').showModal()};
+for(const on of [true,false])$(on?'showParts':'hideParts').onclick=()=>{
+ changeVisibility([...$('partsList').querySelectorAll('input')].map(e=>e.dataset.part),on);partsList()
+};
+
+function partAt(x,y){const all=document.elementsFromPoint(x,y);
+ // the eyes show through the number field: they win over it
+ const sub=all.find(el=>subOf(el));if(sub)return sub.closest('svg[data-id]');
+ for(const el of all){if(!world.contains(el)||el.matches('svg[data-id]'))continue;const svg=el.closest('svg[data-id]');if(svg)return svg}return null}
+function nodeOf(svg){return R.flat(S.d.tree).map(x=>x.n).find(n=>n.id===svg.dataset.id)}
+let hovEls=[];
+function keyAt(svg,x,y){for(const el of document.elementsFromPoint(x,y)){if(!svg.contains(el)||el===svg)continue;const m=((el.getAttribute('fill')||'')+(el.getAttribute('stroke')||'')+(el.parentNode.getAttribute?.('fill')||'')).match(/--([a-z]+)/);if(m)return m[1]}return null}
+// overlays: copies of the marked shapes that carry one outline together (a filter on every single path of the
+// Möbius portrait, hundreds of them, made the editor stutter)
+let hovOv=[],hlN=0;
+const hlDefs=()=>document.getElementById('hl-defs')||document.body.appendChild(Object.assign(document.createElementNS('http://www.w3.org/2000/svg','svg'),{id:'hl-defs',style:'position:absolute;width:0;height:0'}));
+function clearHov(){hovEls.forEach(e=>{if(e.style.filter)e.style.filter=''});hovEls=[];hovOv.forEach(o=>o.remove());hovOv=[];document.getElementById('hl-defs')?.replaceChildren()}
+function overlayOf(svg,els){const ov=svg.cloneNode(false);ov.removeAttribute('data-id');ov.setAttribute('aria-hidden','true');ov.style.pointerEvents='none';ov.style.willChange='transform';// own layer: the ring is drawn once, not again with every move of the needle
+ 
+ const map=new Map([[svg,ov]]);
+ const holder=el=>{if(map.has(el))return map.get(el);const c=el.cloneNode(false);holder(el.parentNode).appendChild(c);map.set(el,c);return c};
+ for(const el of els)if(svg.contains(el)&&el!==svg)holder(el.parentNode).appendChild(el.cloneNode(true));
+ svg.after(ov);hovOv.push(ov);return ov}
+// the pointer is read once per frame, and the outline is only redrawn when it points at something else
+let hovSig='',hovRaf=0,hovEv=null;
+stage.addEventListener('mousemove',e=>{hovEv=e;if(!hovRaf)hovRaf=requestAnimationFrame(()=>{hovRaf=0;hoverAt(hovEv)})});
+function hoverAt(e){if(picking){if(hovEls.length||hovOv.length)clearHov();return}const p=partAt(e.clientX,e.clientY);stage.classList.toggle('world-hover',!!p);stage.classList.toggle('world-move',!!p&&canMove(p,e.clientX,e.clientY));
+ const k=p&&keyAt(p,e.clientX,e.clientY),sk=p&&subAt(e.clientX,e.clientY),sig=p?[p.dataset.id,k,sk,window.K].join():'';
+ if(sig===hovSig&&(hovEls.length||hovOv.length))return;hovSig=sig;clearHov();if(!p)return;
+ const els=k?colourEls(p,k):[];
+ hovEls=sk?subEls(sk):els.length&&['tongue','tick','panel','ear'].includes(k)?els:[p];outline(hovEls,p,sk&&sk.startsWith('eye')?'eye':sk?'lines':k)}
+stage.addEventListener('mouseleave',()=>{cancelAnimationFrame(hovRaf);hovRaf=0;hovSig='';clearHov()});
+function outline(els,svg,k){
+ const n=nodeOf(svg),P=n&&R.PARTS[n.part];if(!P)return;const key=k&&P.colors[k]?k:Object.keys(P.colors||{})[0];
+ const hex=key?R.colorOf(n,key,S.d.palette):'#808080';const v=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+ let c=v.map(x=>255-x);const L=a=>(0.299*a[0]+0.587*a[1]+0.114*a[2])/255;
+ if(Math.abs(L(v)-L(c))<0.45)c=L(v)>0.5?[0,0,0]:[255,255,255];
+ // one SVG filter pass draws a ring in both colours around the shapes, outside them, so nothing gets covered
+ const whole=(els.length===1&&els[0]===svg)||!!P.update;
+ const id='hl'+(++hlN),r1=(2/(window.K||1)).toFixed(2),r2=(4/(window.K||1)).toFixed(2);
+ hlDefs().insertAdjacentHTML('beforeend',`<filter id="${id}" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+  <feMorphology in="SourceAlpha" operator="dilate" radius="${r1}" result="d1"/><feMorphology in="SourceAlpha" operator="dilate" radius="${r2}" result="d2"/>
+  <feFlood flood-color="rgb(${c})"/><feComposite in2="d1" operator="in" result="a"/><feFlood flood-color="rgb(${v})"/><feComposite in2="d2" operator="in" result="b"/>
+  ${whole?'<feMerge><feMergeNode in="b"/><feMergeNode in="a"/><feMergeNode in="SourceGraphic"/></feMerge>':'<feMerge result="m"><feMergeNode in="b"/><feMergeNode in="a"/></feMerge><feComposite in="m" in2="SourceAlpha" operator="out"/>'}</filter>`);
+ // a part that changes while it is shown (needle, scale, numbers) or that is meant whole gets the ring itself;
+ // fixed shapes get it on a copy of only those shapes
+ if(whole){svg.style.filter=`url(#${id})`;if(!hovEls.includes(svg))hovEls.push(svg);return}
+ overlayOf(svg,els).style.filter=`url(#${id})`;
+}
+// move and resize: whole parts (speed, gear, unit, paw, mouth) and single pieces inside the face (eyes, brows)
+const MOVABLE=Object.keys(CFG.movable);
+const NODE_NAMES=CFG.movable;
+const SUBS={eyeL:{name:'Left eye',o:[88,221],is:el=>/var\(--(eye|shine)\)/.test(el.getAttribute('fill')||'')&&+el.getAttribute('cx')<180},
+ eyeR:{name:'Right eye',o:[272,280],is:el=>/var\(--(eye|shine)\)/.test(el.getAttribute('fill')||'')&&+el.getAttribute('cx')>=180},
+ browL:{name:'Left brow',o:[119,112],is:el=>(el.getAttribute('d')||'').startsWith('M103 100')},
+ browR:{name:'Right brow',o:[313,190],is:el=>(el.getAttribute('d')||'').startsWith('M285 177')}};
+if(!CFG.subs)for(const k in SUBS)delete SUBS[k];// Möbius: no loose face pieces
+S.subs=Object.fromEntries(Object.keys(SUBS).map(k=>[k,{dx:0,dy:0,s:1,r:0}]));
+function faceSvg(){const n=R.flat(S.d.tree).map(x=>x.n).find(x=>x.part.endsWith('/face'));return n&&world.querySelector(`svg[data-id="${n.id}"]`)}
+function subEls(k){const f=faceSvg();return f?[...f.querySelectorAll('ellipse,path')].filter(SUBS[k].is):[]}
+function subOf(el){const f=faceSvg();if(!f||!f.contains(el))return null;return Object.keys(SUBS).find(k=>SUBS[k].is(el))||null}
+function subCss(){for(const k in SUBS){const o=SUBS[k].o,e=S.subs[k];for(const el of subEls(k)){
+ el.style.transformBox='view-box';el.style.transformOrigin=`${o[0]}px ${o[1]}px`;el.style.translate=`${e.dx}px ${e.dy}px`;el.style.scale=e.s;el.style.rotate=`${e.r}deg`}}
+}
+const eyeCss=subCss;
+function faceUnit(){const svg=faceSvg();return svg?svg.getBoundingClientRect().width/svg.viewBox.baseVal.width:1}
+function subAt(x,y){for(const el of document.elementsFromPoint(x,y)){const k=subOf(el);if(k)return k}return null}
+// what is picked for moving: {kind:'node',part} or {kind:'sub',key}
+S.pick=null;
+function target(){const p=S.pick;if(!p)return null;
+ if(p.kind==='sub'){const E=S.subs[p.key],e0={...E};return {els:subEls(p.key),start(){Object.assign(e0,E)},
+   move(dx,dy){const u=faceUnit();E.dx=e0.dx+dx/u;E.dy=e0.dy+dy/u;subCss()},scale(k){E.s=Math.max(.4,Math.min(2.5,e0.s*k));subCss()},
+   setSize(v){E.s=v/100;subCss()},size:()=>Math.round(E.s*100),rot:()=>E.r,setRot(d){E.r=d;subCss()},sig:()=>JSON.stringify(E),reset(){Object.assign(E,{dx:0,dy:0,s:1,r:0});subCss()}}}
+ const n=R.flat(S.d.tree).map(x=>x.n).find(x=>x.part.endsWith('/'+p.part));const svg=n&&world.querySelector(`svg[data-id="${n.id}"]`);if(!svg)return null;
+ n.ox??=n.x;n.oy??=n.y;n.os??=n.s;const st={x:n.x,y:n.y,s:n.s};
+ const sync=redraw;
+ const keepCentre=(cx,cy)=>{const r=rectOf([world.querySelector(`svg[data-id="${n.id}"]`)]);n.x+=(cx-(r.x0+r.x1)/2)/window.K;n.y+=(cy-(r.y0+r.y1)/2)/window.K;sync()};
+ return {els:[svg],start(){Object.assign(st,{x:n.x,y:n.y,s:n.s})},move(dx,dy){n.x=st.x+dx/window.K;n.y=st.y+dy/window.K;sync()},
+  scale(k,cx,cy){n.s=Math.max(40,Math.min(250,st.s*k));sync();keepCentre(cx,cy)},
+  setSize(v){const r=rectOf([svg]),cx=(r.x0+r.x1)/2,cy=(r.y0+r.y1)/2;n.s=n.os*v/100;sync();keepCentre(cx,cy)},size:()=>Math.round(n.s/n.os*100),
+  sig:()=>[n.x,n.y,n.s,n.r].join(),rot:()=>n.r||0,setRot(d){if(d)n.r=d;else delete n.r;sync()},reset(){n.x=n.ox;n.y=n.oy;n.s=n.os;delete n.r;sync()}}}
+function pickItems(){const have=new Set(R.flat(S.d.tree).map(x=>x.n.part?.split('/')[1]));return [...MOVABLE.filter(k=>have.has(k)).map(k=>({kind:'node',part:k,name:NODE_NAMES[k]})),...Object.keys(SUBS).map(k=>({kind:'sub',key:k,name:SUBS[k].name}))]}
+const samePick=(a,b)=>a&&b&&a.kind===b.kind&&(a.part??a.key)===(b.part??b.key);
+function layoutPage(){return `<p style="color:var(--mute);font-size:13px;margin:0 0 14px">Pick a piece and drag it.<span class="kb"> Arrows + Shift rotates.</span></p>
+ <ul class="roles">${pickItems().map(it=>{const on=samePick(it,S.pick);const t=on?target():null;const id=it.part??it.key;
+  return `<li${on?' style="background:#ffffff0d;margin:0 -10px;padding:10px"':''}><button class="ghost" data-pick="${it.kind}:${id}" aria-pressed="${!!on}" style="justify-self:start">${it.name}</button>
+  ${on&&t?`<button class="ghost" data-preset title="Reset">↺ Reset</button>
+   <div style="grid-column:1/-1;display:grid;grid-template-columns:64px 1fr 48px;gap:4px 10px;align-items:center;margin-top:8px">
+    <span style="color:var(--mute);font-size:13px">Size</span><input type="range" data-psz min="40" max="250" value="${t.size()}" aria-label="${it.name} size"><output data-o="sz">${t.size()} %</output>
+    <span style="color:var(--mute);font-size:13px">Rotation</span><input type="range" data-prot min="-180" max="180" value="${t.rot()}" aria-label="${it.name} rotation"><output data-o="rot">${t.rot()}°</output></div>`:''}</li>`}).join('')}</ul>`}
+const bbox=document.createElement('div');bbox.className='bbox';bbox.innerHTML='<b title="Rotate"></b><i data-c="nw"></i><i data-c="ne"></i><i data-c="sw"></i><i data-c="se"></i>';stage.appendChild(bbox);
+function rectOf(els){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const root of els)for(const e of [root,...root.querySelectorAll('path,circle,ellipse,rect,line,polygon,text,use')]){if(e.tagName==='svg'||e.closest('defs'))continue;const r=e.getBoundingClientRect();if(!r.width&&!r.height)continue;x0=Math.min(x0,r.left);y0=Math.min(y0,r.top);x1=Math.max(x1,r.right);y1=Math.max(y1,r.bottom)}return {x0,y0,x1,y1}}
+// the live numbers change width all the time: while nothing is moved, the box only grows, so it stands still
+let boxKey='',boxR=null;
+function placeBox(){const t=(S.sel||STEPS[S.step]==='LAYOUT')?target():null;if(!t||!t.els.length){bbox.style.display='none';boxKey='';return}let r=rectOf(t.els);const sr=stage.getBoundingClientRect();
+ const key=[JSON.stringify(S.pick),t.sig(),window.K,sr.width,sr.height,JSON.stringify(S.T)].join('|');
+ if(key===boxKey&&boxR)r={x0:Math.min(r.x0,boxR.x0),y0:Math.min(r.y0,boxR.y0),x1:Math.max(r.x1,boxR.x1),y1:Math.max(r.y1,boxR.y1)};boxKey=key;boxR=r;
+ Object.assign(bbox.style,{display:'block',left:r.x0-sr.left-4+'px',top:r.y0-sr.top-4+'px',width:r.x1-r.x0+8+'px',height:r.y1-r.y0+8+'px'})}
+let rs=null;
+// keyboard: arrows move the picked piece by 1 px, Shift + arrows rotate it by 1 degree
+addEventListener('keydown',e=>{if(!e.key.startsWith('Arrow')||e.target.closest?.('input,select,textarea,#flist'))return;
+ if(STEPS[S.step]==='FONT'&&!S.sel&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();stepFont(e.key==='ArrowUp'?-1:1);return}
+ const t=(S.sel||STEPS[S.step]==='LAYOUT')?target():null;if(!t)return;e.preventDefault();
+ if(e.shiftKey){const d=(e.key==='ArrowLeft'||e.key==='ArrowDown')?-1:1;t.setRot(t.rot()+d);syncLayoutUi()}
+ else{t.start();t.move(e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0,e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0)}placeBox()});
+let rot=null;const rh=bbox.querySelector('b');
+rh.addEventListener('pointerdown',e=>{const t=target();if(!t)return;goLayout();const r=rectOf(t.els),cx=(r.x0+r.x1)/2,cy=(r.y0+r.y1)/2;
+ rot={t,cx,cy,a0:Math.atan2(e.clientY-cy,e.clientX-cx),r0:t.rot()};e.preventDefault();e.stopPropagation();try{rh.setPointerCapture(e.pointerId)}catch{}});
+rh.addEventListener('pointermove',e=>{if(!rot)return;let d=rot.r0+(Math.atan2(e.clientY-rot.cy,e.clientX-rot.cx)-rot.a0)*180/Math.PI;
+ d=((d+180)%360+360)%360-180;if(Math.abs(d%45)<4||Math.abs(d%45)>41)d=Math.round(d/45)*45;// snaps to 0/45/90
+ rot.t.setRot(Math.round(d));syncLayoutUi();e.stopPropagation()});
+rh.addEventListener('pointerup',e=>{rot=null;e.stopPropagation()});
+bbox.addEventListener('pointerdown',e=>{if(e.target===rh)return;const t=target();if(!t)return;goLayout();const r=rectOf(t.els),cx=(r.x0+r.x1)/2,cy=(r.y0+r.y1)/2;t.start();
+ rs={t,cx,cy,d0:Math.hypot(e.clientX-cx,e.clientY-cy)};e.preventDefault();try{bbox.setPointerCapture(e.pointerId)}catch{};e.stopPropagation()});
+bbox.addEventListener('pointermove',e=>{if(!rs)return;rs.t.scale(Math.hypot(e.clientX-rs.cx,e.clientY-rs.cy)/rs.d0,rs.cx,rs.cy);placeBox();syncLayoutUi()});
+bbox.addEventListener('pointerup',()=>{rs=null});
+bbox.addEventListener('click',e=>e.stopPropagation());let drag=null,dragged=false;
+function canMove(svg,x,y){const n=nodeOf(svg);if(!n)return false;return MOVABLE.includes(n.part.split('/')[1])||!!subAt(x,y)}
+stage.addEventListener('pointerdown',e=>{const svg=partAt(e.clientX,e.clientY);if(!svg||!canMove(svg,e.clientX,e.clientY))return;
+ // select what is under the pointer, then move it
+ dragged=false;stage.dispatchEvent(new MouseEvent('click',{clientX:e.clientX,clientY:e.clientY,bubbles:true}));const t=target();if(!t)return;t.start();
+ drag={t,x:e.clientX,y:e.clientY};dragged=false;e.preventDefault();stage.classList.add('dragging');try{stage.setPointerCapture(e.pointerId)}catch{}});
+stage.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!dragged&&Math.hypot(dx,dy)<4)return;dragged=true;drag.t.move(dx,dy);placeBox()});
+stage.addEventListener('pointerup',()=>{drag=null;stage.classList.remove('dragging')});
+stage.addEventListener('click',e=>{if(dragged){dragged=false;e.stopImmediatePropagation()}},true);
+stage.addEventListener('click',e=>{
+ const svg=partAt(e.clientX,e.clientY);if(!svg)return;const n=nodeOf(svg);if(!n)return;
+ const key=n.part.split('/')[1],P=R.PARTS[n.part];
+ if(STEPS[S.step]==='LAYOUT'&&!S.sel){const sk=subAt(e.clientX,e.clientY);const p=sk?{kind:'sub',key:sk}:MOVABLE.includes(key)?{kind:'node',part:key}:null;if(p){S.pick=p;render()}return}
+ let hit=null;for(const el of document.elementsFromPoint(e.clientX,e.clientY)){if(!svg.contains(el)||el===svg)continue;const m=((el.getAttribute('fill')||'')+(el.getAttribute('stroke')||'')+(el.parentNode.getAttribute?.('fill')||'')).match(/--([a-z]+)/);if(m){hit=m[1];break}}
+ if(hit==='ear'&&SET==='kitty'){const f=R.flat(S.d.tree).map(x=>x.n).find(x=>x.part==='kitty/face');S.sel={key:'face',id:f.id,hit,ear:n.id,roles:[],txt:false};render();return}
+ S.sel={key,id:n.id,hit,roles:[...new Set(Object.values(P.colors||{}).map(c=>c[0]).filter(r=>r&&ROLES_ON.includes(r)))],txt:TEXTS.some(([k])=>k===key)};if(S.sel.txt)S.tx=key;
+ {const sk=subAt(e.clientX,e.clientY);S.pick=sk?{kind:'sub',key:sk}:MOVABLE.includes(key)?{kind:'node',part:key}:null}
+ render();
+});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sel){S.sel=null;render()}});
+const baseRender=render;
+const KEYNAME={good:'Good shift (blue)',perfect:'Perfect shift (green)',over:'Over rev (red)',tick:'Arrows',label:'Nitrous %',nose:'Nose shine',band:'Nitrous',dark:'Nitrous frame',pointer:'Pointer',fur:'Fur',lines:'Outlines',eye:'Eyes',shine:'Eye shine',tongue:'Tongue',panel:'Number field',ear:'Inner ear',ring:'Ring',red:'Red zone',glow:'Glow',tick:'Arrows',text:'Numbers',bubble:'Background',line:'Outline',fast:'Faster',slow:'Slower',light:'Lit prints',shift:'At the shift point',red:'Red zone',...CFG.keyName};
+function nodeById(id){return R.flat(S.d.tree).map(x=>x.n).find(n=>n.id===id)}
+function partColors(){const n=nodeById(S.sel.id),P=R.PARTS[n.part];let keys=Object.keys(P.colors||{});
+  keys=keys.filter(k=>k!=='ear');const panelNode=R.flat(S.d.tree).map(x=>x.n).find(x=>x.part==='kitty/panel');const rows=keys.map(k=>[n,k]);if(n.part==='kitty/face'&&panelNode)rows.splice(1,0,[panelNode,'ear']);
+ return `<ul class="roles">${rows.map(([nn,k])=>{const v=R.colorOf(nn,k,S.d.palette);return `<li${k===S.sel.hit?' style="background:#ffffff0d;margin:0 -10px;padding:10px"':''}><span class="n">${KEYNAME[k]||k}</span><label>${v}<input type="color" data-nk="${k}" data-id="${nn.id}" value="${v}" aria-label="${KEYNAME[k]||k}"></label></li>`}).join('')}</ul>`}
+// pointing at a colour in the side panel shows what it colours on the gauge, with the same outline as on the gauge
+function colourEls(svg,k){return [...svg.querySelectorAll(`[fill*="var(--${k})"],[stroke*="var(--${k})"]`)]}
+function showColour(row){clearHov();if(!row)return;const nk=row.querySelector('[data-nk]'),rk=row.querySelector('input[data-k]');
+ if(nk){const svg=world.querySelector(`svg[data-id="${nk.dataset.id}"]`);if(!svg)return;const els=colourEls(svg,nk.dataset.nk);hovEls=els;outline(els,svg,nk.dataset.nk);return}
+ if(!rk)return;const role=rk.dataset.k;
+ for(const {n} of R.flat(S.d.tree)){const P=R.PARTS[n.part],svg=world.querySelector(`svg[data-id="${n.id}"]`);if(!P||!svg)continue;
+  for(const [k,[r]] of Object.entries(P.colors)){if(r!==role||n.colors?.[k])continue;const els=colourEls(svg,k);if(!els.length)continue;hovEls.push(...els);outline(els,svg,k)}}}
+let colRow=null;
+// a row is outlined on the gauge only when the pointer rests on it a moment: sweeping over the list draws nothing.
+// While a colour picker is open nothing is outlined (the outline would hide the colour being chosen).
+let colWait=0,picking=false;
+const showSoon=()=>{clearTimeout(colWait);clearHov();if(picking||!colRow)return;colWait=setTimeout(()=>{if(!picking&&colRow)showColour(colRow)},110)};
+$('page').addEventListener('pointerover',e=>{const row=e.target.closest('.roles li');if(row!==colRow){colRow=row;showSoon()}});
+$('page').addEventListener('pointerleave',()=>{colRow=null;clearTimeout(colWait);clearHov()});
+$('page').addEventListener('focusin',e=>{const row=e.target.closest('.roles li');if(row&&!picking&&e.target.matches(':focus-visible')){colRow=row;showColour(row)}});
+// the picker opens with a click (or Enter / Space) on a colour field; it is done when the field loses focus or the colour is set
+const startPick=e=>{if(!e.target.matches?.('input[type=color]'))return;picking=true;clearTimeout(colWait);hovSig='';clearHov()};
+$('page').addEventListener('click',startPick,true);
+$('page').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')startPick(e)},true);
+$('page').addEventListener('change',e=>{if(e.target.matches('input[type=color]'))picking=false});
+$('page').addEventListener('focusout',e=>{if(e.target.matches('input[type=color]'))picking=false},true);
+addEventListener('pointerdown',e=>{if(picking&&!e.target.matches?.('input[type=color]'))picking=false},true);
+$('page').addEventListener('focusout',e=>{if(!e.relatedTarget?.closest?.('.roles li')){colRow=null;clearHov()}});
+$('page').addEventListener('input',e=>{const t=e.target;if(!t.dataset.nk)return;const n=nodeById(t.dataset.id);n.colors={...n.colors,[t.dataset.nk]:t.value};hud.sync(structuredClone(S.d));t.parentNode.firstChild.textContent=t.value});
+render=function(){
+ if(!S.sel){document.querySelector('.foot').style.display='';$('dots').style.display='';return baseRender()}
+ const {key,roles,txt}=S.sel,[title,sub]=PARTNAME[key]||[key,''];
+ $('stepName').textContent=title.toUpperCase();$('prev').disabled=false;$('next').disabled=true;$('dots').style.display='none';
+ $('page').innerHTML=`<button class="ghost" data-back style="margin-bottom:18px">← Back to the steps</button><div class="sub">${sub}</div>
+  <button class="ghost" data-hide-part>Hide part</button>
+  ${partColors()}
+  ${S.pick?`<div class="sub">Position</div><p style="color:var(--mute);font-size:13px;margin:0 0 10px">Drag to move.<span class="kb"> Arrows + Shift rotates.</span></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="cta" data-golayout>Size &amp; rotation</button><button class="ghost" data-resetpos>Reset</button></div>`:''}${txt?`<div class="sub">Font</div><div class="seg">${fonts.map((f,i)=>`<button data-f="${i}" aria-pressed="${i==S.T[S.tx].f}"><span style="font-family:${f[1]};font-style:${f[2]}">128</span><span>${f[0]}</span></button>`).join('')}</div>`:''}`;
+ document.querySelector('.foot').style.display='none';
+};
+$('page').addEventListener('click',e=>{if(e.target.closest('[data-hide-part]')){changeVisibility([S.pick?.kind==='sub'?S.pick.key:S.sel.key],false);return}if(e.target.closest('[data-back]')){S.sel=null;render()}});
+$('page').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b){const [kind,id]=b.dataset.pick.split(':');S.pick=kind==='sub'?{kind,key:id}:{kind,part:id};render()}
+ if(e.target.closest('[data-preset]')){target()?.reset();render()}});
+$('page').addEventListener('input',e=>{const t=target();if(!t)return;
+ if(e.target.matches('[data-psz]'))t.setSize(+e.target.value);else if(e.target.matches('[data-prot]'))t.setRot(+e.target.value);else return;syncLayoutUi()});
+// keep the layout sliders in step with the handles on the gauge
+// keep every size slider in step after one of them moved (not the one under the finger)
+function syncSizeUi(active){const w=shown(),vs=w.map(x=>S.scales[x.key]),same=vs.every(v=>v===vs[0]);
+ for(const r of $('page').querySelectorAll('[data-scale]')){const k=r.dataset.scale,v=k==='all'?(same?vs[0]:Math.round(vs.reduce((a,b)=>a+b,0)/vs.length)):S.scales[k];
+  if(r!==active)r.value=v;r.style.setProperty('--v',r.value);r.previousElementSibling.querySelector('output').textContent=v+' %'}
+ const note=$('page').querySelector('.fnote');if(note)note.textContent=same?'':'The widgets have different sizes; this slider changes all of them by the same step.'}
+function syncLayoutUi(){const t=target();if(!t)return;const sz=$('page').querySelector('[data-psz]'),ro=$('page').querySelector('[data-prot]');
+ if(sz){sz.value=t.size();sz.style.setProperty('--v',sz.value);$('page').querySelector('[data-o=sz]').textContent=t.size()+' %'}
+ if(ro){ro.value=t.rot();ro.style.setProperty('--v',ro.value);$('page').querySelector('[data-o=rot]').textContent=t.rot()+'°'}}
+// open the layout step with the picked piece (from the handles or the button in a part's menu)
+function goLayout(){const li=STEPS.indexOf('LAYOUT');if(S.sel||S.step!==li){S.sel=null;S.step=li;render()}
+ requestAnimationFrame(()=>{const p=$('page'),li=p.querySelector('[data-pick][aria-pressed=true]')?.closest('li');if(li)p.scrollTop+=li.getBoundingClientRect().top-p.getBoundingClientRect().top-8})}
+$('page').addEventListener('click',e=>{if(e.target.closest('[data-golayout]'))goLayout()});
+$('page').addEventListener('click',e=>{if(!e.target.closest('[data-resetpos]'))return;target()?.reset();placeBox()});
+mount();render();
+const sim={...defaultSim(),playing:true,scene:'race'},t0=performance.now();
+(function run(){hud.update(carAt(sim,(performance.now()-t0)/1000));subCss();placeBox();requestAnimationFrame(run)})();
+</script></body></html>

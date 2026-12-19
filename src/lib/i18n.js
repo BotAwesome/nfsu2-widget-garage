@@ -1156,6 +1156,8 @@ const ru = {
   'color.scale': 'Шкала', 'color.flux': 'Поток',
 };
 
+for(const m of [en,de,es,fr,it,pl,ptBR,ru]) Object.assign(m,{'set.desc.yugimuto':'Yugi Muto fan art with the Millennium Puzzle.','color.gold':'Gold','color.jacket':'Jacket'});
+for(const m of [en,de,es,fr,it,pl,ptBR,ru]) m['theme.trollface']='Trollface';
 export const MESSAGES = { en, de, es, fr, it, pl, 'pt-BR': ptBR, ru };
 
 /** The best of the eight languages for the browser's preferred languages; English when none fits. */

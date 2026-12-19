@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Widget Garage – Pick a gauge</title>
+<meta name="description" content="Pick a gauge, change its colours, move or hide individual parts and download your custom HUD for free.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://botaweso.me/widget-garage-editor/">
+<meta property="og:title" content="Widget Garage – Customise your NFS Underground 2 HUD">
+<meta property="og:description" content="Pick a gauge, change its colours, move or hide individual parts and download your custom HUD for free.">
+<meta property="og:image" content="https://botaweso.me/widget-garage-editor/Garage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Widget Garage showing the Kitty, Claw and Circuit gauges">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Widget Garage – Customise your NFS Underground 2 HUD">
+<meta name="twitter:description" content="Pick a gauge, change its colours, move or hide individual parts and download your custom HUD for free.">
+<meta name="twitter:image" content="https://botaweso.me/widget-garage-editor/Garage.png">
+<style>
+body{height:100dvh;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
+.carousel{position:relative;min-height:0;overflow:hidden}
+.track{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:manipulation}
+@media (prefers-reduced-motion:no-preference){.track{scroll-behavior:smooth}}
+.slide{flex:0 0 100%;position:relative;scroll-snap-align:center}
+.slide .wg-shot{position:absolute;inset:0}
+.actions{flex:none;display:flex;gap:8px;align-items:center;padding:8px 12px 8px 0}
+.ghost{background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:10px 20px;font:600 15px "Segoe UI",sans-serif;cursor:pointer;white-space:nowrap}
+.ghost:hover{background:#ffffff14}
+.ask{width:min(520px,92vw);padding:24px;border:1px solid #ffffff2a;border-radius:18px;background:#141311;color:var(--ink)}
+.ask::backdrop{background:#000a}
+.ask h1{margin:0 0 4px;font:700 22px Bahnschrift,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.ask p{margin:0 0 18px;color:var(--mute)}
+.ask .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ask .two button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:10px;justify-items:center;padding:16px;border:1px solid var(--line);border-radius:14px;font-weight:600}
+.ask .two button:hover{border-color:var(--accent)}.ask .two button:focus-visible{outline:3px solid var(--ink)}
+.ask svg{width:100%;max-width:180px;height:auto}
+.ask .cancel{margin-top:14px;background:none;border:0;color:var(--mute);cursor:pointer;font:inherit}
+.btn{display:inline-block;background:var(--accent);color:#111;text-decoration:none;border-radius:999px;padding:10px 22px;font-weight:600;white-space:nowrap}
+.arrows{position:absolute;inset:0;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:0 14px;pointer-events:none}
+.arrows button{pointer-events:auto;width:52px;height:52px;border-radius:50%;border:1px solid #fff5;background:#0008;color:#fff;font-size:24px;cursor:pointer;touch-action:manipulation}
+.arrows button:hover{background:#000c}
+.names{display:flex;gap:4px;overflow-x:auto;padding:10px 16px;scrollbar-width:thin}
+.names button{flex:none;font:700 13px Bahnschrift,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);background:none;border:1px solid transparent;border-radius:8px;padding:9px 14px;cursor:pointer}
+.names button:hover{color:var(--ink)}
+.names button[aria-current=true]{color:var(--ink);border-color:var(--ink)}
+.names .sep{flex:none;width:1px;background:var(--line);margin:6px 8px}
+.foot{display:flex;align-items:stretch;border-top:1px solid var(--line);background:var(--panel);min-width:0}
+.foot .names{border-top:0;flex:1;min-width:0}
+.open{flex:none;display:flex;align-items:center;gap:8px;margin:8px 0 8px 12px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#ffffff0d;color:var(--ink);font:600 14px "Segoe UI",sans-serif;cursor:pointer}
+.open:hover{background:#ffffff1a}.open svg{width:14px;height:14px}
+/* the drawer: a sheet that slides up from the footer */
+.drawer{margin:auto 0 0;width:100%;max-width:none;max-height:min(78dvh,760px);padding:0;border:0;border-top:1px solid #ffffff2a;border-radius:20px 20px 0 0;background:#141311;color:var(--ink);overscroll-behavior-y:contain;
+ translate:0 100%;transition:translate .28s cubic-bezier(.2,.8,.2,1),overlay .28s allow-discrete,display .28s allow-discrete}
+.drawer[open]{translate:0 0}
+@starting-style{.drawer[open]{translate:0 100%}}
+.drawer::backdrop{background:#0000;transition:background .28s,overlay .28s allow-discrete,display .28s allow-discrete}
+.drawer[open]::backdrop{background:#000a}
+@starting-style{.drawer[open]::backdrop{background:#0000}}
+@media (prefers-reduced-motion:reduce){.drawer,.drawer::backdrop{transition:none}}
+.drawer-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;padding:14px 22px;background:#141311;border-bottom:1px solid var(--line)}
+.drawer-head::before{content:"";position:absolute;left:50%;top:6px;width:42px;height:4px;border-radius:2px;background:#ffffff30;translate:-50% 0}
+.drawer h1{margin:0;font:700 20px Bahnschrift,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.drawer .close{margin-left:auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink);font-size:18px;cursor:pointer}
+.drawer h2{margin:18px 22px 8px;font:600 12px "Segoe UI",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;padding:0 22px}
+.drawer .body{padding-bottom:24px}
+.pick{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+.pick:hover{border-color:#ffffff66}.pick:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.pick[aria-current=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.pick .wg-shot{aspect-ratio:16/9}
+.pick b{display:flex;justify-content:space-between;padding:8px 11px;font:700 14px Bahnschrift,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.pick[aria-current=true] b::after{content:"Shown";font:500 11px "Segoe UI",sans-serif;letter-spacing:0;text-transform:none;color:var(--accent)}
+kbd{border:1px solid #fff5;border-radius:4px;padding:0 5px;font:inherit}
+</style></head><body>
+<section class="carousel" aria-roledescription="carousel" aria-label="Gauges">
+ <div class="arrows"><button type="button" data-d="-1" aria-label="Previous gauge">‹</button><button type="button" data-d="1" aria-label="Next gauge">›</button></div>
+ <div class="track" id="track" tabindex="0" role="group" aria-label="Gauges"></div>
+ <p class="visually-hidden" role="status" aria-live="polite" id="status"></p>
+</section>
+<div class="foot">
+ <button type="button" class="open" id="open" command="show-modal" commandfor="drawer" aria-haspopup="dialog"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 9l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>All gauges</button>
+ <nav class="names" id="names" aria-label="Choose a gauge"></nav>
+ <div class="actions"><button type="button" class="ghost" id="dl" command="show-modal" commandfor="ask" aria-haspopup="dialog">Download</button><a class="btn" id="go">Customise →</a></div>
+</div>
+<dialog class="ask" id="ask" closedby="any" aria-labelledby="ask-h">
+ <h1 id="ask-h">Drag bar</h1><p>Where should the drag bar sit on your screen? You can change everything else later in the garage.</p>
+ <div class="two">
+  <button type="button" data-bar="shift"><svg viewBox="0 0 160 90" aria-hidden="true"><rect x="1" y="1" width="158" height="88" rx="6" fill="#222" stroke="#555"/><rect x="30" y="14" width="100" height="8" rx="2" fill="var(--accent)"/></svg>Top</button>
+  <button type="button" data-bar="shiftleft"><svg viewBox="0 0 160 90" aria-hidden="true"><rect x="1" y="1" width="158" height="88" rx="6" fill="#222" stroke="#555"/><rect x="10" y="14" width="8" height="62" rx="2" fill="var(--accent)"/></svg>Left</button>
+ </div>
+ <button type="button" class="cancel" command="close" commandfor="ask">Cancel</button>
+</dialog>
+<dialog class="drawer" id="drawer" closedby="any" aria-labelledby="drawer-h">
+ <div class="drawer-head"><h1 id="drawer-h">All gauges</h1><button type="button" class="close" command="close" commandfor="drawer" aria-label="Close">✕</button></div>
+ <div class="body" id="drawer-body"></div>
+</dialog>
+<script type="module">
+import { GAUGES, GROUPS, thumb, editorUrl, full } from './gauges.js';
+const track = document.getElementById('track'), names = document.getElementById('names'), T = [];
+let group = null;
+GAUGES.forEach((g, i) => {
+  const s = document.createElement('div'); s.className = 'slide';
+  s.setAttribute('role', 'group'); s.setAttribute('aria-roledescription', 'slide'); s.setAttribute('aria-label', `${i + 1} of ${GAUGES.length}: ${g.name}`);
+  s.innerHTML = '<div></div>';
+  track.append(s); T.push(thumb(s.firstElementChild, g.set, { mode: 'screen' }));
+  if (group && group !== g.group) names.insertAdjacentHTML('beforeend', '<span class="sep" aria-hidden="true"></span>');
+  group = g.group;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = g.name; b.dataset.i = i; names.append(b);
+});
+const marks = [...names.querySelectorAll('button')];
+const nearest = () => Math.round(track.scrollLeft / track.clientWidth);
+const baseUrl = new URL('./', document.baseURI);
+const slug = g => g.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+let cur = -1, target = null;
+const go = (i) => { i = (i + GAUGES.length) % GAUGES.length; target = i; mark(i); track.scrollTo({ left: i * track.clientWidth }); };
+function mark(i) { marks.forEach((m, j) => m.setAttribute('aria-current', j === i)); marks[i].scrollIntoView({ block: 'nearest', inline: 'nearest' }); const g = GAUGES[i]; const go = document.getElementById('go'); go.href = document.querySelector('meta[name=wg-static]') ? new URL(slug(g)+'/editor.html',baseUrl) : editorUrl(g.set); go.setAttribute('aria-label', `Customise ${g.name}`); }
+function settle() {
+  const i = nearest(); target = null; if (i === cur) return;
+  if (cur >= 0) { T[cur].stop(); document.getElementById('status').textContent = `${GAUGES[i].name}, ${i + 1} of ${GAUGES.length}`; }
+  const updateUrl = cur >= 0 || location.hash;
+  cur = i; T[i].play(); mark(i);
+  if (updateUrl) history.replaceState(null, '', document.querySelector('meta[name=wg-static]') ? new URL(slug(GAUGES[i])+'/',baseUrl) : '#'+GAUGES[i].set);
+}
+let raf = 0;
+track.addEventListener('scroll', () => { if (target !== null || raf) return; raf = requestAnimationFrame(() => { raf = 0; mark(nearest()); }); });
+if ('onscrollend' in window) track.addEventListener('scrollend', settle);
+else { let t; track.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(settle, 120); }); }
+document.querySelector('.arrows').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) go((target ?? nearest()) + +b.dataset.d); });
+names.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); });
+// like the car select in the game: the arrow keys browse (not while typing or inside a control)
+document.addEventListener('keydown', (e) => {
+  if (e.target.closest('input,textarea,select,button,a') || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); go((target ?? nearest()) + (e.key === 'ArrowRight' ? 1 : -1)); }
+});
+const start = Math.max(0, GAUGES.findIndex((g) => g.set === (location.hash.slice(1) || document.querySelector('meta[name=wg-set]')?.content)));
+requestAnimationFrame(() => { track.style.scrollBehavior = 'auto'; track.scrollLeft = start * track.clientWidth; track.style.scrollBehavior = ''; settle(); });
+addEventListener('resize', () => { track.style.scrollBehavior = 'auto'; track.scrollLeft = cur * track.clientWidth; track.style.scrollBehavior = ''; });
+
+// the drawer: every gauge as a preview, built the first time it opens
+const drawer = document.getElementById('drawer'), body = document.getElementById('drawer-body'), picks = [];
+if (!('commandForElement' in HTMLButtonElement.prototype))
+  // without invoker commands the same buttons work through a click
+  for (const b of document.querySelectorAll('button[commandfor]')) b.addEventListener('click', () => { const d = document.getElementById(b.getAttribute('commandfor')); b.getAttribute('command') === 'close' ? d.close() : d.showModal(); });
+if (!('closedBy' in HTMLDialogElement.prototype))
+  for (const d of document.querySelectorAll('dialog[closedby="any"]')) {
+    const outside = (e) => { const r = d.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+    let down = false;
+    d.addEventListener('pointerdown', (e) => { down = outside(e); });
+    d.addEventListener('pointerup', (e) => { if (down && outside(e)) d.close(); });
+  }
+// download: the gauge as designed, with the drag bar the user picks
+const ask = document.getElementById('ask');
+ask.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-bar]'); if (!b) return;
+  ask.close();
+  const g = GAUGES[cur >= 0 ? cur : nearest()], d = full(g.set), drop = b.dataset.bar === 'shift' ? 'shiftleft' : 'shift';
+  const prune = (list) => list.flatMap((n) => n.type === 'folder' ? [{ ...n, children: prune(n.children) }] : n.part === `${g.set}/${drop}` ? [] : [n]);
+  d.tree = prune(d.tree);
+  const [{ downloadWidget }, { translator }] = await Promise.all([import('/src/ui/actions.js'), import('/src/lib/i18n.js')]);
+  downloadWidget(d, translator('en'));
+});
+let built = false;
+drawer.addEventListener('toggle', (e) => {
+  if (e.newState !== 'open') { picks.forEach((p) => p.t.stop()); return; }
+  if (!built) {
+    built = true;
+    for (const [gid, label] of Object.entries(GROUPS)) {
+      const list = GAUGES.map((g, i) => [g, i]).filter(([g]) => g.group === gid); if (!list.length) continue;
+      body.insertAdjacentHTML('beforeend', `<h2>${label} · ${list.length}</h2>`);
+      const grid = document.createElement('div'); grid.className = 'picks'; body.append(grid);
+      for (const [g, i] of list) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'pick';
+        b.innerHTML = `<div></div><b>${g.name}</b>`; grid.append(b);
+        const t = thumb(b.firstElementChild, g.set); picks.push({ b, t, i });
+        for (const [on, off] of [['pointerenter', 'pointerleave'], ['focus', 'blur']]) { b.addEventListener(on, t.play); b.addEventListener(off, t.stop); }
+        b.addEventListener('click', () => { drawer.close(); go(i); });
+      }
+    }
+  }
+  for (const p of picks) p.b.setAttribute('aria-current', p.i === cur);
+  picks.find((p) => p.i === cur)?.b.focus();
+});
+</script></body></html>

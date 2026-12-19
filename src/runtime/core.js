@@ -170,11 +170,31 @@
     // best lap: as drawn in the SVG (5 characters, e.g. -0.42), else above the display in the same characters
     if (S.parts.delta?.slots) {
       const P = S.parts.delta, sl = P.slots;
+      // Optical anchors of the label or the time column for inline designs.
+      const [cx, dy] = ({
+        hudclean: [600, 4], hudapexv2: [601, 2], hudwing: [601, 0],
+        hudorbit: [601, 2], hudprism: [601, 1], hudhalo: [316, 0],
+        hudpulse: [552, 0], hudvector: [1000, 0],
+        huddragv2: [306, 0], hudribbon: [212, 0],
+      })[S.id] || [P.box[0] + P.box[2] / 2, 0];
       parts.delta.when = (c) => c.delta != null;
       parts.delta.update = (p, c, v) => {
         if (c.delta == null) return;
         const d = clamp(c.delta, -9.99, 9.99), str = (d < 0 ? '-' : '+') + Math.abs(d).toFixed(2);
-        sl.forEach((q, i) => q && glyph(v, p[`delta${i}`], `delta${i}`, q, str[i] || '', d <= 0 ? 'var(--accent)' : 'var(--warn)'));
+        if (v.cache.deltaString === str) return;
+        v.cache.deltaString = str;
+        // Use the digit scale even for the decimal point. The imported dot
+        // can be a tiny placeholder. Centre by ink bounds, without DOM reads.
+        const [sx, sy, , y, weight] = sl[1];
+        const widths = [...str].map(ch => ch === '.' ? 0 : ch === '1' ? 35 : /[+-]/.test(ch) ? 56 : 90);
+        const gap = 25;
+        let x = cx - (widths.reduce((a, b) => a + b, 0) + gap * (str.length - 1)) * sx / 2;
+        [...str].forEach((ch, i) => {
+          const left = ch === '1' ? 21 : (100 - widths[i]) / 2;
+          const slot = [sx, sy, x - left * sx, y + dy, weight];
+          glyph(v, p['delta' + i], 'delta' + i, slot, ch, d <= 0 ? 'var(--accent)' : 'var(--warn)');
+          x += (widths[i] + gap) * sx;
+        });
       };
       if (!P.keys.includes('warn')) parts.delta.colors = cols([...P.keys, 'warn']);
     }
@@ -434,6 +454,7 @@
       return { id: newId(), type: 'el', part: partId, name: str(n.name, 60),
         x: num(n.x, -REF_W, 2 * REF_W, p.at[0]), y: num(n.y, -REF_H, 2 * REF_H, p.at[1]), s: num(n.s, 20, 400, 100), o: num(n.o, 0, 100, 100),
         visible: n.visible !== false, locked: !!n.locked, show: SHOW.includes(n.show) ? n.show : 'always',
+        ...(partId === "kitty/face" && Array.isArray(n.hiddenDetails) ? { hiddenDetails: ["eyeL","eyeR","browL","browR"].filter(k => n.hiddenDetails.includes(k)) } : {}),
         anchor: ANCHORS.includes(n.anchor) ? n.anchor : p.anchor, colors,
         ...(Number.isFinite(+n.r) && +n.r ? { r: num(n.r, -180, 180, 0) } : {}),
         ...(n.font && (FONT_ID.test(n.font.f) || FONT_SYS.test(n.font.f) || n.font.f === '') && (n.font.f || +n.font.s !== 100)
@@ -539,15 +560,135 @@
       const e = current.fonts?.[f];
       return e ? { family: `"wgf-${f}", Arial, sans-serif`, italic: e.italic } : null;
     }
+    // Measure a full readout once, even when the live value has only one digit.
+    // Keep the original SVG nodes alive so resets and colour changes stay lossless.
+    function fontRuns(v) {
+      const [id, key] = v.n.part.split('/');
+      const hud = id.startsWith('hud'), flux = id === 'hudflux';
+      const svg = v.svg, runs = [];
+      const field = { speed: 's', gear: 'g', unit: 'u', delta: 'x' }[key];
+      if (!['speed','unit','gear','nitrous','tach','delta'].includes(key) || (!hud && !field)) return runs;
+      const prefix = flux ? /^d\d+$/ : hud ? new RegExp('^' + (key === 'unit' ? 'u' : key) + '\\d+$')
+        : new RegExp('^' + field + '[uec]?\\d+[a-g]?$');
+      const nodes = [...svg.querySelectorAll('[data-p]')].filter(el => prefix.test(el.dataset.p));
+      if (!nodes.length && (!hud || flux)) return runs;
+      const probe = svg.cloneNode(true), p = {};
+      probe.style.cssText = 'position:absolute;visibility:hidden;overflow:visible';
+      for (const el of probe.querySelectorAll('[data-p]')) p[el.dataset.p] = el;
+      doc.body.append(probe);
+      try {
+        const copies = new Map([...svg.querySelectorAll('*')].map((el,i)=>[el,probe.getElementsByTagName('*')[i]]));
+        const sample = {shift:false, mph:false,speed:888,gear:8,gearText:'8',unitText:'KM/H',rpm:8880,nos:.88,delta:-8.88};
+        v.part.update?.(p, sample, {...v,svg:probe,parts:p,cache:{}});
+        const add = (els, value, colour) => {
+          if (!els.length) return;
+          const points = [];
+          for (const el of els) {
+            const copy = copies.get(el);
+            const b = copy.getBBox();
+            if (!b.width && !b.height) continue;
+            const m = probe.getCTM().inverse().multiply(copy.getCTM());
+            for (const x of [b.x,b.x+b.width]) for (const y of [b.y,b.y+b.height])
+              points.push(new DOMPoint(x,y).matrixTransform(m));
+          }
+          if (!points.length) return;
+          const xs = points.map(a=>a.x), ys = points.map(a=>a.y);
+          const x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs)-x, h = Math.max(...ys)-y;
+          if (!w || !h) return;
+          const t = doc.createElementNS(NS,'text');
+          t.setAttribute('font-size',h*1.32);
+          t.setAttribute('text-anchor','middle');
+          t.setAttribute('font-weight','400');
+          t.style.fontVariantNumeric='tabular-nums';
+          t.setAttribute('x',x+w/2);
+          t.setAttribute('y',y+h*.98);
+          runs.push({els,t,value,colour,w,h,x,y,dim:hud && ['speed','tach'].includes(key) && !(flux && key==='tach')});
+        };
+        if (nodes.length) {
+          let els = nodes;
+          if (key==='delta' && !hud) els = [v.parts.d,...svg.querySelectorAll('polygon[data-p*="u"]')].filter(Boolean);
+          const ref = nodes.at(-1);
+          const colour = () => {
+            if (key==='delta' && !hud) return v.parts.d.style.getPropertyValue('--lap') || v.parts.d.getAttribute('fill') || v.parts.d.getAttribute('stroke') || 'var(--fast)';
+            const prop = ref.tagName==='polygon' ? 'fill':'stroke';
+            return ref.closest('['+prop+']')?.getAttribute(prop) || 'var(--text)';
+          };
+          add(els,c=>{
+            if(key==='speed')return String(Math.round(clamp(c.speed,0,999))).padStart(hud || id==='heat19' ? 3 : 1,'0');
+            if(key==='unit')return c.unitText;
+            if(key==='gear')return c.gearText;
+            if(key==='nitrous')return String(Math.round(c.nos*100));
+            if(key==='tach')return flux ? (c.rpm<10000?(c.rpm/1000).toFixed(1):String(Math.round(c.rpm/1000))) : String(Math.min(9999,Math.round(c.rpm/10)*10)).padStart(4,'0');
+            const d=clamp(c.delta||0,flux?-99.99:-9.99,flux?99.99:9.99);
+            return (d<0?'-':'+')+Math.abs(d).toFixed(2);
+          },colour);
+        }
+        if (hud && !flux) {
+          const label={gear:'GEAR',tach:'RPM',nitrous:'NOS',delta:'BEST LAP'}[key];
+          const group=svg.querySelector('g > g:not([data-p])');
+          if(label && group) add([group],()=>label,()=>group.querySelector('path').getAttribute('stroke'));
+          if(key==='nitrous' && nodes.length) {
+            const pct=svg.querySelector('svg > g > path:not([data-p])');
+            if(pct)add([pct],()=>'%',()=>pct.getAttribute('stroke'));
+          }
+        }
+      } finally { probe.remove(); }
+      return runs;
+    }
+    function refreshRuns(v,c) {
+      for(const r of v.runs) {
+        const str=r.value(c), col=r.colour();
+        if(col!==r.col){r.t.setAttribute('fill',col);r.col=col;}
+        if(str===r.str)continue;
+        r.str=str;
+        const zeros=r.dim ? str.match(/^0+(?=.)/)?.[0] : '';
+        if(zeros){
+          const lead=doc.createElementNS(NS,'tspan');
+          lead.setAttribute('fill','var(--dim)');
+          lead.textContent=zeros;
+          r.t.replaceChildren(lead,str.slice(zeros.length));
+        }else r.t.textContent=str;
+        // Fit using the chosen font's actual metrics.
+        v.measure.font=r.h*1.32+'px '+r.t.style.fontFamily;
+        const width=v.measure.measureText(str).width;
+        const k=Math.min(1,r.w/Math.max(1,width));
+        const cx=r.x+r.w/2,cy=r.y+r.h/2;
+        r.t.setAttribute('transform','translate('+cx+' '+cy+') scale('+k*v.fontScale+' '+v.fontScale+') translate('+(-cx)+' '+(-cy)+')');
+      }
+    }
     function applyFont(v) {
       const ft = v.n.font;
       if (!ft && !v.fontSet) return;
       const e = fontOf(ft?.f);
+      v.runs ??= fontRuns(v);
+      v.fontScale=(ft?.s||100)/100;
+      if(v.runs.length && !v.measure)v.measure=doc.createElement('canvas').getContext('2d');
+      for(const r of v.runs){
+        for(const el of r.els){
+          el.style.display=e?'none':'';
+          el.style.transformBox=!e && v.fontScale!==1?'fill-box':'';
+          el.style.transformOrigin=!e && v.fontScale!==1?'center':'';
+          el.style.scale=!e && v.fontScale!==1 ? String(v.fontScale):'';
+        }
+        r.t.remove();
+        if(e){v.svg.append(r.t);r.str=null;}
+      }
+      v.useRuns=!!e && v.runs.length>0;
+
       for (const t of v.svg.querySelectorAll('text')) {
         if (t.dataset.fs == null) t.dataset.fs = t.getAttribute('font-size') || '';
         t.style.fontFamily = e ? e.family : '';
         t.style.fontStyle = e && typeof e.italic === 'boolean' ? (e.italic ? 'italic' : 'normal') : '';
-        t.style.fontSize = ft && ft.s !== 100 && t.dataset.fs ? `${(+t.dataset.fs * ft.s) / 100}px` : '';
+        t.style.fontSize = !v.runs.some(r=>r.t===t) && ft && ft.s !== 100 && t.dataset.fs ? `${(+t.dataset.fs * ft.s) / 100}px` : '';
+      }
+      if(v.useRuns && doc.fonts && v.measuredFamily!==e.family){
+        v.measuredFamily=e.family;
+        doc.fonts.load('36px '+e.family,'0123456789').then(()=>{
+          if(v.useRuns && ctx && v.svg.isConnected){
+            for(const r of v.runs)r.str=null;
+            refreshRuns(v,ctx);
+          }
+        }).catch(()=>{});
       }
       v.fontSet = !!ft;
     }
@@ -616,6 +757,9 @@
         for (const key of Object.keys(v.part.colors)) svg.style.setProperty(`--${key}`, colorOf(n, key, current.palette));
         applyFont(v);
         applyTurn(v, r);
+        if (n.part === 'kitty/face') for (const el of svg.querySelectorAll('[data-detail]')) {
+          el.style.display = n.hiddenDetails?.includes(el.dataset.detail) ? 'none' : '';
+        }
         v.hidden = !v.path.every((x) => x.visible !== false) || (opts.filter && !opts.filter(n));
         applyShow(v);
       }
@@ -688,6 +832,7 @@
       };
       for (const v of nodes.values()) {
         if (v.part.update) v.part.update(v.parts, ctx, v);
+        if(v.useRuns)refreshRuns(v,ctx);
         applyShow(v);
       }
     }
