@@ -457,8 +457,8 @@
         ...(partId === "kitty/face" && Array.isArray(n.hiddenDetails) ? { hiddenDetails: ["eyeL","eyeR","browL","browR"].filter(k => n.hiddenDetails.includes(k)) } : {}),
         anchor: ANCHORS.includes(n.anchor) ? n.anchor : p.anchor, colors,
         ...(Number.isFinite(+n.r) && +n.r ? { r: num(n.r, -180, 180, 0) } : {}),
-        ...(n.font && (FONT_ID.test(n.font.f) || FONT_SYS.test(n.font.f) || n.font.f === '') && (n.font.f || +n.font.s !== 100)
-          ? { font: { f: n.font.f, s: num(n.font.s, 40, 250, 100) } } : {}) };
+        ...(n.font && (FONT_ID.test(n.font.f) || FONT_SYS.test(n.font.f) || n.font.f === '') && (n.font.f || +n.font.s !== 100 || +n.font.skew)
+          ? { font: { f: n.font.f, s: num(n.font.s, 40, 250, 100), ...(+n.font.skew ? {skew:num(n.font.skew,-30,30,0)} : {}) } } : {}) };
     };
     const s = d.settings || {};
     const palette = { ...set.palette };
@@ -586,6 +586,7 @@
           for (const el of els) {
             const copy = copies.get(el);
             const b = copy.getBBox();
+            el._fontBaseline=b.y+b.height;
             if (!b.width && !b.height) continue;
             const m = probe.getCTM().inverse().multiply(copy.getCTM());
             for (const x of [b.x,b.x+b.width]) for (const y of [b.y,b.y+b.height])
@@ -656,6 +657,13 @@
         r.t.setAttribute('transform','translate('+cx+' '+cy+') scale('+k*v.fontScale+' '+v.fontScale+') translate('+(-cx)+' '+(-cy)+')');
       }
     }
+    function skewFont(el,angle){
+      let g=el._fontSkew;
+      if(!angle){if(g?.parentNode){g.replaceWith(el);}el._fontSkew=null;return;}
+      if(!g||el.parentNode!==g){g=doc.createElementNS(NS,'g');el.parentNode.insertBefore(g,el);g.append(el);el._fontSkew=g;}
+      const b=el.getBBox(),baseline=el._fontBaseline??(b.y+b.height),k=Math.tan(-angle*Math.PI/180);
+      g.setAttribute('transform',`matrix(1 0 ${k} 1 ${-k*baseline} 0)`);
+    }
     function applyFont(v) {
       const ft = v.n.font;
       if (!ft && !v.fontSet) return;
@@ -669,7 +677,9 @@
           el.style.transformBox=!e && v.fontScale!==1?'fill-box':'';
           el.style.transformOrigin=!e && v.fontScale!==1?'center':'';
           el.style.scale=!e && v.fontScale!==1 ? String(v.fontScale):'';
+          skewFont(el,!e?clamp(+ft?.skew||0,-30,30):0);
         }
+        r.t._fontSkew?.remove();
         r.t.remove();
         if(e){v.svg.append(r.t);r.str=null;}
       }
@@ -690,6 +700,7 @@
           }
         }).catch(()=>{});
       }
+      for(const t of v.svg.querySelectorAll('text'))skewFont(t,clamp(+ft?.skew||0,-30,30));
       v.fontSet = !!ft;
     }
     // Turning: around the middle of what is drawn, not of the part's box.

@@ -355,7 +355,7 @@ const FONTDATA={...FONTS};const OWN=[];
 const fontList=()=>[{id:'',name:'Original'},...Object.entries(FONTS).map(([id,f])=>({id,name:f.name})),...OWN];
 const famOf=id=>!id?'Arial, sans-serif':id.startsWith('s:')?`"${id.slice(2)}", Arial, sans-serif`:`"wgf-${id}", Arial, sans-serif`;
 const pvStyle=id=>{const f=FONTDATA[id];return `font-family:${famOf(id).replace(/"/g,"'")};font-style:${!id?'italic':f&&typeof f.italic==='boolean'?(f.italic?'italic':'normal'):'normal'}`};
-const SAMPLE={tach:'6450',delta:'-0.42',speed:'128',gear:'N 4',unit:'KM/H',nitrous:'N2O 85%'};
+const SAMPLE={tach:'6450',delta:'-0.42',customtext:'YOUR TEXT',speed:'128',gear:'N 4',unit:'KM/H',nitrous:'N2O 85%'};
 // every font the user can pick, in groups; PC fonts appear after the browser has allowed reading them
 function fontOptions(){const own=OWN.filter(f=>!f.id.startsWith('s:'));const pc=(S.pcFonts||[]).map(n=>({id:'s:'+n,name:n}));
  const cur=S.T[S.tx].f;if(cur?.startsWith('s:')&&!pc.some(o=>o.id===cur))pc.unshift({id:cur,name:cur.slice(2)});
@@ -371,7 +371,7 @@ function fontPage(){const t=S.T[S.tx];return `<div class="sub">Text</div><div cl
   <div class="flist" id="flist" role="listbox" tabindex="0" aria-label="Fonts">${fontRows()}</div>
   <div class="fadd"><button class="ghost" data-ownpick>+ Font file</button><input type="file" data-ownfile accept=".ttf,.otf,.woff,.woff2" hidden>${'queryLocalFonts' in window&&!S.pcFonts?'<button class="ghost" data-pcfonts>Fonts on this PC</button>':''}</div>
   <p class="fnote">Arrow keys go through the list. A font file goes into the widget; a font on this PC is only named, so the game PC needs it too.</p>
-  <div class="sub">Size<output>${t.s} %</output></div><input type="range" data-r="fs" min="70" max="130" value="${t.s}" aria-label="Text size"><div class="ends"><span>smaller</span><span>bigger</span></div>`}
+  <div class="sub">Size<output>${t.s} %</output></div><input type="range" data-r="fs" min="70" max="130" value="${t.s}" aria-label="Text size"><div class="ends"><span>smaller</span><span>bigger</span></div><div class="sub">Skew<output>${t.skew||0}°</output></div><input type="range" data-r="fskew" min="-30" max="30" step="1" value="${t.skew||0}" aria-label="Text skew"><div class="ends"><span>left</span><span>right</span></div>`}
 // pick a font without redrawing the page, so the list keeps its place and focus
 function chooseFont(id){S.T[S.tx].f=id;redraw();const l=$('flist');if(!l)return;
  let sel=null;for(const o of l.querySelectorAll('[role=option]')){const on=o.dataset.fo===id;o.setAttribute('aria-selected',on);if(on)sel=o}
@@ -384,7 +384,7 @@ function pageFaces(){$('fontcss').textContent=Object.entries(FONTDATA).map(([id,
 // a tacho with only one character skips that step
 const STEPS=Object.keys(set.themes||{}).length>1?['COLOUR','CHARACTER','FONT','LAYOUT','SIZE']:['COLOUR','FONT','LAYOUT','SIZE'];
 const S={step:0,theme:'original',pal:'original',tx:'speed',T:{speed:{f:'',s:100},gear:{f:'',s:100},unit:{f:'',s:100},nitrous:{f:'',s:100}},sz:80,d:null};
-const TEXTS=[['speed','Speed'],['gear','Gear'],['unit','Unit'],['nitrous','Nitrous'],['tach','RPM'],['delta','Best Lap']].filter(([key])=>{
+const TEXTS=[['speed','Speed'],['gear','Gear'],['unit','Unit'],['nitrous','Nitrous'],['tach','RPM'],['delta','Best Lap'],['customtext','Custom text']].filter(([key])=>{
  const part=R.PARTS[SET+'/'+key];
  return part && (key!=='nitrous'||SET.startsWith('hud')||part.svg().includes('<text'));
 });
@@ -451,7 +451,7 @@ world.addEventListener('transitionend',()=>placeBox?.());
 // each text of the gauge has its own font and size: stored on the part, drawn by the runtime (also in the widget)
 function fontCss(){const fonts={};
  for(const {n} of R.flat(S.d.tree)){const t=S.T[n.part.split('/')[1]];if(!t)continue;
-  if(t.f||t.s!==100)n.font={f:t.f,s:t.s};else delete n.font;if(t.f&&FONTDATA[t.f])fonts[t.f]=FONTDATA[t.f]}
+  if(t.f||t.s!==100||t.skew)n.font={f:t.f,s:t.s,skew:t.skew||0};else delete n.font;if(t.f&&FONTDATA[t.f])fonts[t.f]=FONTDATA[t.f]}
  S.d.fonts=fonts}
 const redraw=()=>{fontCss();hud.sync(structuredClone(S.d));subCss()};
 pageFaces();
@@ -500,7 +500,7 @@ $('page').oninput=e=>{const t=e.target;
  if(t.matches('[data-customtext]')){S.customText=t.value.slice(0,32);S.d.settings.customText=S.customText;redraw();return}
  if(t.dataset.k){S.own={...S.own,[t.dataset.k]:t.value};S.d.palette={...S.d.palette,[t.dataset.k]:t.value};redraw();t.parentNode.firstChild.textContent=t.value;
   $('page').querySelectorAll('.look').forEach(l=>l.setAttribute('aria-pressed',false));{const o=$('page').querySelector('.sub output');if(o)o.textContent='Custom'}}
- if(t.dataset.r){if(t.dataset.r=='fs')S.T[S.tx].s=+t.value;else S[t.dataset.r]=+t.value;t.style.setProperty('--v',t.value);t.previousElementSibling.querySelector('output').textContent=t.value+' %';t.dataset.r=='sz'?fit():redraw()}
+ if(t.dataset.r){if(t.dataset.r==='fskew')S.T[S.tx].skew=+t.value;else if(t.dataset.r=='fs')S.T[S.tx].s=+t.value;else S[t.dataset.r]=+t.value;t.style.setProperty('--v',t.value);t.previousElementSibling.querySelector('output').textContent=t.value+(t.dataset.r==='fskew'?'°':' %');t.dataset.r=='sz'?fit():redraw()}
  if(t.matches('[data-ownfile]'))ownFile(t.files[0]);
  if(t.matches('[data-scale]')){const key=t.dataset.scale,v=+t.value;
   if(key==='all'){const w=shown(),avg=w.reduce((a,x)=>a+S.scales[x.key],0)/w.length,d=v-avg;
