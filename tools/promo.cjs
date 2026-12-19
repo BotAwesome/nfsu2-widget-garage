@@ -1,6 +1,7 @@
 // Pictures of a tacho for Discord and for shared links. Needs the dev server (npm run dev, port 8766), Chrome and ffmpeg.
-// usage: node tools/promo.cjs <set id>
-// → Discord-Forum/<name>/<name>.png (1440 x 1080) and .gif (960 x 720, 75 frames of 80 ms), mockup/editor2/public/share/<slug>.png
+// usage: node tools/promo.cjs <set id> [--colours]   (--colours: only the picture with all presets)
+// → Discord-Forum/<name>/<name>.png (1440 x 1080) and .gif (960 x 720, 75 frames of 80 ms),
+//   <name> Colours.png (1600 x 900, all presets), mockup/editor2/public/share/<slug>.png
 const { chromium } = require('../../nfsu2-xyz/radar-ocr/node_modules/playwright-core');
 const fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..'), set = process.argv[2];
@@ -39,6 +40,32 @@ const slug = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
   const out = `${ROOT}/Discord-Forum/${name}`, frames = fs.mkdtempSync(path.join(os.tmpdir(), 'wg-promo-'));
   fs.mkdirSync(out, { recursive: true });
+
+  // all colour presets side by side
+  await pg.setViewportSize({ width: 1600, height: 900 });
+  await pg.evaluate(async ([set, bg]) => {
+    const { INFO } = await import('/src/lib/sim.js'), { applyPalette } = await import('/src/lib/ops.js'), R = WidgetGarageRuntime;
+    document.body.style.cssText = 'margin:0;width:1600px;height:900px;position:relative;overflow:hidden;background:#080b10';
+    document.body.innerHTML = `<div style="position:absolute;inset:0;background:${bg}"></div>`;
+    const drop = (l) => l.filter((n) => n.part !== `${set}/delta`).map((n) => (n.children ? { ...n, children: drop(n.children) } : n));
+    Object.keys(R.SETS[set].palettes).forEach((id, i) => {
+      const d = applyPalette(R.newDesign(set, 'original'), id); d.tree = drop(d.tree);
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      for (const { n } of R.flat(d.tree)) { if (n.show === 'drag') continue; const r = R.rectOf(n); x0 = Math.min(x0, r.x); y0 = Math.min(y0, r.y); x1 = Math.max(x1, r.x + r.w); y1 = Math.max(y1, r.y + r.h); }
+      const k = Math.min(344 / (x1 - x0), 344 / (y1 - y0)), cx = 212 + (i % 4) * 392, cy = 208 + Math.floor(i / 4) * 430;
+      const w = document.createElement('div');
+      w.style.cssText = `position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;transform:translate(${cx - ((x0 + x1) / 2) * k}px,${cy - ((y0 + y1) / 2) * k}px) scale(${k})`;
+      document.body.append(w);
+      const hud = R.createHud(w, d, { preview: true }); hud.setInfo(INFO); hud.place(1, [0, 0], 1920);
+      hud.update({ units: 'kmh', state: { world: true, driving: true, race: true }, speed: 184 / 3.6, rpm: 5200, rpmRedline: 7000, rpmMax: 8000, gear: 4, nitrous: 1.5, turbo: true, boost: 0.7, signals: {}, lights: 1, events: {}, race: { kind: 'circuit' } });
+      const l = document.createElement('div'); l.textContent = id[0].toUpperCase() + id.slice(1);
+      l.style.cssText = `position:absolute;left:${cx - 196}px;width:392px;top:${cy + 184}px;text-align:center;font:700 24px/30px Arial,Helvetica,sans-serif;letter-spacing:1px;color:#fff`;
+      document.body.append(l);
+    });
+  }, [set, dim(0.78)]);
+  await pg.waitForTimeout(600); await pg.screenshot({ path: `${out}/${name} Colours.png` });
+  if (process.argv.includes('--colours')) { fs.rmSync(frames, { recursive: true }); await b.close(); return; }
+  await pg.setViewportSize({ width: 1440, height: 1080 });
   await stage(1440, 1080, [720, 542, 972, 762], dim(0.68)); await pg.waitForTimeout(500);
   await pg.screenshot({ path: `${out}/${name}.png` });
   for (let i = 0; i < 75; i++) { await pg.evaluate((t) => window.car(t), i * 0.08); await pg.waitForTimeout(30); await pg.screenshot({ path: `${frames}/${String(i).padStart(3, '0')}.png` }); }
