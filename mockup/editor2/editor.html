@@ -118,6 +118,21 @@ nav .grp{font:600 11px Bahnschrift,sans-serif;letter-spacing:.16em;color:var(--m
 .world-move{cursor:grab}
 .stage{user-select:none;-webkit-user-select:none;touch-action:none}
 .stage.dragging,.stage.dragging *{cursor:grabbing!important}
+.tog{all:unset;box-sizing:border-box;width:100%;min-height:40px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;cursor:pointer}
+.tog i{position:relative;flex:none;width:34px;height:20px;border-radius:10px;background:#ffffff26;transition:background .2s}
+.tog i::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:translate .2s}
+.tog[aria-checked=true] i{background:var(--accent)}.tog[aria-checked=true] i::after{translate:14px 0}
+.tog:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:6px}
+.togs [hidden]{display:none}.togs .ghost{margin:4px 8px 6px 0}
+.togs{border-bottom:1px solid var(--line);margin:0 0 14px;padding:0 0 8px}
+.mids{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;z-index:4;pointer-events:none}
+.mids[hidden]{display:none}
+.mids div{position:absolute;pointer-events:auto;touch-action:none;display:grid;place-items:center}
+.mids div::after{content:"";background:#fffc;box-shadow:0 0 0 calc(.5px/var(--k,1)) #000a}
+.mids .v{top:0;height:1080px;width:calc(18px/var(--k,1));translate:-50% 0;cursor:ew-resize}.mids .v::after{width:calc(1.5px/var(--k,1));height:100%}
+.mids .h{left:0;width:1920px;height:calc(18px/var(--k,1));translate:0 -50%;cursor:ns-resize}.mids .h::after{height:calc(1.5px/var(--k,1));width:100%}
+.world-move .mids div{cursor:grab}
+.mids div:hover::after,.mids div.on::after{background:var(--accent)}
 .guide{position:absolute;z-index:6;background:#ff7a1a;box-shadow:0 0 0 .5px #000a;pointer-events:none;display:none}
 .guide.v{width:1.5px;margin-left:-.75px}.guide.h{height:1.5px;margin-top:-.75px}
 
@@ -396,6 +411,8 @@ S.T=Object.fromEntries(TEXTS.map(([key])=>[key,{f:'',s:100}]));
 const stage=document.querySelector('.stage'); $('g').remove();
 const world=document.createElement('div');world.className='world';world.style.cssText='position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;z-index:1';
 stage.appendChild(world);
+// the two guide lines lie on a layer of their own that moves with the picture
+const mids=document.createElement('div');mids.className='mids';mids.hidden=true;mids.innerHTML='<div class="v"></div><div class="h"></div>';stage.appendChild(mids);
 let hud;
 // the widgets on the game screen: the tacho and extras that can be switched on; each sits where the game would show it
 const WIDGETS=CFG.widgets;
@@ -446,8 +463,8 @@ function fit(instant){const sr=stage.getBoundingClientRect();if(!sr.width)return
  else{k=Math.min(sr.width/b.w,sr.height/b.h)*(S.view==='main'?0.8:0.6);k=Math.min(k,sr.width/1920*6);cx=b.x+b.w/2;cy=b.y+b.h/2}
  // the view stays on the picture: no black beyond the edge of the screenshot
  const vw=sr.width/k,vh=sr.height/k;cx=vw>=1920?960:Math.min(Math.max(cx,vw/2),1920-vw/2);cy=vh>=1080?540:Math.min(Math.max(cy,vh/2),1080-vh/2);
- window.K=k;world.style.transition=instant||matchMedia('(prefers-reduced-motion: reduce)').matches?'none':'transform .45s cubic-bezier(.3,.7,.2,1)';
- world.style.transform=`translate(${sr.width/2-cx*k}px,${sr.height/2-cy*k}px) scale(${k})`}
+ window.K=k;mids.style.setProperty('--k',k);world.style.transition=instant||matchMedia('(prefers-reduced-motion: reduce)').matches?'none':'transform .45s cubic-bezier(.3,.7,.2,1)';
+ mids.style.transition=world.style.transition;mids.style.transform=world.style.transform=`translate(${sr.width/2-cx*k}px,${sr.height/2-cy*k}px) scale(${k})`}
 addEventListener('resize',()=>fit(true));
 world.addEventListener('transitionend',()=>placeBox?.());
 // each text of the gauge has its own font and size: stored on the part, drawn by the runtime (also in the widget)
@@ -496,7 +513,7 @@ let render=function(){const name=STEPS[S.step];$('stepName').textContent=name;
 const go=d=>{if(S.sel){S.sel=null;render();return}if(d>0&&S.step==STEPS.length-1){document.querySelector('header .cta').click();return}S.step=Math.max(0,Math.min(STEPS.length-1,S.step+d));render()};
 $('prev').onclick=$('prev2').onclick=()=>go(-1);$('next').onclick=$('next2').onclick=()=>go(1);
 $('dots').onclick=e=>{const b=e.target.closest('[data-s]');if(b){S.step=+b.dataset.s;render()}};
-$('page').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+$('page').onclick=e=>{const b=e.target.closest('button');if(!b||b.matches('[data-tog],[data-linereset]'))return;
  if(b.dataset.l){S.pal=b.dataset.l;S.own=null;mount()}if(b.dataset.m){S.theme=b.dataset.m;mount()}if(b.matches('[data-pcfonts]')){pcFonts();return}if(b.dataset.fstep){stepFont(+b.dataset.fstep);return}if(b.matches('[data-ownpick]')){$('page').querySelector('[data-ownfile]').click();return}if(b.dataset.tx)S.tx=b.dataset.tx;render()};
 $('page').oninput=e=>{const t=e.target;
  if(t.matches('[data-customtext]')){S.customText=t.value.slice(0,32);S.d.settings.customText=S.customText;redraw();return}
@@ -666,7 +683,19 @@ function target(){const p=S.pick;if(!p)return null;
   sig:()=>[n.x,n.y,n.s,n.r].join(),rot:()=>n.r||0,setRot(d){if(d)n.r=d;else delete n.r;sync()},reset(){n.x=n.ox;n.y=n.oy;n.s=n.os;delete n.r;sync()}}}
 function pickItems(){const have=new Set(R.flat(S.d.tree).map(x=>x.n.part?.split('/')[1]));return [...MOVABLE.filter(k=>have.has(k)).map(k=>({kind:'node',part:k,name:NODE_NAMES[k]})),...Object.keys(SUBS).map(k=>({kind:'sub',key:k,name:SUBS[k].name}))]}
 const samePick=(a,b)=>a&&b&&a.kind===b.kind&&(a.part??a.key)===(b.part??b.key);
-function layoutPage(){return `<p style="color:var(--mute);font-size:13px;margin:0 0 14px">Pick a piece and drag it.<span class="kb"> It snaps to the middle, hold Alt to move freely. Arrows + Shift rotates.</span></p>
+// helpers for moving pieces, kept for the next visit: snapping (on) and two lines (off) that start in the middle of the picture and can be dragged
+const TOGS={snap:['Snap to middle',true],mid:['Show centre lines',false]},MID=[960,540];
+const saved=k=>{try{return localStorage.getItem('wg-'+k)}catch{return null}},keep=(k,v)=>{try{localStorage.setItem('wg-'+k,v)}catch{}};
+const helpers=Object.fromEntries(Object.entries(TOGS).map(([k,v])=>[k,saved(k)===null?v[1]:saved(k)==='1']));
+const lines=(saved('lines')||'').split(',').map(Number);if(lines.length!==2||!lines.every((v,i)=>v>=0&&v<=MID[i]*2))lines.splice(0,9,...MID);
+const lineMoved=i=>helpers.mid&&Math.abs(lines[i]-MID[i])>.01;
+const togRows=()=>`<div class="togs">${Object.entries(TOGS).map(([k,v])=>`<button class="tog" role="switch" data-tog="${k}" aria-checked="${helpers[k]}">${v[0]}<i></i></button>`).join('')}${['Vertical','Horizontal'].map((n,i)=>`<button class="ghost" data-linereset="${i}" title="Back to the middle"${lineMoved(i)?'':' hidden'}>↺ ${n} line</button>`).join('')}</div>`;
+function showMid(){mids.hidden=!helpers.mid;mids.children[0].style.left=lines[0]+'px';mids.children[1].style.top=lines[1]+'px';
+ for(const b of document.querySelectorAll('[data-linereset]'))b.hidden=!lineMoved(+b.dataset.linereset)}
+showMid();
+$('page').addEventListener('click',e=>{const b=e.target.closest('[data-tog]');if(b){const k=b.dataset.tog;helpers[k]=!helpers[k];b.setAttribute('aria-checked',helpers[k]);keep(k,helpers[k]?'1':'0');showMid()}
+ else if(e.target.closest('[data-linereset]')){const i=+e.target.closest('[data-linereset]').dataset.linereset;lines[i]=MID[i];keep('lines',lines);showMid()}});
+function layoutPage(){return `<p style="color:var(--mute);font-size:13px;margin:0 0 14px">Pick a piece and drag it.<span class="kb"> Hold Alt to move without snapping. Arrows + Shift rotates.</span></p>${togRows()}
  <ul class="roles">${pickItems().map(it=>{const on=samePick(it,S.pick);const t=on?target():null;const id=it.part??it.key;
   return `<li${on?' style="background:#ffffff0d;margin:0 -10px;padding:10px"':''}><button class="ghost" data-pick="${it.kind}:${id}" aria-pressed="${!!on}" style="justify-self:start">${it.name}</button>
   ${on&&t?`<button class="ghost" data-preset title="Reset">↺ Reset</button>
@@ -700,20 +729,21 @@ bbox.addEventListener('pointerdown',e=>{if(e.target===rh)return;const t=target()
 bbox.addEventListener('pointermove',e=>{if(!rs)return;rs.t.scale(Math.hypot(e.clientX-rs.cx,e.clientY-rs.cy)/rs.d0,rs.cx,rs.cy);placeBox();syncLayoutUi()});
 bbox.addEventListener('pointerup',()=>{rs=null});
 bbox.addEventListener('click',e=>e.stopPropagation());let drag=null,dragged=false;
-// while a piece is dragged its middle snaps to the middle of the picture and of the other pieces (Alt = free)
+// while a piece is dragged its middle snaps to the guide lines, the middle of the picture and of the other pieces (Alt = free)
 const SNAP=7,BODY=['dial','rim','face','panel','frame','scale','ring'];
 const guides=['v','h'].map(c=>{const d=document.createElement('div');d.className='guide '+c;stage.appendChild(d);return d});
 const hideGuides=()=>guides.forEach(g=>{g.style.display='none'});
 const midOf=r=>[(r.x0+r.x1)/2,(r.y0+r.y1)/2];
-// all middles a piece can snap to, read once when the drag starts; the picture comes first and wins when another middle is less than 3 px closer
-function snapSpots(own){const w=world.getBoundingClientRect(),out=[{x0:w.left,y0:w.top,x1:w.right,y1:w.bottom}];
+// all middles a piece can snap to, read once when the drag starts; lines and picture come first and win unless another middle is 3 px closer
+function snapSpots(own){const w=world.getBoundingClientRect(),pic={x0:w.left,y0:w.top,x1:w.right,y1:w.bottom,first:true},out=[pic];
+ if(helpers.mid&&own){const x=w.left+lines[0]*window.K,y=w.top+lines[1]*window.K;out.unshift({...pic,x0:x,x1:x,axis:0},{...pic,y0:y,y1:y,axis:1})}
  for(const svg of world.querySelectorAll('svg[data-id]')){const k=nodeOf(svg)?.part?.split('/')[1];
-  if(!k||own.some(e=>e===svg||svg.contains(e))||!(MOVABLE.includes(k)||BODY.includes(k))||!svg.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;
+  if(!k||own?.some(e=>e===svg||svg.contains(e))||!(MOVABLE.includes(k)||BODY.includes(k))||!svg.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;
   const r=rectOf([svg]);if(r.x1>r.x0&&r.y1>r.y0)out.push(r)}
  return out}
 // corrects the way moved and shows a line for every middle that is hit
 function snapMove(d,dx,dy){const m=midOf(d.r0),way=[dx,dy],sr=stage.getBoundingClientRect();
- for(const a of [0,1]){let hit=null,off=SNAP;for(const s of d.spots){const o=midOf(s)[a]-m[a]-way[a];if(Math.abs(o)<(hit===d.spots[0]?off-3:off)){off=Math.abs(o);hit=s}}d.hit[a]=hit;if(hit)way[a]=midOf(hit)[a]-m[a]}
+ for(const a of [0,1]){let hit=null,off=SNAP;for(const s of d.spots){if(s.axis===1-a)continue;const o=midOf(s)[a]-m[a]-way[a];if(Math.abs(o)<(hit?.first?off-3:off)){off=Math.abs(o);hit=s}}d.hit[a]=hit;if(hit)way[a]=midOf(hit)[a]-m[a]}
  for(const a of [0,1]){const g=guides[a],s=d.hit[a];if(!s){g.style.display='none';continue}
   const lo=a?'x0':'y0',hi=a?'x1':'y1',b=1-a,o=a?sr.left:sr.top,from=Math.min(s[lo],d.r0[lo]+way[b]),to=Math.max(s[hi],d.r0[hi]+way[b]);
   Object.assign(g.style,{display:'block',[a?'top':'left']:midOf(s)[a]-(a?sr.top:sr.left)+'px',[a?'left':'top']:from-o+'px',[a?'width':'height']:to-from+'px'})}
@@ -723,7 +753,15 @@ stage.addEventListener('pointerdown',e=>{const svg=partAt(e.clientX,e.clientY);i
  // select what is under the pointer, then move it
  dragged=false;stage.dispatchEvent(new MouseEvent('click',{clientX:e.clientX,clientY:e.clientY,bubbles:true}));const t=target();if(!t)return;t.start();
  drag={t,x:e.clientX,y:e.clientY,r0:rectOf(t.els),spots:snapSpots(t.els),hit:[]};dragged=false;e.preventDefault();stage.classList.add('dragging');try{stage.setPointerCapture(e.pointerId)}catch{}});
-stage.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!dragged&&Math.hypot(dx,dy)<4)return;dragged=true;if(e.altKey){hideGuides();drag.t.move(dx,dy)}else drag.t.move(...snapMove(drag,dx,dy));placeBox()});
+stage.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!dragged&&Math.hypot(dx,dy)<4)return;dragged=true;if(e.altKey||!helpers.snap){hideGuides();drag.t.move(dx,dy)}else drag.t.move(...snapMove(drag,dx,dy));placeBox()});
+// the guide lines: a movable piece under the pointer goes first; a line snaps to the same middles
+[...mids.children].forEach((el,a)=>{let mv=null;
+ el.addEventListener('pointerdown',e=>{const p=partAt(e.clientX,e.clientY);if(p&&canMove(p,e.clientX,e.clientY))return;e.preventDefault();e.stopPropagation();dragged=false;
+  mv={p0:a?e.clientY:e.clientX,l0:lines[a],spots:snapSpots(null).map(s=>midOf(s)[a])};el.classList.add('on');try{el.setPointerCapture(e.pointerId)}catch{}});
+ el.addEventListener('pointermove',e=>{if(!mv)return;e.stopPropagation();const w=world.getBoundingClientRect(),o=a?w.top:w.left;dragged=true;
+  let c=o+mv.l0*window.K+(a?e.clientY:e.clientX)-mv.p0;if(helpers.snap&&!e.altKey){let off=SNAP,hit=null;mv.spots.forEach((s,i)=>{const q=Math.abs(s-c);if(q<(hit===0?off-3:off)){off=q;hit=i}});if(hit!==null)c=mv.spots[hit]}
+  lines[a]=Math.round(Math.max(0,Math.min(MID[a]*2,(c-o)/window.K))*100)/100;showMid()});
+ for(const ev of ['pointerup','pointercancel'])el.addEventListener(ev,()=>{if(mv){mv=null;el.classList.remove('on');keep('lines',lines)}})});
 for(const ev of ['pointerup','pointercancel'])stage.addEventListener(ev,()=>{drag=null;hideGuides();stage.classList.remove('dragging')});
 stage.addEventListener('click',e=>{if(dragged){dragged=false;e.stopImmediatePropagation()}},true);
 stage.addEventListener('click',e=>{
@@ -774,7 +812,7 @@ render=function(){
  $('page').innerHTML=`<button class="ghost" data-back style="margin-bottom:18px">← Back to the steps</button><div class="sub">${sub}</div>
   <button class="ghost" data-hide-part>Hide part</button>
   ${partColors()}
-  ${S.pick?`<div class="sub">Position</div><p style="color:var(--mute);font-size:13px;margin:0 0 10px">Drag to move.<span class="kb"> It snaps to the middle, hold Alt to move freely. Arrows + Shift rotates.</span></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="cta" data-golayout>Size &amp; rotation</button><button class="ghost" data-resetpos>Reset</button></div>`:''}${txt?`<div class="sub">Font</div><div class="seg">${fonts.map((f,i)=>`<button data-f="${i}" aria-pressed="${i==S.T[S.tx].f}"><span style="font-family:${f[1]};font-style:${f[2]}">128</span><span>${f[0]}</span></button>`).join('')}</div>`:''}`;
+  ${S.pick?`<div class="sub">Position</div><p style="color:var(--mute);font-size:13px;margin:0 0 10px">Drag to move.<span class="kb"> Hold Alt to move without snapping. Arrows + Shift rotates.</span></p>${togRows()}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="cta" data-golayout>Size &amp; rotation</button><button class="ghost" data-resetpos>Reset</button></div>`:''}${txt?`<div class="sub">Font</div><div class="seg">${fonts.map((f,i)=>`<button data-f="${i}" aria-pressed="${i==S.T[S.tx].f}"><span style="font-family:${f[1]};font-style:${f[2]}">128</span><span>${f[0]}</span></button>`).join('')}</div>`:''}`;
  document.querySelector('.foot').style.display='none';
 };
 $('page').addEventListener('click',e=>{if(e.target.closest('[data-hide-part]')){changeVisibility([S.pick?.kind==='sub'?S.pick.key:S.sel.key],false);return}if(e.target.closest('[data-back]')){S.sel=null;render()}});
