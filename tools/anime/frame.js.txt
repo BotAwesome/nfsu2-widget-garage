@@ -1,0 +1,125 @@
+  const panel='M332 117 H400.65 A135 135 0 0 1 373.23 238 H287 Z';
+  const defs=`${STYLES}<clipPath id="${ID}-art"><path d="M400.65 117 A135 135 0 1 0 373.23 238 H287 L332 117 Z"/></clipPath>
+    <radialGradient id="${ID}-shadow"><stop offset=".58" stop-opacity="0"/><stop offset=".81" stop-opacity=".42"/><stop offset="1" stop-opacity=".8"/></radialGradient>
+    <linearGradient id="${ID}-sheen" x1="0" y1="0" x2=".28" y2="1"><stop stop-color="#fff" stop-opacity=".9"/><stop offset=".16" stop-color="#fff" stop-opacity=".08"/><stop offset=".45" stop-color="#000" stop-opacity=".62"/><stop offset=".75" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient>`;
+  const angle=(c,rpm)=>90+240*clamp(rpm/Math.max(1000,c.dialMax),0,1);
+  const tick=(cx,cy,r1,r2,a,w,color)=>{
+    const [x,y]=pt(cx,cy,r1,a),[u,v]=pt(cx,cy,r2,a);
+    return `<path d="M${f1(x)} ${f1(y)}L${f1(u)} ${f1(v)}" stroke="${color}" stroke-width="${w}"/>`;
+  };
+  // the bezel: dark edge, a metal ring (any colour, the shine lies on top) and the dial
+  const border=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--ink)" stroke="var(--ink)" stroke-width="2"/>
+    <circle cx="${x}" cy="${y}" r="${r-2.5}" stroke="var(--metal)" stroke-width="3" fill="var(--dial)"/>
+    <circle cx="${x}" cy="${y}" r="${r-2.5}" stroke="url(#${ID}-sheen)" stroke-width="3" fill="none"/>
+    <circle cx="${x}" cy="${y}" r="${r-5.5}" stroke="var(--ink)" stroke-width="3" fill="none"/>`;
+  const spectrum=(x,y,r,w)=>[['glow',90,156],['ring',157,227],['on',228,294],['red',295,330]].map(([k,a,b])=>
+    `<path d="${arc(x,y,r,a,b)}" stroke="var(--${k})" fill="none" stroke-width="${w}"/>`).join('');
+  // colours: [palette role or null, colour]; every part names only the colours it uses
+  const C=__COLORS__;
+  const pick=(...keys)=>Object.fromEntries(keys.map(k=>[k,C[k]]));
+  const part=p=>({k:1,at:[ORIGIN[0]+p.box[0],ORIGIN[1]+p.box[1]],...p});
+  const barBox = (pos, v, th, pad) => v ? [pos.x - pad, pos.y - pos.len - pad, th + 2 * pad, pos.len + 2 * pad] : [pos.x - pad, pos.y - pad, pos.len + 2 * pad, th + 2 * pad];
+  const dragBar=(pos,v)=>{
+    const th=22,mark=`<path d="M0 -9V${th+9}" stroke="currentColor" stroke-width="4"/><g transform="translate(0 ${th+30})">${MARK}</g>`;
+    const bar=R.h.dragBar({v,x:pos.x,y:pos.y,len:pos.len,th,rx:0,skew:v?0:-20,track:'var(--ink)',trackOp:.85,frame:'var(--__BARFRAME__)',frameW:2,tick:'var(--line)',fill:'var(--__BARFILL__)',marker:mark});
+    const box=barBox(pos,v,th,60);
+    return {kind:'shift',k:1,at:[box[0],box[1]],box,show:'drag',colors:{...pick(...new Set(['ink','line','__BARFRAME__','__BARFILL__'])),...R.h.ZONE_COLORS},svg:bar.svg,update:(p,c,vw)=>{bar.update(p,c,vw);}};
+  };
+  const parts={
+    rim:part({kind:'deco',box:[126,7,288,288],colors:pick('ink','metal','dial','glow','ring','on','red'),
+      svg:()=>border(X,Y,143)+spectrum(X,Y,136,2.4)}),
+    face:part({kind:'deco',box:[126,7,288,288],
+      colors:__FACE__,
+      svg:()=>`<g clip-path="url(#${ID}-art)"><g data-art="face" transform="__ART_AT__">${ART}</g>
+      <circle cx="270" cy="151" r="135" fill="url(#${ID}-shadow)"/>
+      <path d="${arc(X,Y,121,85,338)}" fill="none" stroke="var(--band)" stroke-width="29" opacity="__BAND__"/>
+      <path d="${arc(X,Y,105,87,338)}" fill="none" stroke="var(--groove)" stroke-width=".65" opacity=".37"/></g>`}),
+    panel:part({kind:'deco',box:[284,114,124,127],colors:pick('ink','glow','ring','on','line'),svg:()=>`<path d="${panel}" fill="var(--ink)" stroke="var(--glow)" stroke-width="1.35"/>
+      <path d="M288 237 L332 117 H399" fill="none" stroke="var(--ring)" stroke-width="2"/>
+      <path d="M336 123 H396 L395 127 H334 Z M307 187 H395 L394 188 H307 Z M297 216 H385" fill="var(--line)" opacity=".22"/>
+      <path d="M336 123 H356 L354 127 H334Z" fill="var(--glow)"/><path d="M359 123 H376 L374 127 H357Z" fill="var(--ring)"/><path d="M379 123 H396 L394 127 H377Z" fill="var(--on)"/>`}),
+    scale:part({kind:'rpm',box:[129,10,282,282],minText:10,colors:pick('line','red','ink'),svg:()=>'<path data-p="red" stroke="var(--red)" fill="none" stroke-width="5"/><g data-p="scale"></g>',
+      update(p,c,v){
+        const key=c.dialMax+'|'+c.redline;
+        if(v.cache.scaleKey===key)return;
+        v.cache.scaleKey=key;
+        const start=angle(c,c.redline);
+        attr(v,'red',p.red,'d',start<330?arc(X,Y,133,start,330):'');
+        let s='';
+        for(let z=0;z<=c.dialMax;z+=250){
+          const a=angle(c,z),major=z%1000===0,mid=z%500===0;
+          s+=tick(X,Y,134,major?124:mid?128:131,a,major?2.8:mid?1.5:1,z>=c.redline&&!major?'var(--ink)':'var(--line)');
+          if(major){
+            const [x,y]=pt(X,Y,114,a);
+            s+=`<text x="${f1(x)}" y="${f1(y+5.8)}" text-anchor="middle" ${FONT} fill="${z>=c.redline?'var(--red)':'var(--line)'}" stroke="var(--ink)" stroke-width="2.6" paint-order="stroke" font-size="${c.dialMax>11000?14:17}">${z/1000}</text>`;
+          }
+        }
+        p.scale.innerHTML=s;
+      }}),
+    needle:part({kind:'rpm',box:[128,9,284,284],colors:pick('glow','ring','ink','text'),svg:()=>`<path data-p="track" fill="none" stroke="var(--glow)" stroke-width="2.4"/>
+      <g data-p="n"><path d="M134 0 L92 -4.5 L88 0 L92 4.5 Z" fill="var(--glow)" stroke="var(--ink)" stroke-width="1.5"/>
+      <path d="M127 0 L92 -1.5 L90 0 L92 1.5 Z" fill="var(--text)"/>
+      <path d="M140 0 L124 -6 L126 0 L124 6 Z" fill="var(--ring)" stroke="var(--ink)" stroke-width="1.3"/></g>`,
+      update(p,c,v){const a=angle(c,c.rpm);attr(v,'n',p.n,'transform',`translate(270 151) rotate(${f1(a)})`);attr(v,'track',p.track,'d',a>90?arc(X,Y,103,90,a):'');}}),
+    speed:part({kind:'speed',box:[319,129,81,44],minText:36,colors:pick('text'),svg:()=>`<text data-p="t" x="394" y="165" text-anchor="end" fill="var(--text)" font-size="36" ${FONT}>0</text>`,
+      update(p,c,v){text(v,'t',p.t,String(Math.round(clamp(c.speed,0,999))));}}),
+    unit:part({kind:'speed',box:[343,169,53,17],minText:11,colors:pick('glow'),svg:()=>`<text data-p="t" x="392" y="181" text-anchor="end" fill="var(--glow)" font-size="11" ${FONT} letter-spacing="1.5">KM/H</text>`,
+      update(p,c,v){text(v,'t',p.t,c.unitText);}}),
+    gear:part({kind:'gear',box:[302,188,39,29],minText:24,colors:{...pick('ring'),letter:__LETTER__},svg:()=>`<path d="M312 190H340L332 215H303Z" fill="var(--ring)"/><text data-p="t" x="321" y="211" text-anchor="middle" ${FONT} font-size="24" fill="var(--letter)">N</text>`,
+      update(p,c,v){text(v,'t',p.t,c.gearText);}}),
+    shiftlamp:part({kind:'shift',box:[341,191,48,22],minText:10,colors:pick('line','ink','red','text'),svg:()=>`<circle cx="347" cy="202" r="3.5" stroke="var(--line)" fill="var(--ink)"/><circle data-p="l" cx="347" cy="202" r="3.5" fill="var(--red)" opacity="0"/><text x="354" y="206" fill="var(--text)" font-size="10" ${FONT}>SHIFT</text>`,
+      update(p,c,v){attr(v,'l',p.l,'opacity',c.shift?'1':'0');}}),
+    nitrous:part({kind:'nitrous',box:[292,217,87,20],minText:10,when:c=>c.hasNos,colors:pick('text','fill','on','ink'),
+      svg:()=>`<text x="296" y="231" fill="var(--text)" ${FONT} font-size="10">N₂O</text>
+      <g transform="translate(320 222) skewX(-19)"><rect width="55" height="9" fill="var(--fill)" opacity=".35"/><rect data-p="fill" width="0" height="9" fill="var(--on)"/>${Array.from({length:9},(_,i)=>`<path d="M${(i+1)*5.5} 0v9" stroke="var(--ink)" stroke-width="1.5"/>`).join('')}</g>`,
+      update(p,c,v){attr(v,'fill',p.fill,'width',f1(55*clamp(c.nos,0,1)));}}),
+    boost:part({kind:'boost',box:[31,188,120,120],minText:10,when:c=>c.turbo,colors:pick('ink','metal','dial','glow','ring','on','red','line'),svg:()=>{
+      let s=border(91,248,59)+spectrum(91,248,52,2);
+      s+=`<g transform="translate(91 248)">${ICON}</g>`;
+      for(let i=0;i<17;i++)s+=tick(91,248,49,i%4===0?39:45,90+i*15,i%4===0?2:1,'var(--line)');
+      ['−30','0','30'].forEach((label,i)=>{const [x,y]=pt(91,248,[34,32,29][i],90+i*120);s+=`<text x="${f1(x)}" y="${f1(y+4)}" text-anchor="middle" font-size="10" fill="var(--line)" ${FONT}>${label}</text>`;});
+      return s+`<g data-p="n"><path d="M-9 -2L45 -1L50 0L45 1L-9 2Z" fill="var(--line)" stroke="var(--ink)" stroke-width=".8"/></g><circle cx="91" cy="248" r="5" fill="var(--ink)" stroke="var(--line)" stroke-width="1.5"/>`;
+    },update(p,c,v){attr(v,'n',p.n,'transform',`translate(91 248) rotate(${f1(90+240*clamp(c.boost,0,1))})`);}}),
+    lamps:part({kind:'lamps',box:[284,243,73,21],colors:pick('on','glow'),svg:()=>`<path data-p="l" d="M286 253L295 247V251H301V255H295V259Z"/><path data-p="r" d="M355 253L346 247V251H340V255H346V259Z"/><path data-p="b" d="M310 248Q320 248 320 253Q320 258 310 258Z M323 249H330 M323 253H330 M323 257H330" stroke-width="1.5"/>`,
+      update(p,c,v){for(const [k,on,col] of [['l',c.sigL,'var(--on)'],['r',c.sigR,'var(--on)'],['b',c.beam>=2,'var(--glow)']]){
+        attr(v,k,p[k],'fill',col);attr(v,k,p[k],'stroke',col);attr(v,k,p[k],'opacity',on?'1':'0.16');
+      }}}),
+    // time against the best lap, in a slanted field like the readout, left above the gauge
+    delta:part({kind:'delta',box:[-46,36,156,66],minText:10,colors:{ink:C.ink,glow:C.glow,ring:C.ring,text:C.text,fast:[null,'#3dffa0'],slow:C.red},
+      svg:()=>`<path d="M-24 38H108L88 100H-44Z" fill="var(--ink)" stroke="var(--glow)" stroke-width="1.35"/>
+      <path d="M-24 38H60L57 42H-25Z" fill="var(--ring)"/>
+      <text x="31" y="55" text-anchor="middle" fill="var(--text)" font-size="10" ${FONT} letter-spacing="1.5">BEST LAP</text>
+      <text data-p="t" x="30" y="90" text-anchor="middle" fill="var(--fast)" font-size="25" ${FONT}>-0.00</text>`,
+      update(p,c,v){if(c.delta===null)return;
+        text(v,'t',p.t,`${c.delta<0?'−':'+'}${Math.abs(c.delta).toFixed(2)}`);
+        attr(v,'t',p.t,'fill',c.delta<=0?'var(--fast)':'var(--slow)');},
+      when:c=>c.delta!==null}),
+    // Drag shift bars (no lamps, so the moment can be judged exactly): a long slanted neon bar that fills smoothly
+    // with the revs; good, perfect and over-rev windows are always faintly shown and the bar glows in the game's
+    // rating colour inside them. A line marks the revs, the set's own sign rides beside it. Across the top or up the left edge.
+    shift:dragBar(R.h.DRAG_TOP,false),
+    shiftleft:dragBar(R.h.DRAG_LEFT,true),
+  };
+  R.addSet({id:ID,name:__NAME__,order:__ORDER__,defs,palette,parts,
+    themes:{original:{palette:{}}},
+    palettes:__PALETTES__,
+    // Designs from before the bezel was its own part: the rim goes right under the portrait, in the same place.
+    migrateParts(nodes,tree){
+      // Designs from before the needle lay on top: the untouched scale folder (scale over needle) goes above the readout.
+      const top=tree.filter(n=>n.type==='folder');
+      const sc=top.find(f=>f.key==='folder.scale'),ro=top.find(f=>f.key==='folder.readout');
+      if(sc&&sc.children.length===2&&sc.children.map(n=>n.part).join()===`${ID}/scale,${ID}/needle`){
+        sc.children.reverse();
+        if(ro&&tree.indexOf(sc)>tree.indexOf(ro)){tree.splice(tree.indexOf(sc),1);tree.splice(tree.indexOf(ro),0,sc);}
+      }
+      if(nodes.some(n=>n.part===`${ID}/rim`))return;
+      const walk=list=>{for(let i=0;i<list.length;i++){const n=list[i];
+        if(n.type==='folder'){if(walk(n.children))return true;continue;}
+        if(n.part!==`${ID}/face`)continue;
+        const rim=R.element(`${ID}/rim`);Object.assign(rim,{x:n.x,y:n.y,s:n.s,o:n.o,anchor:n.anchor,show:n.show,visible:n.visible});
+        list.splice(i+1,0,rim);return true;}};
+      walk(tree);
+    },
+    // the needle lies on top of everything (top of a list = drawn last)
+    layout:[{folder:'folder.extras',children:['delta']},{folder:'folder.scale',children:['needle','scale']},{folder:'folder.readout',children:['unit','gear','speed','lamps','shiftlamp']},{folder:'folder.gauges',children:['nitrous','boost']},{folder:'folder.housing',children:['panel','face','rim']}]});
+})();
