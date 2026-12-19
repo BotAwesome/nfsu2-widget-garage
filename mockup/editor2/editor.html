@@ -118,6 +118,8 @@ nav .grp{font:600 11px Bahnschrift,sans-serif;letter-spacing:.16em;color:var(--m
 .world-move{cursor:grab}
 .stage{user-select:none;-webkit-user-select:none;touch-action:none}
 .stage.dragging,.stage.dragging *{cursor:grabbing!important}
+.guide{position:absolute;z-index:6;background:#ff7a1a;box-shadow:0 0 0 .5px #000a;pointer-events:none;display:none}
+.guide.v{width:1.5px;margin-left:-.75px}.guide.h{height:1.5px;margin-top:-.75px}
 
 .stage svg[data-id] text{pointer-events:bounding-box}
 
@@ -664,7 +666,7 @@ function target(){const p=S.pick;if(!p)return null;
   sig:()=>[n.x,n.y,n.s,n.r].join(),rot:()=>n.r||0,setRot(d){if(d)n.r=d;else delete n.r;sync()},reset(){n.x=n.ox;n.y=n.oy;n.s=n.os;delete n.r;sync()}}}
 function pickItems(){const have=new Set(R.flat(S.d.tree).map(x=>x.n.part?.split('/')[1]));return [...MOVABLE.filter(k=>have.has(k)).map(k=>({kind:'node',part:k,name:NODE_NAMES[k]})),...Object.keys(SUBS).map(k=>({kind:'sub',key:k,name:SUBS[k].name}))]}
 const samePick=(a,b)=>a&&b&&a.kind===b.kind&&(a.part??a.key)===(b.part??b.key);
-function layoutPage(){return `<p style="color:var(--mute);font-size:13px;margin:0 0 14px">Pick a piece and drag it.<span class="kb"> Arrows + Shift rotates.</span></p>
+function layoutPage(){return `<p style="color:var(--mute);font-size:13px;margin:0 0 14px">Pick a piece and drag it.<span class="kb"> It snaps to the middle, hold Alt to move freely. Arrows + Shift rotates.</span></p>
  <ul class="roles">${pickItems().map(it=>{const on=samePick(it,S.pick);const t=on?target():null;const id=it.part??it.key;
   return `<li${on?' style="background:#ffffff0d;margin:0 -10px;padding:10px"':''}><button class="ghost" data-pick="${it.kind}:${id}" aria-pressed="${!!on}" style="justify-self:start">${it.name}</button>
   ${on&&t?`<button class="ghost" data-preset title="Reset">↺ Reset</button>
@@ -698,13 +700,31 @@ bbox.addEventListener('pointerdown',e=>{if(e.target===rh)return;const t=target()
 bbox.addEventListener('pointermove',e=>{if(!rs)return;rs.t.scale(Math.hypot(e.clientX-rs.cx,e.clientY-rs.cy)/rs.d0,rs.cx,rs.cy);placeBox();syncLayoutUi()});
 bbox.addEventListener('pointerup',()=>{rs=null});
 bbox.addEventListener('click',e=>e.stopPropagation());let drag=null,dragged=false;
+// while a piece is dragged its middle snaps to the middle of the picture and of the other pieces (Alt = free)
+const SNAP=7,BODY=['dial','rim','face','panel','frame','scale','ring'];
+const guides=['v','h'].map(c=>{const d=document.createElement('div');d.className='guide '+c;stage.appendChild(d);return d});
+const hideGuides=()=>guides.forEach(g=>{g.style.display='none'});
+const midOf=r=>[(r.x0+r.x1)/2,(r.y0+r.y1)/2];
+// all middles a piece can snap to, read once when the drag starts; the picture comes first and wins when another middle is less than 3 px closer
+function snapSpots(own){const w=world.getBoundingClientRect(),out=[{x0:w.left,y0:w.top,x1:w.right,y1:w.bottom}];
+ for(const svg of world.querySelectorAll('svg[data-id]')){const k=nodeOf(svg)?.part?.split('/')[1];
+  if(!k||own.some(e=>e===svg||svg.contains(e))||!(MOVABLE.includes(k)||BODY.includes(k))||!svg.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;
+  const r=rectOf([svg]);if(r.x1>r.x0&&r.y1>r.y0)out.push(r)}
+ return out}
+// corrects the way moved and shows a line for every middle that is hit
+function snapMove(d,dx,dy){const m=midOf(d.r0),way=[dx,dy],sr=stage.getBoundingClientRect();
+ for(const a of [0,1]){let hit=null,off=SNAP;for(const s of d.spots){const o=midOf(s)[a]-m[a]-way[a];if(Math.abs(o)<(hit===d.spots[0]?off-3:off)){off=Math.abs(o);hit=s}}d.hit[a]=hit;if(hit)way[a]=midOf(hit)[a]-m[a]}
+ for(const a of [0,1]){const g=guides[a],s=d.hit[a];if(!s){g.style.display='none';continue}
+  const lo=a?'x0':'y0',hi=a?'x1':'y1',b=1-a,o=a?sr.left:sr.top,from=Math.min(s[lo],d.r0[lo]+way[b]),to=Math.max(s[hi],d.r0[hi]+way[b]);
+  Object.assign(g.style,{display:'block',[a?'top':'left']:midOf(s)[a]-(a?sr.top:sr.left)+'px',[a?'left':'top']:from-o+'px',[a?'width':'height']:to-from+'px'})}
+ return way}
 function canMove(svg,x,y){const n=nodeOf(svg);if(!n)return false;return MOVABLE.includes(n.part.split('/')[1])||!!subAt(x,y)}
 stage.addEventListener('pointerdown',e=>{const svg=partAt(e.clientX,e.clientY);if(!svg||!canMove(svg,e.clientX,e.clientY))return;
  // select what is under the pointer, then move it
  dragged=false;stage.dispatchEvent(new MouseEvent('click',{clientX:e.clientX,clientY:e.clientY,bubbles:true}));const t=target();if(!t)return;t.start();
- drag={t,x:e.clientX,y:e.clientY};dragged=false;e.preventDefault();stage.classList.add('dragging');try{stage.setPointerCapture(e.pointerId)}catch{}});
-stage.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!dragged&&Math.hypot(dx,dy)<4)return;dragged=true;drag.t.move(dx,dy);placeBox()});
-stage.addEventListener('pointerup',()=>{drag=null;stage.classList.remove('dragging')});
+ drag={t,x:e.clientX,y:e.clientY,r0:rectOf(t.els),spots:snapSpots(t.els),hit:[]};dragged=false;e.preventDefault();stage.classList.add('dragging');try{stage.setPointerCapture(e.pointerId)}catch{}});
+stage.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!dragged&&Math.hypot(dx,dy)<4)return;dragged=true;if(e.altKey){hideGuides();drag.t.move(dx,dy)}else drag.t.move(...snapMove(drag,dx,dy));placeBox()});
+for(const ev of ['pointerup','pointercancel'])stage.addEventListener(ev,()=>{drag=null;hideGuides();stage.classList.remove('dragging')});
 stage.addEventListener('click',e=>{if(dragged){dragged=false;e.stopImmediatePropagation()}},true);
 stage.addEventListener('click',e=>{
  const svg=partAt(e.clientX,e.clientY);if(!svg)return;const n=nodeOf(svg);if(!n)return;
@@ -754,7 +774,7 @@ render=function(){
  $('page').innerHTML=`<button class="ghost" data-back style="margin-bottom:18px">← Back to the steps</button><div class="sub">${sub}</div>
   <button class="ghost" data-hide-part>Hide part</button>
   ${partColors()}
-  ${S.pick?`<div class="sub">Position</div><p style="color:var(--mute);font-size:13px;margin:0 0 10px">Drag to move.<span class="kb"> Arrows + Shift rotates.</span></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="cta" data-golayout>Size &amp; rotation</button><button class="ghost" data-resetpos>Reset</button></div>`:''}${txt?`<div class="sub">Font</div><div class="seg">${fonts.map((f,i)=>`<button data-f="${i}" aria-pressed="${i==S.T[S.tx].f}"><span style="font-family:${f[1]};font-style:${f[2]}">128</span><span>${f[0]}</span></button>`).join('')}</div>`:''}`;
+  ${S.pick?`<div class="sub">Position</div><p style="color:var(--mute);font-size:13px;margin:0 0 10px">Drag to move.<span class="kb"> It snaps to the middle, hold Alt to move freely. Arrows + Shift rotates.</span></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="cta" data-golayout>Size &amp; rotation</button><button class="ghost" data-resetpos>Reset</button></div>`:''}${txt?`<div class="sub">Font</div><div class="seg">${fonts.map((f,i)=>`<button data-f="${i}" aria-pressed="${i==S.T[S.tx].f}"><span style="font-family:${f[1]};font-style:${f[2]}">128</span><span>${f[0]}</span></button>`).join('')}</div>`:''}`;
  document.querySelector('.foot').style.display='none';
 };
 $('page').addEventListener('click',e=>{if(e.target.closest('[data-hide-part]')){changeVisibility([S.pick?.kind==='sub'?S.pick.key:S.sel.key],false);return}if(e.target.closest('[data-back]')){S.sel=null;render()}});
