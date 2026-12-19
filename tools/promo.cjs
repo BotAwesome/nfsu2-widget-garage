@@ -1,7 +1,7 @@
 // Pictures of a tacho for Discord and for shared links. Needs the dev server (npm run dev, port 8766), Chrome and ffmpeg.
 // usage: node tools/promo.cjs <set id> [--colours]   (--colours: only the picture with all presets)
 // → Discord-Forum/<name>/<name>.png (1440 x 1080) and .gif (960 x 720, 75 frames of 80 ms),
-//   <name> Colours.png (1600 x 900, all presets), mockup/editor2/public/share/<slug>.png
+//   <name> Colours.png (1600 x 990, all presets), mockup/editor2/public/share/<slug>.png
 const { chromium } = require('../../nfsu2-xyz/radar-ocr/node_modules/playwright-core');
 const fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..'), set = process.argv[2];
@@ -42,11 +42,13 @@ const slug = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
   fs.mkdirSync(out, { recursive: true });
 
   // all colour presets side by side
-  await pg.setViewportSize({ width: 1600, height: 900 });
+  await pg.setViewportSize({ width: 1600, height: 990 });
   await pg.evaluate(async ([set, bg]) => {
     const { INFO } = await import('/src/lib/sim.js'), { applyPalette } = await import('/src/lib/ops.js'), R = WidgetGarageRuntime;
-    document.body.style.cssText = 'margin:0;width:1600px;height:900px;position:relative;overflow:hidden;background:#080b10';
-    document.body.innerHTML = `<div style="position:absolute;inset:0;background:${bg}"></div>`;
+    document.body.style.cssText = 'margin:0;width:1600px;height:990px;position:relative;overflow:hidden;background:#080b10';
+    document.body.innerHTML = `<div style="position:absolute;inset:0;background:${bg}"></div>
+      <div style="position:absolute;left:60px;right:60px;top:896px;height:1px;background:#ffffff50"></div>
+      <div style="position:absolute;left:0;right:0;top:920px;text-align:center;font:italic 900 34px/44px Arial,Helvetica,sans-serif;color:#fff">Or make it yours: <span style="color:#ff8b2b">pick your own colours</span></div>`;
     const drop = (l) => l.filter((n) => n.part !== `${set}/delta`).map((n) => (n.children ? { ...n, children: drop(n.children) } : n));
     Object.keys(R.SETS[set].palettes).forEach((id, i) => {
       const d = applyPalette(R.newDesign(set, 'original'), id); d.tree = drop(d.tree);
