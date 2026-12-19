@@ -1161,7 +1161,7 @@ for(const m of [en,de,es,fr,it,pl,ptBR,ru]) m['theme.trollface']='Trollface';
 for(const m of [en,de,es,fr,it,pl,ptBR,ru]) Object.assign(m,{'set.desc.lcdcluster':'Green monochrome LCD dashboard with shift lights.'});
 for(const [m,label] of [[en,'Clock'],[de,'Uhrzeit'],[es,'Reloj'],[fr,'Horloge'],[it,'Orologio'],[pl,'Zegar'],[ptBR,'Relógio'],[ru,'Часы']])Object.assign(m,{'el.clock':label,'kind.clock':label});
 for(const [m,label] of [[en,'Custom text'],[de,'Eigener Text'],[es,'Texto propio'],[fr,'Texte personnalisé'],[it,'Testo personale'],[pl,'Własny tekst'],[ptBR,'Texto personalizado'],[ru,'Свой текст']])Object.assign(m,{'el.customtext':label,'kind.customtext':label});
-for(const m of [en,de,es,fr,it,pl,ptBR,ru]) m['theme.shocked']='Shocked';
+for(const m of [en,de,es,fr,it,pl,ptBR,ru]) m['theme.shocked']='looooool';
 export const MESSAGES = { en, de, es, fr, it, pl, 'pt-BR': ptBR, ru };
 
 /** The best of the eight languages for the browser's preferred languages; English when none fits. */
