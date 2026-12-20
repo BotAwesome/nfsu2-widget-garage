@@ -56,10 +56,11 @@
   return actual??(c.preview?mwSample[key]:0);
  };
  const active=(c,key)=>c.game==='mw'&&(c.preview||(key==='speedbreaker'?!!c.c.mw?.breaker:key==='pursuit'?!!c.c.mw?.pursuit&&(c.c.mw.pursuit.bustProgress>0||c.c.mw.pursuit.evadeProgress>0||c.c.police?.on):c.raceKind===key));
- const origins={speedbreaker:[210,300],pursuit:[950,300],tollbooth:[210,605],speedtrap:[950,605]};
+ const origins={speedbreaker:[1600,680],pursuit:[1560,290],tollbooth:[1690,66],speedtrap:[1690,170]};
+ const mwScale={speedbreaker:.32,pursuit:.40,tollbooth:.27,speedtrap:.27};
  const add=(group,suffix,name,box,svg,update)=>{
-  const key=suffix?group+'_'+suffix:group, [ox,oy]=origins[group];
-  parts[key]={kind:'mwinfo',mwGroup:group,mwName:name,k:.55,at:[ox+box[0]*.55,oy+box[1]*.55],box,colors:pick('ink','edge','lcd','text','off'),svg,when:c=>active(c,group),...(update?{update}:{})};
+  const key=suffix?group+'_'+suffix:group, [ox,oy]=origins[group], k=mwScale[group];
+  parts[key]={kind:'mwinfo',mwGroup:group,mwName:name,k,at:[ox+box[0]*k,oy+box[1]*k],box,colors:pick('ink','edge','lcd','text','off'),svg,when:c=>active(c,group),...(update?{update}:{})};
   (mwGroups[group]??=[]).push(key);
  };
  const housing=(g,w,h)=>{
