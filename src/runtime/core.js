@@ -769,7 +769,10 @@
       style();
       if (last) update(last);
     }
-    function applyLabels() { for (const v of nodes.values()) if (v.parts.lbl && labels.bestLap) v.parts.lbl.textContent = labels.bestLap; }
+    function applyLabels() { for (const v of nodes.values()) {
+      if(v.parts.lbl && labels.bestLap)v.parts.lbl.textContent=labels.bestLap;
+      if(current.settings.game==='mw' && v.part.key==='delta')for(const el of v.svg.querySelectorAll('text'))if(/BEST (LAP|TIME)/.test(el.textContent))el.textContent='SECTOR DELTA';
+    } }
     function style() {
       fontFaces();
       for (const v of nodes.values()) {
