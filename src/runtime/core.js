@@ -797,7 +797,7 @@
       const mph = settings.units === 'mph' || (settings.units === 'auto' && c.units === 'mph');
       const gear = c.gear ?? 0;
       const shiftAt = redline * (clamp(Number(settings.shiftPct) || 96, 80, 100) / 100);
-      const nosMax = info ? info.nitrousMax : 2;
+      const nosMax = info?.nitrousMax ?? (opts.game === 'mw' ? 1 : 2);
       const r = c.race || {};
       const raceKind = st.race ? r.kind || 'none' : 'none';
 
@@ -829,10 +829,10 @@
         topSpeed: Math.max(0, info?.topSpeed || 0) * (mph ? 2.236936 : 3.6),
         gears: clamp(info?.gears || 6, 1, 9),
         gear, gearText: gear < 0 ? 'R' : gear === 0 ? 'N' : String(gear),
-        hasNos: nosMax > 0, nos: clamp((c.nitrous || 0) / 2, 0, 1), nosOn: !!c.nitrousOn,
+        hasNos: nosMax > 0, nos: nosMax > 0 ? clamp((c.nitrous || 0) / nosMax, 0, 1) : 0, nosOn: !!c.nitrousOn,
         // dialMax: a whole thousand above the engine's top, for scales that count in thousands.
         dialMax: Math.max(6000, Math.ceil(rpmMax / 1000) * 1000),
-        nosRaw: clamp(c.nitrous || 0, 0, 2),
+        nosRaw: nosMax > 0 ? clamp((c.nitrous || 0) / nosMax, 0, 1) * 2 : 0,
         // boost: vacuum to full as 0..1 (the cat's paw); boostRel: 0 to the car's highest boost.
         turbo: !!c.turbo, boost: clamp(((c.boost || 0) + 1) / 2, 0, 1),
         boostRel: clamp((c.boost || 0) / (info?.boostMax > 0 ? info.boostMax : 1), 0, 1),

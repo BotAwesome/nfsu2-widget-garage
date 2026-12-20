@@ -96,9 +96,9 @@ export function widgetHtml(design, sources, labels = {}) {
     author: 'Widget Garage',
     // nfsu2.xyz allows 160 characters; the full credits are also in the comments at the top of the file.
     description: short(['Made with Widget Garage.', ...credits.map((c) => c.replace(/ https?:\S+$/, ''))].join(' '), 160),
-    games: ['ug2'],
+    games: ['ug2', 'mw'],
     layer: 'overlay',
-    feeds: ['car'],
+    feeds: ['car', 'standings'],
     rateHz: 60,
     showWhenHudHidden: !!design.settings.showHidden,
     capabilities: ['beep', 'storage'],
@@ -135,7 +135,7 @@ ${runtime.replace(/<\/script/gi, '<\\/script')}
   const PRE = ${safe(S.pre)}, ROLES = ${safe(S.roles)}, EXTRAS = ${safe(Object.fromEntries(S.extras.map((k) => [k, EXTRAS[k]])))};
   const PRESETS = ${safe(S.presets)}, HUDSET = ${(R0.SETS[design.base]?.order ?? 0) >= 80 && (R0.SETS[design.base]?.order ?? 0) < 90};
   const root = document.getElementById('hud');
-  const hud = R.createHud(root, design);
+  const hud = R.createHud(root, design, { game: api.game });
   hud.setLabels(${safe({ bestLap: L.bestLap })});
   let cfg = { units: design.settings.units, scale: 100, preset: 'design', ...(api.settings || {}) };
   // the preset hotkey picks a preset on its own; it is kept and dropped again when the preset setting changes
@@ -194,6 +194,23 @@ ${runtime.replace(/<\/script/gi, '<\\/script')}
       refresh();
     }
   });
+  // MW supplies discrete sector comparisons, not continuous UG2 lap timing.
+  let mwSector = null, mwTrack = null;
+  api.on('standings', (m) => {
+    if (api.game !== 'mw') return;
+    if (!m?.active || mwTrack !== m.track) mwSector = null;
+    mwTrack = m?.active ? m.track : null;
+  });
+  api.on('sector', (m) => {
+    if (api.game !== 'mw' || !m?.valid || !Number.isFinite(m.deltaMs)) { mwSector = null; return; }
+    if (mwTrack !== null && m.track !== mwTrack) return;
+    mwSector = { delta: m.deltaMs / 1000, lap: m.lap };
+  });
+  function mwCar(c) {
+    if (api.game !== 'mw') return c;
+    if (!c.state.race || c.state.countdown) mwSector = null;
+    return { ...c, previewDelta: mwSector?.delta ?? null };
+  }
   api.on('car-info', (m) => { if (m) hud.setInfo(m); });
   // a short tone when the revs reach the perfect window in a drag race (once per window, never repeating)
   let lastZone = '';
@@ -206,6 +223,7 @@ ${runtime.replace(/<\/script/gi, '<\\/script')}
   }
   api.on('car', (c) => {
     if (!c || !c.state) return;
+    c = mwCar(c);
     const st = c.state;
     const hidden = st.photo || st.drone || st.skate;
     const show = userOn && !!c.car && st.world && !st.menu && !st.replay && !st.cutscene && (${!!design.settings.showHidden} || !hidden);
