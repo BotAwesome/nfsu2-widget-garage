@@ -136,7 +136,7 @@ ${runtime.replace(/<\/script/gi, '<\\/script')}
   const PRESETS = ${safe(S.presets)}, HUDSET = ${(R0.SETS[design.base]?.order ?? 0) >= 80 && (R0.SETS[design.base]?.order ?? 0) < 90};
   const root = document.getElementById('hud');
   const hud = R.createHud(root, design, { game: api.game });
-  hud.setLabels(${safe({ bestLap: L.bestLap })});
+  hud.setLabels({bestLap: api.game === 'mw' ? 'SECTOR DELTA' : ${safe(L.bestLap)}});
   let cfg = { units: design.settings.units, scale: 100, preset: 'design', ...(api.settings || {}) };
   // the preset hotkey picks a preset on its own; it is kept and dropped again when the preset setting changes
   let picked = null;

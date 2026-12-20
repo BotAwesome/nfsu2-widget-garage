@@ -16,7 +16,8 @@ test('the widget carries only the tachos the design uses', () => {
   const m = JSON.parse(html.match(/<script type="application\/json" id="nfsu2-widget">(.*?)<\/script>/s)[1]);
   assert.equal(m.manifestVersion, 1);
   assert.equal(m.layer, 'overlay');
-  assert.deepEqual(m.feeds, ['car']);
+  assert.deepEqual(m.feeds, ['car', 'standings']);
+  assert.deepEqual(m.games, ['ug2', 'mw']);
   assert.equal(m.hotkeys[0].default, 'Alt+K');
 });
 
