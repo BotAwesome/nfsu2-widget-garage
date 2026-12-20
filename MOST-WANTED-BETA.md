@@ -2,6 +2,8 @@
 
 ## Native reference for design and sizing
 
+Public reference: https://botaweso.me/mw-hud-ref/ (published separately at the owner's request). `python tools/stage-public-mw-reference.py` prepares its upload folder in `reports/native-mw/public`, fixes the public navigation/documentation URLs and removes the local installation path from the provenance summary. This is separate from Widget Garage's regular site build and GitHub Pages deployment.
+
 Run `npm run build:native-reference`, then serve `dist` on port 8788. The local-only reference is at http://localhost:8788/native-mw-reference/; its package/state inspector and documentation are linked there.
 
 The extracted inventory contains 47 packages, 3,491 objects, 7,959 scripts, 9,667 animation tracks, 161 textures, eight bitmap fonts and 64 minimap tiles. The inspector exposes all stored scripts, events and object geometry, including drag, countdown, shift feedback, arrest and post-race screens. The live reference provides the principal driving/racing/pursuit scenes using the documented widget feed.
