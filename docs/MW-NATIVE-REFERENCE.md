@@ -37,3 +37,29 @@ node tools/check-native-mw.cjs
 The site build clears dist; rerun the extraction builder afterward to restore its local preview route. Original game pixels are intentionally kept local in reports/dist; do not publish or add them to the main gauge collection as original artwork.
 
 Read-only format/behavior references: https://github.com/47PADO47/nfs-mw/blob/main/docs/formats/frontend.md and docs/specs/feng-runtime.md, hud-viewport.md, hud-pursuit.md. Implementation sources downloaded for research are in reports/native-mw/source; they are not shipped with the widget.
+
+
+## UI reconstruction checkpoint: gauges and race states
+- Fixed FEng depth ordering: larger world Z draws first. Native Outrun_Backing now precedes BUSTED/EVADE text. Native label opacity remains authored at 120/255; a neutral state is intentionally dimmer than flashing states.
+- Added stock HUDS_Custom_00 textures (including HUFF-compressed skin records) and original TAC_NUMBERS atlas from the compressed language texture pack. No alternate font is substituted for gauge digits.
+- Added native tachometer, face, needle, redline mask, speed, gear, NOS and turbo. Gauge binding uses the native dial-band rule; live maximum RPM, redline and normalized nitrous capacity select values.
+- Added free roam, circuit, sprint, lap knockout and speedtrap-race UI scenes. These are inspection states, not proof that every native transition is implemented.
+- Speedtrap-race scene includes the native radar detector backing/LED assets and race information/leaderboard. Offline samples can reproduce the supplied screenshot's 82 percent and speed totals. Live opponent speed totals and detector proximity are unavailable in the documented feed; no proximity is inferred from arbitrary car positions. Radar currently previews asset opacity only; it is not a calibrated distance model.
+- The detector warns of police and speed cameras. Original guide reference: https://www.videogamemanual.com/xbox360/Need%20for%20Speed-%20Most%20Wanted%20%282005%29.pdf and https://www.neoseeker.com/need-for-speed-most-wanted/faqs/117871-need-for-speed-mw-police.html .
+- Camera popup backing is authored at 547 x 80 units in the photo package. Its role/complete sequencing is still unverified; it must not become the dimensional authority for ordinary race HUD design yet.
+
+## Pending state coverage before claiming a complete native reference
+| UI / state | Status |
+|---|---|
+| Gauges, nitrous, turbo, neutral/reverse, RPM changes | Implemented; needs original-game visual comparison |
+| Free roam / circuit / sprint / lap knockout information | Scene reconstruction implemented |
+| Speedtrap race, timer, progress, ranking | Reconstructed offline; opponent totals not available live |
+| Police/camera detector off/far/near/type transitions | Original assets found; distance/type logic remains pending |
+| Pursuit / cooldown and transition | Implemented subset; feed limitations documented |
+| Tollbooth timer and low-time pulse | Implemented subset |
+| Speed-camera popup and fading | Extracted; native context and final presentation size unverified |
+| Drag HUD, launch/shift/engine-temperature states | Pending native package reconstruction |
+| Minimap, heat, GPS and dynamic blips | Pending; map projection and unavailable police positions must be respected |
+| Countdown, busted/escape, race finish/rewards | Pending native package reconstruction |
+
+HUFF helper prerequisite: tools/build-native-mw-reference.py currently uses the local read-only codec helper at reports/native-mw/codec/target/release/decode.exe, built from 47PADO47/nfs-mw libs/ea-compress. The helper is an asset decompressor, not a game patch. Downloaded source and game pixels stay local.

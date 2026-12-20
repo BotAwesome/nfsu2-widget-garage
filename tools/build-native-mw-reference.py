@@ -82,7 +82,7 @@ def walk(b,start=0,end=None):
 def dds(w,h,code,pixels):
  hdr=struct.pack('<7I',124,0x81007,h,w,len(pixels),0,1)+bytes(44)+struct.pack('<2I',32,4)+code+bytes(20)+struct.pack('<5I',0x1000,0,0,0,0)
  return Image.open(io.BytesIO(b'DDS '+hdr+pixels)).convert('RGBA')
-for fn in ['GLOBAL/HUDTEXRACE.BIN','GLOBAL/InGameA.bun','GLOBAL/HUDS_Custom_00.bin','GLOBAL/GLOBALA.BUN','GLOBAL/GLOBALB.BUN','LANGUAGES/LanguageTextures.bin','GLOBAL/GlobalB.lzc','FRONTEND/FrontB.lzc']:
+for fn in ['GLOBAL/HUDTEXRACE.BIN','GLOBAL/InGameB.bun','GLOBAL/InGameA.bun','GLOBAL/HUDS_Custom_00.bin','GLOBAL/GLOBALA.BUN','GLOBAL/GLOBALB.BUN','LANGUAGES/LanguageTextures.bin','GLOBAL/GlobalB.lzc','FRONTEND/FrontB.lzc']:
  b=unpack((ROOT/fn).read_bytes())
  for k,at,size in walk(b):
   if k!=0xb3300000:continue
@@ -101,6 +101,30 @@ for fn in ['GLOBAL/HUDTEXRACE.BIN','GLOBAL/InGameA.bun','GLOBAL/HUDS_Custom_00.b
     else:continue
     buf=io.BytesIO();im.save(buf,format='PNG');textures[str(key)]={'name':name,'width':w,'height':h,'url':'data:image/png;base64,'+base64.b64encode(buf.getvalue()).decode()};texturemeta.append({'name':name,'hash':hex(key),'size':[w,h],'source':fn})
    except Exception as e:raise RuntimeError(f'{fn}:{name}: {e}')
+
+# Skin packs use per-texture streaming compression, including HUFF.
+import subprocess
+for skinfile in ['GLOBAL/HUDS_Custom_00.bin','LANGUAGES/LanguageTextures.bin']:
+ skin=(ROOT/skinfile).read_bytes()
+ for tag,at,n in walk(skin):
+  if tag!=0x33310003:continue
+  for off in range(at,at+n,24):
+   key,where,length,expected=struct.unpack_from('<4I',skin,off)
+   if skinfile.endswith('LanguageTextures.bin') and key!=hashname('TAC_NUMBERS'):continue
+   blob=skin[where:where+length]
+   if blob[:4]==b'HUFF':
+    work=pathlib.Path('reports/native-mw');(work/'skin-compressed.bin').write_bytes(blob)
+    decoder=work/'codec/target/release/decode.exe'
+    subprocess.run([str(decoder.resolve()),str((work/'skin-compressed.bin').resolve()),str((work/'skin-decoded.bin').resolve())],check=True)
+    raw=(work/'skin-decoded.bin').read_bytes()
+   else:raw=unpack(blob)
+   assert len(raw)==expected
+   rec=raw[-156:-32];name=rec[12:36].split(b'\0')[0].decode();key=struct.unpack_from('<I',rec,0x24)[0];length,pallen=struct.unpack_from('<2i',rec,0x38);w,h=struct.unpack_from('<2H',rec,0x44);comp=rec[0x4a];pixels=raw[:length]
+   if comp in [0x22,0x24,0x26]:im=dds(w,h,{0x22:b'DXT1',0x24:b'DXT3',0x26:b'DXT5'}[comp],pixels)
+   elif comp in [8,0x80,0x81]:
+    palette=raw[length:length+pallen];rgba=b''.join(palette[i*4:i*4+4] for i in pixels[:w*h]);im=Image.frombytes('RGBA',(w,h),rgba,'raw','BGRA')
+   else:raise ValueError('unknown skin format')
+   buf=io.BytesIO();im.save(buf,format='PNG');textures[str(key)]={'name':name,'width':w,'height':h,'url':'data:image/png;base64,'+base64.b64encode(buf.getvalue()).decode()};texturemeta.append({'name':name,'hash':hex(key),'size':[w,h],'source':skinfile})
 # Extract original bitmap-font metrics (glyphs remain pixels from the original atlas).
 b=b''.join((ROOT/f).read_bytes() for f in ['GLOBAL/InGameB.bun','GLOBAL/GLOBALA.BUN','LANGUAGES/English.bin'])
 for k,at,n in walk(b):
@@ -111,13 +135,14 @@ for k,at,n in walk(b):
  for i in range(count):
   g=struct.unpack_from('<HBBHHbb bBHh',f,offset+i*16);glyphs[str(g[0])]=list(g[1:])
  fonts[str(hashname(name))]={'name':name,'glyphs':glyphs,'ascent':f[0x12],'descent':f[0x13]}
-needed={hashname(o['resource'].rsplit('.',1)[0]) for o in objects}|{m for o in objects for m in o['masks']}|{int(k) for k in fonts}
+skinKeys={int(k) for k,v in textures.items() if v['name'].endswith('_00')}
+needed={hashname('FONT_MW_CUSTOM_NUMBERS')}|skinKeys|{hashname(o['resource'].rsplit('.',1)[0]) for o in objects}|{m for o in objects for m in o['masks']}|{int(k) for k in fonts}
 textures={k:v for k,v in textures.items() if int(k) in needed}
 data={'objects':objects,'textures':textures,'fonts':fonts,'source':'HUD_SingleRace.fng / retail PC assets','logicalHeight':480}
 (OUT/'assets.json').write_text(json.dumps(data,separators=(',',':')),encoding='utf-8')
 pathlib.Path('reports/native-mw/texture-inventory.json').write_text(json.dumps(texturemeta,indent=2))
 print('Extracted',len(objects),'FEng objects,',len(textures),'textures,',len(fonts),'original bitmap fonts')
-manifest={'manifestVersion':1,'id':'widgetgarage.mw.native-reference','name':'MW Native Reference (local assets)','version':'0.1.0','layer':'overlay','feeds':['car'],'rateHz':60,'games':['mw'],'settings':[{'key':'instrument','label':'Reference instrument','type':'select','default':'auto','options':[{'value':k,'label':v} for k,v in [('auto','Automatic'),('speedbreaker','Speedbreaker'),('pursuit','Busted / Evade'),('cooldown','Cooldown'),('tollbooth','Tollbooth timer'),('speedtrap','Speed-camera popup'),('layout','Reference layout')]]}]}
+manifest={'manifestVersion':1,'id':'widgetgarage.mw.native-reference','name':'MW Native Reference (local assets)','version':'0.1.0','layer':'overlay','feeds':['car'],'rateHz':60,'games':['mw'],'settings':[{'key':'instrument','label':'Reference instrument','type':'select','default':'auto','options':[{'value':k,'label':v} for k,v in [('auto','Automatic'),('freeroam','Free roam'),('gauges','Native gauges'),('circuit','Circuit'),('sprint','Sprint'),('knockout','Lap knockout'),('speedtrap-race','Speedtrap race'),('radar','Detector preview'),('speedbreaker','Speedbreaker'),('pursuit','Busted / Evade'),('cooldown','Cooldown'),('tollbooth','Tollbooth timer'),('speedtrap','Speed-camera popup'),('layout','Reference layout')]]}]}
 head=pathlib.Path('tools/native-mw-reference.html').read_text(encoding='utf-8-sig')
 html=head+'<script type="application/json" id="nfsu2-widget">'+json.dumps(manifest)+'</script><script type="application/json" id="native-data">'+json.dumps(data,separators=(',',':')).replace('<','\u003c')+'</script><script>'+pathlib.Path('tools/native-mw-reference.js').read_text(encoding='utf-8')+'</script></html>'
 (OUT/'index.html').write_text(html,encoding='utf-8')
