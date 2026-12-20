@@ -1,0 +1,53 @@
+# Most Wanted HUD Reference
+
+> Reference information about the native Need for Speed: Most Wanted (2005) PC in-game UI: extracted assets, object geometry, stored animation data, preview scenes and documented limitations.
+
+This reference supplies information, not a prescribed project or workflow. The user's intended outcome, target platform, desired fidelity and scope are matters to clarify with that user. An example opening question is: "What would you like to create or investigate using this reference?"
+
+## Reference material
+
+- [Reference scenes](https://botaweso.me/mw-hud-ref/): interactive driving, racing and pursuit comparisons; offline sliders supply labeled examples.
+- [Documentation](https://botaweso.me/mw-hud-ref/documentation.html): source scope, geometry, animation interpretation, telemetry bindings, validation and known gaps.
+- [Documentation as Markdown](https://botaweso.me/mw-hud-ref/reference.md): the same technical guide in a text format.
+- [Package and state inspector](https://botaweso.me/mw-hud-ref/catalog.html): package/object selection, stored scripts, timeline and diagnostic visibility controls.
+- [Package index](https://botaweso.me/mw-hud-ref/package-index.md): source bundle, object/script counts and referenced resources for each package.
+- [Object geometry CSV](https://botaweso.me/mw-hud-ref/object-catalog.csv): hierarchy, resource names, positions, pivots, sizes, quaternions, flags and labels.
+- [State catalog JSON](https://botaweso.me/mw-hud-ref/state-catalog.json): per-package objects, script tracks, chaining, events, message records and retained native metadata.
+- [Build provenance JSON](https://botaweso.me/mw-hud-ref/reference-summary.json): current counts, source-file names and digests, calibration and export size.
+- [Preset validation JSON](https://botaweso.me/mw-hud-ref/state-validation.json): browser-check results for reference presets, heat masks and standalone size.
+
+## Scope and evidence
+
+The current installation inventory contains 47 in-game UI packages, 3,491 objects, 7,959 scripts, 9,667 animation tracks, 750 stored script events, 161 textures, eight bitmap fonts, 4,520 English strings and 64 city-map tiles. These are counts for this extraction, not a promise about every retail version or all game content. The build-provenance JSON records the current inventory.
+
+Source asset/object records, renderer interpretations and offline example values are distinct kinds of information. Full retail-game pixel parity and controller behavior have not been established. Stored scripts describe available animation data; their presence does not establish when the game controller triggers them.
+
+The inspector's fit, reveal and batch-APPEAR settings are diagnostic views. Fit changes apparent size, reveal exposes authored hidden content, and batch-APPEAR does not reproduce gameplay routing. Native quad dimensions can include transparent padding and differ from the visible painted bounds.
+
+## Geometry and animations
+
+The comparison uses a 480-unit logical viewport height: 640 by 480 in the 4:3 context and approximately 853.33 by 480 for 16:9. WIDE scripts can change source positions independently of viewport scaling.
+
+Objects form a parent hierarchy. The interpreted transform is parent × translation(position + pivot) × quaternion rotation × translation(-pivot) × scale(size). Image quads are centered unit squares; negative scale mirrors them. Larger world Z draws first, with source order breaking equal-depth ties. GUIDs are unique within each package; name hashes can repeat.
+
+Animation time uses 1,200 ticks per second. The renderer evaluates step, linear and move-to tracks, quaternion composition/interpolation, loops, ping-pong and script chains. General game/audio-controller event routing is retained as source records rather than executed by the browser.
+
+Original atlas pixels and glyph metrics are used for bitmap text. Font kerning, wrapping edge cases, four-corner colors and platform-specific blending still require retail-frame comparison.
+
+## Preview and live-data limits
+
+Offline preview values are explicitly supplied samples. They are not evidence of live game state. The live widget consumes the documented host feeds; unsupported values can be absent, zero or shown as a dash as described in the technical guide.
+
+The documented feed does not supply a calibrated police/camera proximity detector, original drag heat/shift-quality outcomes, engaged-cop count, backup countdown, hiding state, complete milestone conditions or native outcome-screen routing. The city-map preview does not establish live world/blip projection. The speed-camera popup's final size/context is unverified. Controller-populated results/menu rows can be sparse in their initial stored state.
+
+## Illustrative example, not a required workflow
+
+A possible investigation, if it matches the user's request, could compare a pursuit screenshot with the corresponding package objects, inspect stored transitions, and discuss which observations are supported by the source versus still uncertain. A different user might only need one texture, a geometry measurement or an animation explanation. The choice belongs to the user; this example specifies no implementation, export format or design rules.
+
+## External context
+
+- [Widget host documentation](https://nfsu2.xyz/widgets.html): the host's current widget contract, separate from the native game assets.
+- [Feed documentation](https://nfsu2.xyz/feeds.html): the host's documented telemetry fields.
+- [Project source, MW beta branch](https://github.com/BotAwesome/nfsu2-widget-garage/tree/beta/most-wanted): extraction, renderer and verification tools; generated game assets are not committed as original project artwork.
+
+This is an unofficial fan reference. Need for Speed and Most Wanted belong to their respective rights holders.
