@@ -366,9 +366,14 @@ for(const [id,nm] of [['hudclean','Claw HUD'],['hudapexv2','Arch HUD'],['huddrag
   keyName:{text:'Numbers',dim:'Grey',line:'Lines',accent:'Green',glow:'Cyan',nitro:'Orange',warn:'Red',track:'Bar before the windows'},subs:false};
 const MW_PARTS={speedbreaker:'Speedbreaker',pursuit:'Pursuit',tollbooth:'Tollbooth',speedtrap:'Speedtrap'};
 for(const cfg of Object.values(CFGS)){
- cfg.widgets=[...cfg.widgets,...Object.entries(MW_PARTS).map(([key,name])=>({key,name,parts:[key],tag:'MW'}))];
- cfg.partName={...cfg.partName,...Object.fromEntries(Object.entries(MW_PARTS).map(([k,n])=>[k,[n,'Most Wanted only']]))};
- cfg.movable={...cfg.movable,...MW_PARTS};
+ const sid=Object.keys(CFGS).find(id=>CFGS[id]===cfg);
+ const mwKeys=Object.keys(R.SETS[sid]?.parts||{}).filter(k=>MW_PARTS[k]||R.SETS[sid].parts[k].mwGroup);
+ cfg.widgets=[...cfg.widgets,...Object.entries(MW_PARTS).map(([key,name])=>({key,name,parts:mwKeys.filter(k=>k===key||R.SETS[sid].parts[k].mwGroup===key),tag:'MW'}))];
+ const subNames=Object.fromEntries(mwKeys.map(k=>[k,(MW_PARTS[R.SETS[sid].parts[k].mwGroup]||MW_PARTS[k])+': '+(R.SETS[sid].parts[k].mwName||'Display')]));
+ cfg.partName={...cfg.partName,...Object.fromEntries(Object.entries(subNames).map(([k,n])=>[k,[n,'Most Wanted only']]))};
+ cfg.movable={...cfg.movable,...subNames};
+ 
+ 
 }
 const SET=CFGS[(document.querySelector('meta[name=wg-set]')?.content || new URLSearchParams(location.search).get('set'))]?(document.querySelector('meta[name=wg-set]')?.content || new URLSearchParams(location.search).get('set')):'kitty', set=R.SETS[SET], CFG=CFGS[SET];
 const NAMES={original:'Original',midnight:'Midnight',sunset:'Sunset',toxic:'Toxic',candy:'Candy',gold:'Gold',mono:'Mono',ice:'Ice',rose:'Rose',pirate:'Pirate',nerd:'Nerd'};
@@ -446,8 +451,8 @@ function scaleWidget(key,f,nodes){const all=nodes?null:R.flat(S.d.tree).map(x=>x
   const dx=P[0]+(bx-P[0])*f-bx,dy=P[1]+(by-P[1])*f-by;n.x+=dx;n.y+=dy;if(n.ox!=null){n.ox+=dx;n.oy+=dy}}}
 const prune=(list,keep)=>list.flatMap(n=>n.type==='folder'?[{...n,children:prune(n.children,keep)}]:keep(n)?[n]:[]);
 function design(){let d=R.newDesign(SET,S.theme);d.settings.game=gameSelect.value;
- if(gameSelect.value==='mw')for(const key of ['speedbreaker','pursuit','tollbooth','speedtrap'])d.tree.unshift(R.element(SET+'/'+key));
- d.tree=prune(d.tree,n=>(!MW_PARTS[keyOf(n)]||gameSelect.value==='mw')&&(!EXTRA[keyOf(n)]||S.on[EXTRA[keyOf(n)]]));
+ if(gameSelect.value==='mw')for(const w of WIDGETS.filter(w=>MW_PARTS[w.key]))for(const key of w.parts)d.tree.unshift(R.element(SET+'/'+key));
+ d.tree=prune(d.tree,n=>(!MW_PARTS[widgetOf(n)]||gameSelect.value==='mw')&&(!EXTRA[keyOf(n)]||S.on[EXTRA[keyOf(n)]]));
  const have=new Set(R.flat(d.tree).map(x=>keyOf(x.n)));
  for(const w of WIDGETS)if(w.parts&&S.on[w.key]&&(!MW_PARTS[w.key]||gameSelect.value==='mw'))for(const k of w.parts)if(!have.has(k))d.tree.unshift(R.element(`${SET}/${k}`));
  d=applyPalette(d,S.pal);if(S.own)d.palette={...d.palette,...S.own};
@@ -586,12 +591,13 @@ function applyVisibility(n){
 }
 function changeVisibility(keys,on){
  for(const key of keys){
-  if(EXTRA[key])S.on[EXTRA[key]]=on;
+  if(key.startsWith('@mw:'))S.on[key.slice(4)]=on;
+  else if(EXTRA[key]&&!R.PARTS[SET+'/'+key]?.mwGroup)S.on[EXTRA[key]]=on;
   else if(on)hiddenParts.delete(key);else hiddenParts.add(key)
  }
  S.sel=null;S.pick=null;
  if(S.view!=='main'&&S.view!=='all'&&!S.on[S.view]){S.view='all';sim.scene='race'}
- if(keys.some(k=>EXTRA[k]))mount();
+ if(keys.some(k=>k.startsWith('@mw:')||EXTRA[k]&&!R.PARTS[SET+'/'+k]?.mwGroup))mount();
  else{for(const {n} of R.flat(S.d.tree))applyVisibility(n);redraw();renderStrip();fit(true)}
  render()
 }
@@ -604,11 +610,11 @@ function partsList(){
   label.append(input,name);list.append(label)
  }
  for(const {n} of R.flat(S.d.tree)){
-  const k=keyOf(n);if(EXTRA[k])continue;
+  const k=keyOf(n);if(EXTRA[k]&&!R.PARTS[n.part].mwGroup)continue;
   row(k,PARTNAME[k]?.[0]||NODE_NAMES[k]||k,!hiddenParts.has(k));
   if(k==='face')for(const [id,part] of Object.entries(SUBS))row(id,part.name,!hiddenParts.has(id))
  }
- for(const w of WIDGETS)if(w.parts)row(w.parts[0],w.name,!!S.on[w.key])
+ for(const w of WIDGETS)if(w.parts&&(!MW_PARTS[w.key]||gameSelect.value==='mw'))row(MW_PARTS[w.key]?'@mw:'+w.key:w.parts[0],w.name,!!S.on[w.key])
 }
 $('partsBtn').onclick=()=>{partsList();$('partsDialog').showModal()};
 for(const on of [true,false])$(on?'showParts':'hideParts').onclick=()=>{
@@ -690,7 +696,7 @@ function target(){const p=S.pick;if(!p)return null;
  return {els:[svg],start(){Object.assign(st,{x:n.x,y:n.y,s:n.s})},move(dx,dy){n.x=st.x+dx/window.K;n.y=st.y+dy/window.K;sync()},
   scale(k,cx,cy){n.s=Math.max(40,Math.min(250,st.s*k));sync();keepCentre(cx,cy)},
   setSize(v){const r=rectOf([svg]),cx=(r.x0+r.x1)/2,cy=(r.y0+r.y1)/2;n.s=n.os*v/100;sync();keepCentre(cx,cy)},size:()=>Math.round(n.s/n.os*100),
-  sig:()=>[n.x,n.y,n.s,n.r].join(),rot:()=>n.r||0,setRot(d){if(d)n.r=d;else delete n.r;sync()},reset(){n.x=n.ox;n.y=n.oy;n.s=n.os;delete n.r;sync()}}}
+  centre(){const r=coreOf([world.querySelector(`svg[data-id="${n.id}"]`)]),w=world.getBoundingClientRect();return [((r.x0+r.x1)/2-w.left)/window.K,((r.y0+r.y1)/2-w.top)/window.K]},setCentre(axis,value){const c=this.centre();n[axis===0?'x':'y']+=value-c[axis];sync()},sig:()=>[n.x,n.y,n.s,n.r].join(),rot:()=>n.r||0,setRot(d){if(d)n.r=d;else delete n.r;sync()},reset(){n.x=n.ox;n.y=n.oy;n.s=n.os;delete n.r;sync()}}}
 function pickItems(){const have=new Set(R.flat(S.d.tree).map(x=>x.n.part?.split('/')[1]));return [...MOVABLE.filter(k=>have.has(k)).map(k=>({kind:'node',part:k,name:NODE_NAMES[k]})),...Object.keys(SUBS).map(k=>({kind:'sub',key:k,name:SUBS[k].name}))]}
 const samePick=(a,b)=>a&&b&&a.kind===b.kind&&(a.part??a.key)===(b.part??b.key);
 // helpers for moving pieces, kept for the next visit: snapping (on) and two lines (off) that start in the middle of the picture and can be dragged
@@ -711,7 +717,8 @@ function layoutPage(){return `<p style="color:var(--mute);font-size:13px;margin:
   ${on&&t?`<button class="ghost" data-preset title="Reset">↺ Reset</button>
    <div style="grid-column:1/-1;display:grid;grid-template-columns:64px 1fr 48px;gap:4px 10px;align-items:center;margin-top:8px">
     <span style="color:var(--mute);font-size:13px">Size</span><input type="range" data-psz min="40" max="250" value="${t.size()}" aria-label="${it.name} size"><output data-o="sz">${t.size()} %</output>
-    <span style="color:var(--mute);font-size:13px">Rotation</span><input type="range" data-prot min="-180" max="180" value="${t.rot()}" aria-label="${it.name} rotation"><output data-o="rot">${t.rot()}°</output></div>`:''}</li>`}).join('')}</ul>`}
+    ${t.centre?`<span>Center X</span><input type="number" data-centre="0" step="0.1" value="${t.centre()[0].toFixed(1)}" aria-label="Center X"><span>px</span><span>Center Y</span><input type="number" data-centre="1" step="0.1" value="${t.centre()[1].toFixed(1)}" aria-label="Center Y"><span>px</span>`:''}<span style="color:var(--mute);font-size:13px">Rotation</span><input type="range" data-prot min="-180" max="180" value="${t.rot()}" aria-label="${it.name} rotation"><output data-o="rot">${t.rot()}°</output></div>`:''}</li>`}).join('')}</ul>`}
+$('page').addEventListener('change',e=>{if(e.target.matches('[data-centre]')){const t=target(),v=Number(e.target.value);if(t?.setCentre&&Number.isFinite(v)){t.setCentre(+e.target.dataset.centre,v);placeBox();syncLayoutUi()}}});
 const bbox=document.createElement('div');bbox.className='bbox';bbox.innerHTML='<b title="Rotate"></b><i data-c="nw"></i><i data-c="ne"></i><i data-c="sw"></i><i data-c="se"></i>';stage.appendChild(bbox);
 function rectOf(els){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const root of els)for(const e of [root,...root.querySelectorAll('path,circle,ellipse,rect,line,polygon,text,use')]){if(e.tagName==='svg'||e.closest('defs'))continue;const r=e.getBoundingClientRect();if(!r.width&&!r.height)continue;x0=Math.min(x0,r.left);y0=Math.min(y0,r.top);x1=Math.max(x1,r.right);y1=Math.max(y1,r.bottom)}return {x0,y0,x1,y1}}
 // the live numbers change width all the time: while nothing is moved, the box only grows, so it stands still
@@ -856,6 +863,7 @@ function syncSizeUi(active){const w=shown(),vs=w.map(x=>S.scales[x.key]),same=vs
  const note=$('page').querySelector('.fnote');if(note)note.textContent=same?'':'The widgets have different sizes; this slider changes all of them by the same step.'}
 function syncLayoutUi(){const t=target();if(!t)return;const sz=$('page').querySelector('[data-psz]'),ro=$('page').querySelector('[data-prot]');
  if(sz){sz.value=t.size();sz.style.setProperty('--v',sz.value);$('page').querySelector('[data-o=sz]').textContent=t.size()+' %'}
+ if(t.centre)for(const e of $('page').querySelectorAll('[data-centre]'))if(e!==document.activeElement)e.value=t.centre()[+e.dataset.centre].toFixed(1);
  if(ro){ro.value=t.rot();ro.style.setProperty('--v',ro.value);$('page').querySelector('[data-o=rot]').textContent=t.rot()+'°'}}
 // open the layout step with the picked piece (from the handles or the button in a part's menu)
 function goLayout(){const li=STEPS.indexOf('LAYOUT');if(S.sel||S.step!==li){S.sel=null;S.step=li;render()}

@@ -65,7 +65,7 @@ export function widgetSettings(design, L = EN) {
   // switches for the extras the design has
   const extras = [];
   for (const [key, names] of Object.entries(EXTRAS)) {
-    const has = nodes.filter((n) => names.includes(nameOf(n)));
+    const has = nodes.filter((n) => names.includes(nameOf(n)) || R.PARTS[n.part].mwGroup===key);
     if (!has.length) continue;
     extras.push(key);
     out.push({ key: `show_${key}`, label: lbl(L.parts[key] || key), type: 'bool', default: has.some((n) => n.visible !== false), group: L.groupShow });
@@ -132,8 +132,9 @@ ${runtime.replace(/<\/script/gi, '<\\/script')}
   const R = globalThis.WidgetGarageRuntime;
   const design = R.cleanDesign(${safe(design)});
   // what the in-game settings need: presets (palette + colours without a role), roles, switchable extras
-  const PRE = ${safe(S.pre)}, ROLES = ${safe(S.roles)}, EXTRAS = ${safe(Object.fromEntries(S.extras.map((k) => [k, EXTRAS[k]])))};
+  const PRE = ${safe(S.pre)}, ROLES = ${safe(S.roles)}, EXTRAS = ${safe(Object.fromEntries(S.extras.map((k) => [k, [...new Set([...EXTRAS[k], ...Object.values(R0.PARTS).filter(p=>p.mwGroup===k).map(p=>p.key)])]])))};
   const PRESETS = ${safe(S.presets)}, HUDSET = ${(R0.SETS[design.base]?.order ?? 0) >= 80 && (R0.SETS[design.base]?.order ?? 0) < 90};
+  const originalVisibility = new Map(R.flat(design.tree).map(({n}) => [n.id, n.visible !== false]));
   const root = document.getElementById('hud');
   const hud = R.createHud(root, design, { game: api.game });
   hud.setLabels({bestLap: api.game === 'mw' ? 'SECTOR DELTA' : ${safe(L.bestLap)}});
@@ -156,7 +157,7 @@ ${runtime.replace(/<\/script/gi, '<\\/script')}
     if (cfg.custom) for (const r of ROLES) if (cfg['c_' + r]) d.palette[r] = cfg['c_' + r];
     for (const n of all) {
       if (['shift', 'shiftleft'].includes(nameOf(n))) for (const z of ['good', 'perfect', 'over']) if (cfg['z_' + z]) n.colors = { ...n.colors, [z]: cfg['z_' + z] };
-      for (const [key, names] of Object.entries(EXTRAS)) if (names.includes(nameOf(n)) && cfg['show_' + key] !== undefined) n.visible = !!cfg['show_' + key];
+      for (const [key, names] of Object.entries(EXTRAS)) if (names.includes(nameOf(n)) && cfg['show_' + key] !== undefined) n.visible = !!cfg['show_' + key] && (!R.PARTS[n.part].mwGroup || originalVisibility.get(n.id));
     }
     d.settings = { ...d.settings, units: cfg.units || d.settings.units, ...(cfg.customText!==undefined?{customText:String(cfg.customText).slice(0,32)}:{}) };
     for (const k of ['shiftGood', 'shiftPerfect', 'shiftOver']) if (cfg[k] !== undefined) d.settings[k] = cfg[k];

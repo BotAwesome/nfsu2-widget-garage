@@ -371,10 +371,11 @@
     // Separate optional MW widgets inherit each design's palette and remain movable.
     for (const [key,label,value,active] of [
       ['speedbreaker','SPEEDBREAKER',c=>Math.round((c.c.mw?.breaker?.charge||0)*100)+'%',c=>!!c.c.mw?.breaker],
-      ['pursuit','PURSUIT',c=>'BUST '+Math.round((c.c.mw?.pursuit?.bustProgress||0)*100)+'%  EVADE '+Math.round((c.c.mw?.pursuit?.evadeProgress||0)*100)+'%',c=>!!c.c.police?.active],
+      ['pursuit','PURSUIT',c=>'BUST '+Math.round((c.c.mw?.pursuit?.bustProgress||0)*100)+'%  EVADE '+Math.round((c.c.mw?.pursuit?.evadeProgress||0)*100)+'%',c=>!!c.c.police?.on],
       ['tollbooth','TOLLBOOTH',c=>Math.max(0,c.c.mw?.tollbooth?.remaining||0).toFixed(1)+' S',c=>c.raceKind==='tollbooth'],
       ['speedtrap','SPEEDTRAP',c=>Math.round((c.c.mw?.speedtrap?.totalSpeed||0)*(c.mph?2.236936:3.6))+' '+c.unitText,c=>c.raceKind==='speedtrap']
     ]) {
+      if(set.parts[key])continue;
       set.parts[key]={kind:'mwinfo',k:1,at:[32,300+Object.keys(set.parts).filter(k=>['speedbreaker','pursuit','tollbooth','speedtrap'].includes(k)).length*76],box:[0,0,320,68],minText:12,
         colors:{back:['dark',set.palette.dark],text:['text',set.palette.text],accent:['accent',set.palette.accent]},
         svg:()=>'<rect x="1" y="1" width="318" height="66" rx="8" fill="var(--back)" stroke="var(--accent)" stroke-width="2"/><text x="12" y="21" font-family="Arial" font-size="12" fill="var(--accent)">'+label+'</text><text data-p="value" x="12" y="50" font-family="monospace" font-size="16" fill="var(--text)"></text>',

@@ -47,6 +47,58 @@
  shiftlamp:part({kind:'shift',box:[120,0,760,148],colors:pick('green','amber','red'),svg:()=>[0,1,2,3,4,5,6,7].map(i=>{let j=i%4,x=i<4?154+j*36:846-j*36,y=137-j*24;return `<circle data-p="l${i}" cx="${x}" cy="${y}" r="10" fill="var(--${j<2?'green':j===2?'amber':'red'})"/>`}).join(''),update(p,c,v){for(let i=0;i<8;i++){let j=i%4;attr(v,'l'+i,p['l'+i],'opacity',j===3?(c.shift?'1':'.18'):(c.rpm/c.redline> .6+j*.12?'1':'.18'));}}}),
  shift:bar(R.h.DRAG_TOP,false),shiftleft:bar(R.h.DRAG_LEFT,true)
  };
+
+ // MW instruments: every housing, label, icon, readout and charge track is independent.
+ const mwGroups={};
+ const mwSample={speedbreaker:.75,bust:.30,evade:.65,tollbooth:42.6,speedtrap:684/3.6};
+ const value=(c,key)=>{
+  const actual=key==='speedbreaker'?c.c.mw?.breaker?.charge:key==='bust'?c.c.mw?.pursuit?.bustProgress:key==='evade'?c.c.mw?.pursuit?.evadeProgress:key==='tollbooth'?c.c.mw?.tollbooth?.remaining:c.c.mw?.speedtrap?.totalSpeed;
+  return actual??(c.preview?mwSample[key]:0);
+ };
+ const active=(c,key)=>c.game==='mw'&&(c.preview||(key==='speedbreaker'?!!c.c.mw?.breaker:key==='pursuit'?!!c.c.mw?.pursuit&&(c.c.mw.pursuit.bustProgress>0||c.c.mw.pursuit.evadeProgress>0||c.c.police?.on):c.raceKind===key));
+ const origins={speedbreaker:[210,300],pursuit:[950,300],tollbooth:[210,605],speedtrap:[950,605]};
+ const add=(group,suffix,name,box,svg,update)=>{
+  const key=suffix?group+'_'+suffix:group, [ox,oy]=origins[group];
+  parts[key]={kind:'mwinfo',mwGroup:group,mwName:name,k:.55,at:[ox+box[0]*.55,oy+box[1]*.55],box,colors:pick('ink','edge','lcd','text','off'),svg,when:c=>active(c,group),...(update?{update}:{})};
+  (mwGroups[group]??=[]).push(key);
+ };
+ const housing=(g,w,h)=>{
+  add(g,'','Housing',[0,0,w,h],()=>`<path d="M4 61L78 7Q85 3 98 3H${w-98}Q${w-85} 3 ${w-78} 7L${w-4} 61V${h-19}Q${w-4} ${h-3} ${w-22} ${h-3}H22Q4 ${h-3} 4 ${h-19}Z" fill="var(--ink)" stroke="var(--edge)" stroke-width="6"/>`);
+  add(g,'screen','LCD background',[26,53,w-52,h-78],()=>`<rect x="29" y="56" width="${w-58}" height="${h-84}" rx="25" fill="var(--lcd)" stroke="var(--edge)" stroke-width="6"/>`);
+ };
+ const word=(g,key,name,x,y,word,size=26)=>add(g,key,name,[x,y-size,word.length*size*.7,size+5],()=>label(x,y,word,size));
+ const digits=(g,key,name,x,y,n,w,h,gap,read)=>add(g,key,name,[x,y,n*w+(n-1)*gap,h],()=>cell('v',n,x,y,w,h,gap),(p,c,v)=>setSeg7(v,'v',n,read(c)));
+ const meter=(g,key,source,x,y,w,h)=>add(g,key,'Charge segments',[x,y,w,h],()=>Array.from({length:20},(_,i)=>`<rect data-p="v${i}" x="${x+i*w/20}" y="${y}" width="${w/20-4}" height="${h}" fill="var(--text)"/>`).join(''),(p,c,v)=>{const count=Math.round(clamp(value(c,source),0,1)*20);for(let i=0;i<20;i++)attr(v,'v'+i,p['v'+i],'opacity',i<count?'1':'.13');});
+ const icon=(g,key,name,x,y,d)=>add(g,key,name,[x,y,48,48],()=>`<path d="${d}" fill="var(--text)"/>`);
+ housing('speedbreaker',720,280);
+ word('speedbreaker','label','Label',49,109,'SPEEDBREAKER',27);
+ icon('speedbreaker','icon','Hourglass',49,151,'M49 151h42v8h-5v7l-12 9 12 10v7h5v8H49v-8h5v-7l12-10-12-9v-7h-5Zm13 8v5l8 6 8-6v-5Zm0 29v4h16v-4l-8-7Z');
+ meter('speedbreaker','bar','speedbreaker',104,157,340,43);
+ digits('speedbreaker','value','Charge value',465,98,3,48,108,10,c=>String(Math.round(clamp(value(c,'speedbreaker'),0,1)*100)).padStart(3,' '));
+ word('speedbreaker','unit','Percent',635,199,'%',31);
+ housing('pursuit',720,280);
+ for(const [key,y] of [['bust',78],['evade',159]]){
+  word('pursuit',key+'label',key==='bust'?'Bust label':'Evade label',104,y+20,key.toUpperCase(),24);
+  meter('pursuit',key+'bar',key,104,y+32,430,33);
+  digits('pursuit',key+'value',key==='bust'?'Bust value':'Evade value',555,y+27,3,25,40,5,c=>String(Math.round(value(c,key)*100)).padStart(3,' '));
+  word('pursuit',key+'unit','Percent',647,y+64,'%',24);
+ }
+ icon('pursuit','busticon','Lock',48,100,'M48 119h44v30H48Zm7-2v-8a15 15 0 0 1 30 0v8h-7v-8a8 8 0 0 0-16 0v8Zm12 11v12h6v-12Z');
+ icon('pursuit','evadeicon','Exit',48,182,'M48 182h42v7H56v35h-8Zm14 10 29-8v43l-29-8Z');
+ housing('tollbooth',630,280);
+ word('tollbooth','label','Label',162,103,'TOLLBOOTH',28);
+ icon('tollbooth','icon','Gate',69,72,'M69 77h14v43H69Zm14 0 54-14 3 9-57 14ZM66 120h22v6H66Z');
+ digits('tollbooth','minutes','Minutes',78,130,2,57,79,10,c=>String(Math.floor(Math.max(0,value(c,'tollbooth'))/60)).padStart(2,'0'));
+ digits('tollbooth','seconds','Seconds',240,130,2,57,79,10,c=>String(Math.floor(Math.max(0,value(c,'tollbooth')))%60).padStart(2,'0'));
+ digits('tollbooth','tenths','Tenths',422,130,1,57,79,0,c=>String(Math.floor(Math.max(0,value(c,'tollbooth'))*10)%10));
+ add('tollbooth','punctuation','Timer punctuation',[215,150,194,59],()=>'<path d="M215 150h7v7h-7Zm0 29h7v7h-7Zm187 23h7v7h-7Z" fill="var(--text)"/>');
+ word('tollbooth','remaining','Remaining label',205,245,'REMAINING',23);
+ housing('speedtrap',630,280);
+ word('speedtrap','label','Label',165,103,'SPEEDTRAP',28);
+ icon('speedtrap','icon','Camera',68,75,'M68 75h49v34H68Zm7 7v20h35V82Zm8 2h15v16H83Zm3 27h13v13H86Z');
+ digits('speedtrap','value','Total speed',204,129,4,48,91,9,c=>String(Math.round(value(c,'speedtrap')*(c.mph?2.236936:3.6))).padStart(4,' '));
+ word('speedtrap','total','Total label',58,207,'TOTAL',25);
+ add('speedtrap','unit','Speed unit',[450,216,125,30],()=>'<text data-p="t" x="512" y="240" text-anchor="middle" font-size="24" font-family="Arial" font-weight="700" fill="var(--text)">KM/H</text>',(p,c,v)=>text(v,'t',p.t,c.unitText));
  const presets={original:{},midnight:{base:'#183c4c',text:'#d3ffff'},ice:{base:'#cce9ee',text:'#122d3a'},rose:{base:'#d799bf',text:'#32102b'},sunset:{base:'#e5a84d',text:'#301909'},gold:{base:'#cfb960',text:'#29230b'},mono:{base:'#c5c8c0',text:'#171a16'},candy:{base:'#efa4ff',text:'#361448'}};
  R.addSet({id:ID,name:'LCD Cluster',order:62,credit:{name:'awesomeBunny69',work:'LCD Cluster concept',role:'idea',url:''},palette,parts,palettes:presets,themes:{original:{palette:{}}},layout:[{folder:'folder.readout',children:['speed','unit','gear','nitrous','boost','delta','clock','customtext','lamps']},{folder:'folder.scale',children:['scale','rpmbar','shiftlamp']},{folder:'folder.housing',children:['dial','rim']}]});
 })();
