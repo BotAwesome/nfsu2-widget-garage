@@ -1,5 +1,7 @@
 node_modules/
 dist/
+reports/
+tools/__pycache__/
 
 # Work files that stay local: mockups, the v1 files, notes for other assistants, the big game screenshot.
 mockup/

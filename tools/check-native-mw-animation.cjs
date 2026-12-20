@@ -1,0 +1,9 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const env={};env.window=env;vm.runInNewContext(fs.readFileSync('tools/native-mw-engine.js','utf8'),env);const E=env.NativeMWEngine;
+const evaluate=(tr,t,current)=>Array.from(E.evaluateTrack(tr,t,current));
+assert.deepEqual(evaluate({type:1,interp:0,action:0,length:100,keys:[[-1,[7]],[10,[1]],[20,[2]]],offset:0},15,[7]),[1]);
+assert.deepEqual(evaluate({type:2,interp:3,action:0,length:100,keys:[[-1,[10]],[0,[0]],[100,[50]]],offset:0},50,[20]),[40]);
+const q=[0,0,Math.SQRT1_2,Math.SQRT1_2],r=evaluate({type:5,interp:1,action:0,length:100,keys:[[-1,q],[0,[0,0,0,1]],[100,q]],offset:0},100,q);assert.ok(Math.abs(r[2]-1)<1e-10&&Math.abs(r[3])<1e-10,'rotations compose, not add');
+const D=JSON.parse(fs.readFileSync('reports/native-mw/reference/assets.json'));let scripts=0,tracks=0,checks=0;
+for(const p of Object.values(D.packages)){const ids=new Set(p.objects.map(o=>o.guid));assert.equal(ids.size,p.objects.length,p.name+' GUID collision');for(const o of p.objects){const buffer=new ArrayBuffer(o.words.length*4);new Uint32Array(buffer).set(o.words);const raw=Array.from(new Float32Array(buffer));raw.splice(0,4,...o.words.slice(0,4));for(const s of o.scripts){scripts++;for(const tr of s.tracks){tracks++;const n=tr.keys.find(k=>k[0]<0)?.[1]?.length||0,current=raw.slice(tr.offset,tr.offset+n);for(const time of [...new Set([0,s.length/2,s.length,...tr.keys.filter(k=>k[0]>=0).map(k=>k[0])])]){const result=E.evaluateTrack(tr,time,current);if(result)assert.ok(Array.from(result).every(Number.isFinite),`${p.name}/${o.guid}/${s.id} @ ${time} invalid track`);checks++}}}}}
+console.log(`PASS source-keyframe evaluation: ${scripts} scripts, ${tracks} tracks, ${checks} checkpoints; step, move-to and quaternion goldens`);

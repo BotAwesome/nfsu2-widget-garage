@@ -9,7 +9,9 @@
     "build:release": "vite build --mode release",
     "deploy": "npm test && npm run build:site && node tools/deploy.mjs",
     "test": "node --test test/*.test.js",
-    "build:site": "node tools/build-site.mjs"
+    "build:site": "node tools/build-site.mjs",
+    "build:native-reference": "python tools/prepare-native-mw-reference.py",
+    "test:native-reference": "node tools/check-native-mw-animation.cjs && node tools/check-native-mw.cjs && node tools/check-native-mw-catalog.cjs && node tools/check-native-mw-states.cjs"
   },
   "dependencies": {
     "react": "^19.3.1",

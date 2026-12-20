@@ -1,5 +1,13 @@
 # Most Wanted beta
 
+## Native reference for design and sizing
+
+Run `npm run build:native-reference`, then serve `dist` on port 8788. The local-only reference is at http://localhost:8788/native-mw-reference/; its package/state inspector and documentation are linked there.
+
+The extracted inventory contains 47 packages, 3,491 objects, 7,959 scripts, 9,667 animation tracks, 161 textures, eight bitmap fonts and 64 minimap tiles. The inspector exposes all stored scripts, events and object geometry, including drag, countdown, shift feedback, arrest and post-race screens. The live reference provides the principal driving/racing/pursuit scenes using the documented widget feed.
+
+This establishes source geometry and inspectable states; retail pixel parity and automatic controller routing still require original-game captures. Unsupported telemetry and unresolved resources are documented explicitly. Original game pixels remain local and are excluded from Git and normal site publication. See [the reference guide](docs/MW-NATIVE-REFERENCE.md) and [package index](docs/MW-NATIVE-PACKAGE-INDEX.md).
+
 Open http://localhost:8788/editor.html?set=lcdcluster&game=mw while the preview server runs.
 
 Use Game version in the header to choose Underground 2 or Most Wanted. Download exports the chosen target directly. All existing designs are available. Four MW-only extras inherit the design palette and can be moved, resized or hidden separately: Speedbreaker, Pursuit, Tollbooth and Speedtrap.

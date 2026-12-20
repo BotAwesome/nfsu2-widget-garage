@@ -1,6 +1,6 @@
 """Read-only inventory of native MW FEng HUD layout (no executable modifications)."""
-import pathlib,struct,re,json,math
-root=pathlib.Path('C:/Games/NFSU 2/Most Wanted Game')
+import pathlib,struct,re,json,math,os
+root=pathlib.Path(os.environ.get('NFSMW_GAME_DIR','C:/Games/NFSU 2/Most Wanted Game'))
 out=pathlib.Path('reports/native-mw');out.mkdir(parents=True,exist_ok=True)
 def chunks(b):
  p=0
