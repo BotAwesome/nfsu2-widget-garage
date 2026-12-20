@@ -1,6 +1,6 @@
 # Widget Garage
 
-Web app (React 19, Vite 8, vite-plugin-singlefile: one HTML file when built): pick a speedometer, change its theme
+Web app (plain HTML and JS modules, Vite 8): pick a speedometer, change its theme
 and colours, swap gauges between speedometers, change every part (place, size, colour, opacity, when it shows, layers
 in folders), download it as an overlay widget for nfsu2.xyz. Planned for GitHub Pages; nothing is pushed, deployed or
 uploaded until the owner says so. Widget rules: `../nfsu2-xyz/CLAUDE.md`. Stand and history: `HANDOVER.md`, target: `KONZEPT.md`.
@@ -16,14 +16,15 @@ uploaded until the owner says so. Widget rules: `../nfsu2-xyz/CLAUDE.md`. Stand 
   timemachine, classic, minimal, blueprint, phosphor, sketch, cluster, plus 16 game-pack redraws (smoke … pro, see HANDOVER) and the street-car clusters ae86, rsx, a3, tt, escalade
   (group „Serienautos“, order 70–79). Parts are `"<set>/<key>"`, colours bind to palette roles.
 - `src/boot.js` + `boot-sets.js`: load core first, then every set (a set loaded before core breaks).
+- `mockup/editor2/`: the current app. `index.html` (gauge choice), `editor.html` (editor), `gauges.js` (catalogue),
+  `boot-sets.js`, `sources.js`, `share-pages.mjs`, `public/` (share pictures).
 - `src/lib/`: `ops.js` (themes, palettes, swapping kinds, corner/size/mirror of the set, add/duplicate/paste, export
-  checks), `tree.js` (layer moves), `widget.js` (widget file: only the sets a design uses), `store.js` (localStorage
-  `widget-garage`), `i18n.js` (8 languages, every key in all), `sim.js` (test drive), `ticker.js`, `sources.js` (`?raw`).
-- `src/ui/`: `Start`, `Editor` (header, tools, undo/redo, keys), `Canvas` (zoom, pan, views, selection, snapping),
-  `Simple`, `Props`, `Layers`, `Library`, `TestBar`, `ExportDialog`, `HudView` (live preview), `Icons` (no emoji).
-- `public/bg.webp`, `bg-small.webp`: game picture from the owner (editor background, cards).
-- `mockup/`: approved first mockup. `old/`: the v1 files (plain HTML/JS), kept for reference. `screenshots/`: latest
-  pictures of start page, simple and advanced editor.
+  checks), `tree.js` (layer moves), `widget.js` (widget file: only the sets a design uses), `i18n.js` (8 languages, every
+  key in all), `sim.js` (test drive), `fonts.js`, `files.js`, `sources.js` (`?raw`). `src/ui/actions.js`: widget download.
+- `public/bg.webp`: game picture from the owner (editor background).
+- `old/` (local only): the v1 files and `v2-react-app/`, the React app that used to run on port 8766.
+- Newest state: branch `beta/most-wanted` (worktree `~/.codex/worktrees/mw-beta/widget-garage`, its `dist` is served on
+  port 8788), see `MOST-WANTED-BETA.md` there. `main` is what is published.
 
 ## Kitty
 
@@ -38,5 +39,5 @@ Every new text in all 8 languages (`test/i18n.test.js` fails otherwise). Only wh
 
 ## Commands
 
-`npm test` (runtime, ops, tree, widget, i18n). `npm run dev` (port 8766), `npm run build` → `dist/index.html` + bg pictures.
+`npm test` (runtime, ops, tree, widget, i18n). `npm run dev` (port 8766, open `/mockup/editor2/`), `npm run build:site` → `dist/`.
 Dev server: entry `widget-garage` in `.claude/launch.json` (here and in `../.claude/launch.json`).

@@ -39,10 +39,9 @@ Sister tools: [Design Garage](https://github.com/BotAwesome/nfsu2-design-garage)
 
 | Command | What it does |
 |---|---|
-| `npm install` | installs React and Vite |
-| `npm run dev` | editor on http://localhost:8766 with every tacho |
+| `npm install` | installs Vite |
+| `npm run dev` | the app on http://localhost:8766/mockup/editor2/ |
 | `npm test` | runtime, operations, widget file, all 8 languages |
-| `npm run build:release` | the published page: NFSU 2 and anime tachos, simple editor only |
 | `npm run deploy` | tests, builds the release and publishes it to the `gh-pages` branch | 
 
 ## Credits
