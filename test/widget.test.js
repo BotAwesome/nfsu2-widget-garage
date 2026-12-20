@@ -17,7 +17,7 @@ test('the widget carries only the tachos the design uses', () => {
   assert.equal(m.manifestVersion, 1);
   assert.equal(m.layer, 'overlay');
   assert.deepEqual(m.feeds, ['car', 'standings']);
-  assert.deepEqual(m.games, ['ug2', 'mw']);
+  assert.deepEqual(m.games, ['ug2']);
   assert.equal(m.hotkeys[0].default, 'Alt+K');
 });
 

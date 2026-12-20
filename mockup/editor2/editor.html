@@ -400,6 +400,9 @@ function stepFont(d){const v=visibleFonts();if(!v.length)return;const i=v.findIn
 function pageFaces(){$('fontcss').textContent=Object.entries(FONTDATA).map(([id,f])=>`@font-face{font-family:"wgf-${id}";src:url("${f.data}")}`).join('\n')}
 // a tacho with only one character skips that step
 const STEPS=Object.keys(set.themes||{}).length>1?['COLOUR','CHARACTER','FONT','LAYOUT','SIZE']:['COLOUR','FONT','LAYOUT','SIZE'];
+const gameSelect=document.createElement('select');gameSelect.setAttribute('aria-label','Game version');gameSelect.innerHTML='<option value="ug2">Underground 2</option><option value="mw">Most Wanted · Beta</option>';gameSelect.style.cssText='padding:8px;background:#181818;color:white;border:1px solid #555';document.querySelector('header .cta').before(gameSelect);
+gameSelect.value=new URLSearchParams(location.search).get('game')==='mw'?'mw':'ug2';
+gameSelect.addEventListener('change',()=>{mount();render();});
 const S={step:0,theme:'original',pal:'original',tx:'speed',T:{speed:{f:'',s:100},gear:{f:'',s:100},unit:{f:'',s:100},nitrous:{f:'',s:100}},sz:80,d:null};
 const TEXTS=[['speed','Speed'],['gear','Gear'],['unit','Unit'],['nitrous','Nitrous'],['tach','RPM'],['delta','Best Lap'],['customtext','Custom text']].filter(([key])=>{
  const part=R.PARTS[SET+'/'+key];
@@ -436,7 +439,8 @@ function scaleWidget(key,f,nodes){const all=nodes?null:R.flat(S.d.tree).map(x=>x
  if(key==='main'&&all)for(const n of all.filter(n=>(CFG.carry||[]).includes(widgetOf(n)))){const b=boxOf([n]),bx=(b.x0+b.x1)/2,by=b.y1;
   const dx=P[0]+(bx-P[0])*f-bx,dy=P[1]+(by-P[1])*f-by;n.x+=dx;n.y+=dy;if(n.ox!=null){n.ox+=dx;n.oy+=dy}}}
 const prune=(list,keep)=>list.flatMap(n=>n.type==='folder'?[{...n,children:prune(n.children,keep)}]:keep(n)?[n]:[]);
-function design(){let d=R.newDesign(SET,S.theme);
+function design(){let d=R.newDesign(SET,S.theme);d.settings.game=gameSelect.value;
+ if(gameSelect.value==='mw')for(const key of ['speedbreaker','pursuit','tollbooth','speedtrap'])d.tree.unshift(R.element(SET+'/'+key));
  d.tree=prune(d.tree,n=>!EXTRA[keyOf(n)]||S.on[EXTRA[keyOf(n)]]);
  const have=new Set(R.flat(d.tree).map(x=>keyOf(x.n)));
  for(const w of WIDGETS)if(w.parts&&S.on[w.key])for(const k of w.parts)if(!have.has(k))d.tree.unshift(R.element(`${SET}/${k}`));
@@ -451,7 +455,7 @@ function design(){let d=R.newDesign(SET,S.theme);
  if(SET==='lcdcluster')d.settings.customText=S.customText??'LCD CLUSTER';
  S.fresh=false;return d}
 function mount(){hud?.destroy();world.replaceChildren();const root=document.createElement('div');root.style.cssText='position:absolute;inset:0';world.appendChild(root);
- S.d=design();fontCss();hud=R.createHud(root,S.d,{preview:true});hud.setInfo(INFO);hud.place(1,[0,0],1920);hud.update(carAt({...defaultSim(),playing:true},0));eyeCss?.();renderStrip();fit(true);requestAnimationFrame(()=>fit(true))}
+ S.d=design();fontCss();hud=R.createHud(root,S.d,{preview:true});hud.setInfo({...INFO,nitrousMax:gameSelect.value==='mw'?1:2});hud.place(1,[0,0],1920);hud.update(carAt({...defaultSim(),playing:true},0));eyeCss?.();renderStrip();fit(true);requestAnimationFrame(()=>fit(true))}
 // the box of a widget on the 1920x1080 picture
 function widgetBox(key){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
  for(const {n} of R.flat(S.d.tree)){if(n.visible===false)continue;const w=widgetOf(n);if(w!==key&&!(key==='main'&&w==='boost'))continue;const r=R.rectOf(n);x0=Math.min(x0,r.x);y0=Math.min(y0,r.y);x1=Math.max(x1,r.x+r.w);y1=Math.max(y1,r.y+r.h)}

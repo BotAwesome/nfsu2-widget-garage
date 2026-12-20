@@ -14,7 +14,7 @@
   // A palette for a project that starts without a tacho.
   const BLANK_PALETTE = { base: '#9aa0a8', dark: '#08090a', line: '#111316', light: '#ffffff', text: '#eeeeee', accent: '#ff7a1a', warn: '#e0261a', glow: '#ff3b26', nitro: '#3cb4ff' };
   // Kinds that can be swapped between tachos (every part of a kind goes and comes together).
-  const KINDS = ['speed', 'gear', 'rpm', 'nitrous', 'boost', 'delta', 'shift', 'lamps', 'clock', 'customtext'];
+  const KINDS = ['speed', 'gear', 'rpm', 'nitrous', 'boost', 'delta', 'shift', 'lamps', 'clock', 'customtext', 'mwinfo'];
   const SHOW = ['always', 'race', 'roam', 'drag'];
   const ANCHORS = ['auto', 'l', 'c', 'r'];
   const COLOR = /^#[0-9a-f]{6}$/i;
@@ -367,7 +367,22 @@
    * A part: kind, box [x, y, w, h] in its own units, k (reference pixels per unit), at [x, y] (where the box sits on
    * the 1920x1080 picture), colors (key -> [role or null, default]), svg(), update(parts, ctx, node), when(ctx).
    */
+  function mwExtras(set) {
+    // Separate optional MW widgets inherit each design's palette and remain movable.
+    for (const [key,label,value,active] of [
+      ['speedbreaker','SPEEDBREAKER',c=>Math.round((c.c.mw?.breaker?.charge||0)*100)+'%',c=>!!c.c.mw?.breaker],
+      ['pursuit','PURSUIT',c=>'BUST '+Math.round((c.c.mw?.pursuit?.bustProgress||0)*100)+'%  EVADE '+Math.round((c.c.mw?.pursuit?.evadeProgress||0)*100)+'%',c=>!!c.c.police?.active],
+      ['tollbooth','TOLLBOOTH',c=>Math.max(0,c.c.mw?.tollbooth?.remaining||0).toFixed(1)+' S',c=>c.raceKind==='tollbooth'],
+      ['speedtrap','SPEEDTRAP',c=>Math.round((c.c.mw?.speedtrap?.totalSpeed||0)*(c.mph?2.236936:3.6))+' '+c.unitText,c=>c.raceKind==='speedtrap']
+    ]) {
+      set.parts[key]={kind:'mwinfo',k:1,at:[32,300+Object.keys(set.parts).filter(k=>['speedbreaker','pursuit','tollbooth','speedtrap'].includes(k)).length*76],box:[0,0,320,68],minText:12,
+        colors:{back:['dark',set.palette.dark],text:['text',set.palette.text],accent:['accent',set.palette.accent]},
+        svg:()=>'<rect x="1" y="1" width="318" height="66" rx="8" fill="var(--back)" stroke="var(--accent)" stroke-width="2"/><text x="12" y="21" font-family="Arial" font-size="12" fill="var(--accent)">'+label+'</text><text data-p="value" x="12" y="50" font-family="monospace" font-size="20" fill="var(--text)"></text>',
+        when:c=>c.game==='mw'&&active(c),update(p,c,v){text(v,key,p.value,value(c));}};
+    }
+  }
   function addSet(set) {
+    mwExtras(set);
     SETS[set.id] = set;
     for (const [key, p] of Object.entries(set.parts)) PARTS[`${set.id}/${key}`] = { k: 1, anchor: 'auto', ...p, set: set.id, key, id: `${set.id}/${key}` };
   }
@@ -480,7 +495,7 @@
       settings: { units: ['auto', 'kmh', 'mph'].includes(s.units) ? s.units : 'auto', shiftPct: clamp(+s.shiftPct || 96, 80, 100),
         nosPct: s.nosPct !== false, hotkey: /^[A-Z]$/.test(s.hotkey) ? s.hotkey : 'K',
         ...(() => { const [g, p, o] = zonesOf(s); return { shiftGood: Math.round(g * 100), shiftPerfect: Math.round(p * 100), shiftOver: Math.round(o * 100) }; })(),
-        showHidden: !!s.showHidden, ...(s.customText!==undefined?{customText:String(s.customText).slice(0,32)}:{}) },
+        game:s.game==='mw'?'mw':'ug2', showHidden: !!s.showHidden, ...(s.customText!==undefined?{customText:String(s.customText).slice(0,32)}:{}) },
       ...(Object.keys(fonts).length ? { fonts } : {}),
       tree,
     };
@@ -818,7 +833,7 @@
       if (c.previewDelta !== undefined && c.previewDelta !== null) delta = c.previewDelta;
 
       ctx = {
-        c, st, info, settings, labels, reduced, raceKind, theme: current.theme,
+        c, st, info, settings, labels, reduced, raceKind, game: opts.game || settings.game || 'ug2', theme: current.theme,
         t: (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000,
         rpm, rpmMax, redline, shiftAt, zones: zonesOf(settings),
         shift: gear > 0 && rpm >= shiftAt && (!info || gear < (info.gears || 9)),

@@ -27,7 +27,7 @@ export const EN = {
   roles: {}, presets: {}, parts: {},
 };
 // parts that can be switched on and off in the game, by the name of their part in the set
-const EXTRAS = { customtext: ['customtext'], clock: ['clock'], delta: ['delta'], shift: ['shift'], shiftleft: ['shiftleft'], boost: ['boost'], nitrous: ['nitrous', 'nosbar'], lamps: ['lamps'] };
+const EXTRAS = { speedbreaker:['speedbreaker'], pursuit:['pursuit'], tollbooth:['tollbooth'], speedtrap:['speedtrap'], customtext: ['customtext'], clock: ['clock'], delta: ['delta'], shift: ['shift'], shiftleft: ['shiftleft'], boost: ['boost'], nitrous: ['nitrous', 'nosbar'], lamps: ['lamps'] };
 const hex6 = (c) => { c = String(c || '').toLowerCase(); return /^#[0-9a-f]{6}$/.test(c) ? c : /^#[0-9a-f]{3}$/.test(c) ? `#${[...c.slice(1)].map((x) => x + x).join('')}` : '#ffffff'; };
 
 /** The settings the widget offers in the game (F9 > Settings > Widgets) and what the widget needs to apply them. */
@@ -96,7 +96,7 @@ export function widgetHtml(design, sources, labels = {}) {
     author: 'Widget Garage',
     // nfsu2.xyz allows 160 characters; the full credits are also in the comments at the top of the file.
     description: short(['Made with Widget Garage.', ...credits.map((c) => c.replace(/ https?:\S+$/, ''))].join(' '), 160),
-    games: ['ug2', 'mw'],
+    games: [design.settings.game === 'mw' ? 'mw' : 'ug2'],
     layer: 'overlay',
     feeds: ['car', 'standings'],
     rateHz: 60,
