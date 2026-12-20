@@ -377,8 +377,8 @@
     ]) {
       set.parts[key]={kind:'mwinfo',k:1,at:[32,300+Object.keys(set.parts).filter(k=>['speedbreaker','pursuit','tollbooth','speedtrap'].includes(k)).length*76],box:[0,0,320,68],minText:12,
         colors:{back:['dark',set.palette.dark],text:['text',set.palette.text],accent:['accent',set.palette.accent]},
-        svg:()=>'<rect x="1" y="1" width="318" height="66" rx="8" fill="var(--back)" stroke="var(--accent)" stroke-width="2"/><text x="12" y="21" font-family="Arial" font-size="12" fill="var(--accent)">'+label+'</text><text data-p="value" x="12" y="50" font-family="monospace" font-size="20" fill="var(--text)"></text>',
-        when:c=>c.game==='mw'&&active(c),update(p,c,v){text(v,key,p.value,value(c));}};
+        svg:()=>'<rect x="1" y="1" width="318" height="66" rx="8" fill="var(--back)" stroke="var(--accent)" stroke-width="2"/><text x="12" y="21" font-family="Arial" font-size="12" fill="var(--accent)">'+label+'</text><text data-p="value" x="12" y="50" font-family="monospace" font-size="16" fill="var(--text)"></text>',
+        when:c=>c.game==='mw'&&(c.preview||active(c)),update(p,c,v){text(v,key,p.value,value(c));}};
     }
   }
   function addSet(set) {
@@ -812,7 +812,7 @@
       const mph = settings.units === 'mph' || (settings.units === 'auto' && c.units === 'mph');
       const gear = c.gear ?? 0;
       const shiftAt = redline * (clamp(Number(settings.shiftPct) || 96, 80, 100) / 100);
-      const nosMax = info?.nitrousMax ?? (opts.game === 'mw' ? 1 : 2);
+      const nosMax = info?.nitrousMax ?? ((opts.game||settings.game) === 'mw' ? 1 : 2);
       const r = c.race || {};
       const raceKind = st.race ? r.kind || 'none' : 'none';
 
@@ -830,10 +830,10 @@
         if (cur[k] === undefined) cur[k] = r.lapTime;
         if (best && best[k] !== undefined) delta = r.lapTime - best[k];
       }
-      if (c.previewDelta !== undefined && c.previewDelta !== null) delta = c.previewDelta;
+      if (c.previewDelta !== undefined) delta = c.previewDelta;
 
       ctx = {
-        c, st, info, settings, labels, reduced, raceKind, game: opts.game || settings.game || 'ug2', theme: current.theme,
+        c, st, info, settings, labels, reduced, raceKind, preview:!!opts.preview, game: opts.game || settings.game || 'ug2', theme: current.theme,
         t: (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000,
         rpm, rpmMax, redline, shiftAt, zones: zonesOf(settings),
         shift: gear > 0 && rpm >= shiftAt && (!info || gear < (info.gears || 9)),

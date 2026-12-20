@@ -364,6 +364,12 @@ for(const [id,nm] of [['hudclean','Claw HUD'],['hudapexv2','Arch HUD'],['huddrag
   partName:{speed:['Speed','Big digits'],unit:['Unit','km/h or mph'],frame:['Frame','Lines and shapes'],gear:['Gear','Gear'],lamps:['Arrows','Turn signals'],shiftup:['Upshift arrows','Light up at the shift point'],rpmbar:['Rev bar','Revs'],tach:['Revs','Revs as a number'],nosbar:['Nitrous bar','Nitrous'],nitrous:['Nitrous','Nitrous label and per cent'],delta:['Best lap','Time against your best lap'],shift:['Drag bar top','Drag races: fills with the revs, blue good, green perfect, red over rev'],shiftleft:['Drag bar left','Drag races: the same bar up the left edge']},
   movable:{speed:'Speed',unit:'Unit',gear:'Gear',lamps:'Arrows',shiftup:'Upshift arrows',frame:'Frame',rpmbar:'Rev bar',tach:'Revs',nosbar:'Nitrous bar',nitrous:'Nitrous',delta:'Best lap',shift:'Drag bar top',shiftleft:'Drag bar left'},
   keyName:{text:'Numbers',dim:'Grey',line:'Lines',accent:'Green',glow:'Cyan',nitro:'Orange',warn:'Red',track:'Bar before the windows'},subs:false};
+const MW_PARTS={speedbreaker:'Speedbreaker',pursuit:'Pursuit',tollbooth:'Tollbooth',speedtrap:'Speedtrap'};
+for(const cfg of Object.values(CFGS)){
+ cfg.widgets=[...cfg.widgets,...Object.entries(MW_PARTS).map(([key,name])=>({key,name,parts:[key],tag:'MW'}))];
+ cfg.partName={...cfg.partName,...Object.fromEntries(Object.entries(MW_PARTS).map(([k,n])=>[k,[n,'Most Wanted only']]))};
+ cfg.movable={...cfg.movable,...MW_PARTS};
+}
 const SET=CFGS[(document.querySelector('meta[name=wg-set]')?.content || new URLSearchParams(location.search).get('set'))]?(document.querySelector('meta[name=wg-set]')?.content || new URLSearchParams(location.search).get('set')):'kitty', set=R.SETS[SET], CFG=CFGS[SET];
 const NAMES={original:'Original',midnight:'Midnight',sunset:'Sunset',toxic:'Toxic',candy:'Candy',gold:'Gold',mono:'Mono',ice:'Ice',rose:'Rose',pirate:'Pirate',nerd:'Nerd'};
 const ROLE=CFG.role;
@@ -425,7 +431,7 @@ const widgetOf=n=>EXTRA[keyOf(n)]||'main';
 // every extra starts switched on: the user sees everything and turns off what they do not want
 S.on=Object.fromEntries(WIDGETS.filter(w=>w.parts).map(w=>[w.key,true]));S.view='all';
 // size in game: every widget has its own size (100 % = as drawn)
-const fullScales=()=>Object.fromEntries(WIDGETS.map(w=>[w.key,100]));
+const fullScales=()=>Object.fromEntries(WIDGETS.filter(w=>!MW_PARTS[w.key]||gameSelect.value==='mw').map(w=>[w.key,100]));
 S.scales=fullScales();
 // the tacho grows from the bottom right corner of the screen, where it sits; the shift light from its own top centre;
 // the boost gauge and best lap from their own middle, so they stay where they are
@@ -441,9 +447,9 @@ function scaleWidget(key,f,nodes){const all=nodes?null:R.flat(S.d.tree).map(x=>x
 const prune=(list,keep)=>list.flatMap(n=>n.type==='folder'?[{...n,children:prune(n.children,keep)}]:keep(n)?[n]:[]);
 function design(){let d=R.newDesign(SET,S.theme);d.settings.game=gameSelect.value;
  if(gameSelect.value==='mw')for(const key of ['speedbreaker','pursuit','tollbooth','speedtrap'])d.tree.unshift(R.element(SET+'/'+key));
- d.tree=prune(d.tree,n=>!EXTRA[keyOf(n)]||S.on[EXTRA[keyOf(n)]]);
+ d.tree=prune(d.tree,n=>(!MW_PARTS[keyOf(n)]||gameSelect.value==='mw')&&(!EXTRA[keyOf(n)]||S.on[EXTRA[keyOf(n)]]));
  const have=new Set(R.flat(d.tree).map(x=>keyOf(x.n)));
- for(const w of WIDGETS)if(w.parts&&S.on[w.key])for(const k of w.parts)if(!have.has(k))d.tree.unshift(R.element(`${SET}/${k}`));
+ for(const w of WIDGETS)if(w.parts&&S.on[w.key]&&(!MW_PARTS[w.key]||gameSelect.value==='mw'))for(const k of w.parts)if(!have.has(k))d.tree.unshift(R.element(`${SET}/${k}`));
  d=applyPalette(d,S.pal);if(S.own)d.palette={...d.palette,...S.own};
  // a new preset or character keeps where the user put things and how big they made them
  const old=S.d&&!S.fresh?new Map(R.flat(S.d.tree).map(x=>[x.n.part,x.n])):new Map();const fresh={};
@@ -548,7 +554,7 @@ async function pcFonts(){try{const list=await window.queryLocalFonts();S.pcFonts
 matchMedia('(max-width:760px)').addEventListener('change',()=>renderStrip());
 function renderStrip(){
  $('strip').innerHTML=`<span class="grp">NFSU 2</span><button class="card" data-w="all" aria-pressed="${S.view==='all'}"><span class="wthumb scr"><i></i></span><span class="wn">Full view</span></button>`+
-  WIDGETS.map(w=>`<div class="card wcard${w.parts&&!S.on[w.key]?' off':''}"><button class="wsel" data-w="${w.key}" aria-pressed="${S.view===w.key}"><span class="wthumb" data-wthumb="${w.key}"></span><span class="wn">${w.name}${w.tag?` <small>${w.tag}</small>`:''}</span></button>${w.parts?`<button class="sw" role="switch" data-sw="${w.key}" aria-checked="${!!S.on[w.key]}" aria-label="${w.name} on"></button>`:''}</div>`).join('');
+  WIDGETS.filter(w=>!MW_PARTS[w.key]||gameSelect.value==='mw').map(w=>`<div class="card wcard${w.parts&&!S.on[w.key]?' off':''}"><button class="wsel" data-w="${w.key}" aria-pressed="${S.view===w.key}"><span class="wthumb" data-wthumb="${w.key}"></span><span class="wn">${w.name}${w.tag?` <small>${w.tag}</small>`:''}</span></button>${w.parts?`<button class="sw" role="switch" data-sw="${w.key}" aria-checked="${!!S.on[w.key]}" aria-label="${w.name} on"></button>`:''}</div>`).join('');
  for(const el of $('strip').querySelectorAll('[data-wthumb]'))wthumb(el)}
 // a small still picture of one widget, in the current colours
 function wthumb(el){const key=el.dataset.wthumb,w=WIDGETS.find(x=>x.key===key);let d=R.newDesign(SET,S.theme);

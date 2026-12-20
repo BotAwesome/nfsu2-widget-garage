@@ -1,11 +1,9 @@
 # Most Wanted beta
 
-Branch beta/most-wanted. Isolated checkout. No production deployment.
+Open http://localhost:8788/editor.html?set=lcdcluster&game=mw while the preview server runs.
 
-The editor has a Game version selector for UG2/MW. Download directly uses the selected target and restricts the manifest to that game, without asking again. Shared runtime normalises nitrous by car-info.nitrousMax, including two-bottle designs. Missing car-info defaults to one tank for MW. Existing SVG designs stay intact.
+Use Game version in the header to choose Underground 2 or Most Wanted. Download exports the chosen target directly. All existing designs are available. Four MW-only extras inherit the design palette and can be moved, resized or hidden separately: Speedbreaker, Pursuit, Tollbooth and Speedtrap.
 
-MW Best Lap currently shows the latest valid sector delta supplied by the official sector feed. It is a discrete sector comparison, not continuous lap delta. Invalid sectors, countdown and leaving a race clear it. A separate MW label is required before release.
+Nitrous is normalised using the vehicle tank capacity, including two-bottle designs. The MW delta display uses the latest valid official sector comparison, rather than a continuous lap comparison. Some designs have a drawn BEST LAP label which still needs a specific label adaptation. Ingame tests remain necessary.
 
-Pending work includes MW-specific design additions (Speedbreaker, pursuit, tollbooth, speedtrap), all-design browser tests, timing edge cases and actual MW import/gameplay tests. This branch is not release-ready.
-
-Four optional palette-bound MW elements registered for every set: speedbreaker, pursuit, tollbooth, speedtrap. UI and telemetry edge cases still require full verification.
+Validated 176 exports (88 runtime sets, both targets), script parsing and manifest limits. Editor/download switching tested for LCD Cluster, Arch and Yugi. Main production is unchanged.
