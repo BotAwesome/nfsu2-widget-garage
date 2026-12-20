@@ -382,8 +382,9 @@ const fontName=id=>fontOptions().find(o=>o.id===id)?.name||id.replace(/^s:/,'');
 function visibleFonts(){const q=(S.ffilter||'').toLowerCase();return fontOptions().filter(o=>!q||o.name.toLowerCase().includes(q))}
 function fontRows(){let g='';const cur=S.T[S.tx].f;return visibleFonts().map(o=>{const h=o.grp!==g?`<div class="fgrp" role="presentation">${g=o.grp}</div>`:'';
   return h+`<div role="option" class="fo" id="fo-${btoa(unescape(encodeURIComponent(o.id))).replace(/=/g,'')||'orig'}" data-fo="${o.id.replace(/"/g,'&quot;')}" aria-selected="${o.id===cur}"><span class="pv" style="${pvStyle(o.id).replace(/"/g,'&quot;')}">${SAMPLE[S.tx]}</span><span class="nm">${o.name.replace(/</g,'&lt;')}</span></div>`}).join('')||'<p class="fnone">No font with that name.</p>'}
-function fontPage(){const t=S.T[S.tx];return `<div class="sub">Text</div><div class="tabs4">${TEXTS.map(([k,l])=>`<button data-tx="${k}" aria-pressed="${k==S.tx}">${l}</button>`).join('')}</div>
-  <div class="sub">Font<span class="fnav"><output id="fcur">${fontName(t.f)}</output><button class="ghost sm" data-fstep="-1" aria-label="Previous font">↑</button><button class="ghost sm" data-fstep="1" aria-label="Next font">↓</button></span></div>
+function fontPage(){return `<div class="sub">Text</div><div class="tabs4">${TEXTS.map(([k,l])=>`<button data-tx="${k}" aria-pressed="${k==S.tx}">${l}</button>`).join('')}</div>${fontBox()}`}
+// font, size and skew of the text S.tx: in the font step and in the menu of a clicked part
+function fontBox(){const t=S.T[S.tx];return `<div class="sub">Font<span class="fnav"><output id="fcur">${fontName(t.f)}</output><button class="ghost sm" data-fstep="-1" aria-label="Previous font">↑</button><button class="ghost sm" data-fstep="1" aria-label="Next font">↓</button></span></div>
   ${S.pcFonts||OWN.length>2?`<input type="search" class="fsearch" data-ffilter placeholder="Search fonts" value="${(S.ffilter||'').replace(/"/g,'&quot;')}" aria-label="Search fonts">`:''}
   <div class="flist" id="flist" role="listbox" tabindex="0" aria-label="Fonts">${fontRows()}</div>
   <div class="fadd"><button class="ghost" data-ownpick>+ Font file</button><input type="file" data-ownfile accept=".ttf,.otf,.woff,.woff2" hidden>${'queryLocalFonts' in window&&!S.pcFonts?'<button class="ghost" data-pcfonts>Fonts on this PC</button>':''}</div>
@@ -503,13 +504,15 @@ function thumbs(){for(const el of document.querySelectorAll('[data-thumb]')){con
  const h=R.createHud(box,d,{preview:false});h.setInfo(INFO);h.place(1,[0,0],1920);h.update(carAt(defaultSim(),0));
  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const b0=box.getBoundingClientRect();for(const e of box.querySelectorAll('svg[data-id]')){const r=e.getBoundingClientRect();const cs=getComputedStyle(e);if(!r.width||cs.display=='none'||cs.visibility=='hidden'||e.closest('[style*="display: none"]'))continue;x0=Math.min(x0,r.left);y0=Math.min(y0,r.top);x1=Math.max(x1,r.right);y1=Math.max(y1,r.bottom)}
  const k=Math.min(el.clientWidth/(x1-x0),el.clientHeight/(y1-y0));box.style.transform=`translate(${-(x0-b0.left)*k+(el.clientWidth-(x1-x0)*k)/2}px,${-(y0-b0.top)*k}px) scale(${k})`}}
+function fillRanges(){$('page').querySelectorAll('input[type=range]').forEach(r=>{r.style.setProperty('--min',r.min);r.style.setProperty('--max',r.max);r.style.setProperty('--v',r.value)})}
+function showFont(){const l=$('flist'),o=l?.querySelector('[aria-selected=true]');if(o){l.setAttribute('aria-activedescendant',o.id);l.scrollTop=o.offsetTop-l.offsetTop-40}}
 let render=function(){const name=STEPS[S.step];$('stepName').textContent=name;
  $('dots').innerHTML=STEPS.map((s,i)=>`<button data-s="${i}" ${i==S.step?'aria-current="step"':''}>${i+1} ${s[0]+s.slice(1).toLowerCase()}</button>`).join('');
  $('prev').disabled=$('prev2').disabled=S.step==0;$('next').disabled=S.step==STEPS.length-1;$('next2').textContent=S.step==STEPS.length-1?'Download':'Next';
- $('page').innerHTML=pages[name]();$('page').querySelectorAll('input[type=range]').forEach(r=>{r.style.setProperty('--min',r.min);r.style.setProperty('--max',r.max);r.style.setProperty('--v',r.value)});
+ $('page').innerHTML=pages[name]();fillRanges();
  if(name==='CHARACTER')thumbs();
  if(S.fitStep!==name){const was=S.fitStep;S.fitStep=name;if(was&&(was==='SIZE'||name==='SIZE'))fit()}
- if(name==='FONT'){const l=$('flist'),o=l?.querySelector('[aria-selected=true]');if(o){l.setAttribute('aria-activedescendant',o.id);l.scrollTop=o.offsetTop-l.offsetTop-40}}}
+ showFont()}
 const go=d=>{if(S.sel){S.sel=null;render();return}if(d>0&&S.step==STEPS.length-1){document.querySelector('header .cta').click();return}S.step=Math.max(0,Math.min(STEPS.length-1,S.step+d));render()};
 $('prev').onclick=$('prev2').onclick=()=>go(-1);$('next').onclick=$('next2').onclick=()=>go(1);
 $('dots').onclick=e=>{const b=e.target.closest('[data-s]');if(b){S.step=+b.dataset.s;render()}};
@@ -830,8 +833,8 @@ render=function(){
  $('page').innerHTML=`<button class="ghost" data-back style="margin-bottom:18px">← Back to the steps</button><div class="sub">${sub}</div>
   <button class="ghost" data-hide-part>Hide part</button>
   ${partColors()}
-  ${S.pick?`<div class="sub">Position</div><p style="color:var(--mute);font-size:13px;margin:0 0 10px">Drag to move.<span class="kb"> Hold Alt to move without snapping. Arrows + Shift rotates.</span></p>${togRows()}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="cta" data-golayout>Size &amp; rotation</button><button class="ghost" data-resetpos>Reset</button></div>`:''}${txt?`<div class="sub">Font</div><div class="seg">${fonts.map((f,i)=>`<button data-f="${i}" aria-pressed="${i==S.T[S.tx].f}"><span style="font-family:${f[1]};font-style:${f[2]}">128</span><span>${f[0]}</span></button>`).join('')}</div>`:''}`;
- document.querySelector('.foot').style.display='none';
+  ${S.pick?`<div class="sub">Position</div><p style="color:var(--mute);font-size:13px;margin:0 0 10px">Drag to move.<span class="kb"> Hold Alt to move without snapping. Arrows + Shift rotates.</span></p>${togRows()}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="cta" data-golayout>Size &amp; rotation</button><button class="ghost" data-resetpos>Reset</button></div>`:''}${txt?fontBox():''}`;
+ fillRanges();showFont();document.querySelector('.foot').style.display='none';
 };
 $('page').addEventListener('click',e=>{if(e.target.closest('[data-hide-part]')){changeVisibility([S.pick?.kind==='sub'?S.pick.key:S.sel.key],false);return}if(e.target.closest('[data-back]')){S.sel=null;render()}});
 $('page').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b){const [kind,id]=b.dataset.pick.split(':');S.pick=kind==='sub'?{kind,key:id}:{kind,part:id};render()}
