@@ -73,10 +73,24 @@ def contours(image):
 
 def style(paths):
  palette={p['class']:p['rgba'] for p in paths}
+ if len(palette)>4096:
+  # A photographic bitmap can have hundreds of thousands of exact colors.
+  # Component variables avoid a huge unique-selector stylesheet, while retaining
+  # the named exact-color marker on every path and identical 8-bit RGBA values.
+  css='.ink{--r:0;--g:0;--b:0;--a:1;fill:rgb(var(--r) var(--g) var(--b));fill-opacity:var(--a)}'
+  for index,channel in enumerate('rgba'):
+   for value in sorted({c[index] for c in palette.values()}):css+=f'.{channel}-{value}'+'{--'+channel+':'+(f'{value/255:.9f}' if channel=='a' else str(value))+'}'
+  return css
  return ''.join(f'.{name}{{fill:#{c[0]:02x}{c[1]:02x}{c[2]:02x};fill-opacity:{c[3]/255:.9f}}}' for name,c in sorted(palette.items()))
 
+def path_markup(paths):
+ components=len({p['class'] for p in paths})>4096
+ def classes(p):
+  return p['class']+(' ink '+' '.join(f'{channel}-{value}' for channel,value in zip('rgba',p['rgba'])) if components else '')
+ return ''.join(f'<path class="{classes(p)}" d="{p["d"]}"/>' for p in paths)
+
 def svg_document(paths,viewbox,group,title,metadata=None):
- body=''.join(f'<path class="{p["class"]}" d="{p["d"]}"/>' for p in paths)
+ body=path_markup(paths)
  meta='<metadata>'+html.escape(json.dumps(metadata,ensure_ascii=True,separators=(',',':')) )+'</metadata>' if metadata else ''
  return f'<svg xmlns="{NS}" viewBox="{" ".join(str(v) for v in viewbox)}" shape-rendering="crispEdges"><title>{html.escape(title)}</title>{meta}<style>{style(paths)}</style><g id="{group}">{body}</g></svg>\n'
 
@@ -101,23 +115,25 @@ def build_assets(data):
   entries.append(dict(entry,kind='minimap',name=tile['name'],tile=n))
  for key,font in data['fonts'].items():
   directory=pathlib.Path('fonts')/slug(font['name']);atlas=data['textures'].get(str(font['textureHash']));im=decode(atlas['url']) if atlas else None
-  glyphs=[];sheet=[];sheetpaths=[];palette={};cellw=96;cellh=max(80,font['ascent']+font['descent']+32)
+  sx,sy=font.get('atlasScale',[1,1])
+  glyphs=[];sheet=[];sheetpaths=[];palette={};cellw=max(96,max(round(g[0]*sx) for g in font['glyphs'].values())+20);cellh=max(80,round((font['ascent']+font['descent'])*sy)+32)
   for index,(code,metrics) in enumerate(sorted(font['glyphs'].items(),key=lambda q:int(q[0]))):
-   n=int(code);w,h,x,y=metrics[:4];gid=f'u{n:04x}';g={'codepoint':n,'unicode':f'U+{n:04X}','character':chr(n),'metrics':metrics,'width':w,'height':h,'atlasX':x,'atlasY':y,'offsetX':metrics[5],'offsetY':metrics[6],'advance':metrics[9]}
+   n=int(code);w,h,x,y=metrics[:4];gid=f'u{n:04x}';g={'codepoint':n,'unicode':f'U+{n:04X}','character':chr(n),'metrics':metrics,'width':w,'height':h,'logicalWidth':w,'logicalHeight':h,'atlasScale':[sx,sy],'atlasX':x,'atlasY':y,'offsetX':metrics[5],'offsetY':metrics[6],'advance':metrics[9]}
    if im is None and w*h:
     g['status']='missing-original-atlas';missing.append({'kind':'glyph','font':font['name'],'codepoint':n,'reason':'original atlas unavailable'})
    else:
-    if im is not None and (x+w>im.width or y+h>im.height):raise ValueError(f'{font["name"]}/{gid}: glyph outside atlas')
-    crop=im.crop((x,y,x+w,y+h)) if w*h else Image.new('RGBA',(max(1,w),max(1,h)))
+    X,Y,W,H=[round(v) for v in [x*sx,y*sy,w*sx,h*sy]]
+    if im is not None and (X+W>im.width or Y+H>im.height):raise ValueError(f'{font["name"]}/{gid}: glyph outside atlas')
+    crop=im.crop((X,Y,X+W,Y+H)) if w*h else Image.new('RGBA',(max(1,W),max(1,H)))
     entry,paths=write_artwork(crop,directory/'glyphs'/(gid+'.svg'),font['name']+' '+g['unicode'],f'glyph-{gid}',g)
     g.update(entry,status='blank' if not crop.getchannel('A').getbbox() else 'available')
     entries.append(dict(entry,kind='glyph',name=font['name']+' '+g['unicode'],font=font['name'],codepoint=n))
-    px=(index%12)*cellw+(cellw-max(1,w))//2;py=(index//12)*cellh+12
+    px=(index%12)*cellw+(cellw-max(1,W))//2;py=(index//12)*cellh+12
     body=''.join(f'<path class="{p["class"]}" d="{p["d"]}"/>' for p in paths)
     sheet.append(f'<g id="glyph-{gid}" transform="translate({px} {py})" data-codepoint="{n}" data-advance="{metrics[9]}">{body}</g>')
     sheetpaths.extend(paths)
    glyphs.append(g)
-  info={'name':font['name'],'sourceHash':key,'textureName':font['textureName'],'textureAvailable':atlas is not None,'ascent':font['ascent'],'descent':font['descent'],'glyphCount':len(glyphs),'glyphs':glyphs,'sourceType':'bitmap-font; no authentic outline font recovered'}
+  info={'name':font['name'],'sourceHash':key,'textureName':font['textureName'],'textureAvailable':atlas is not None,'atlasScale':[sx,sy],'ascent':font['ascent'],'descent':font['descent'],'glyphCount':len(glyphs),'glyphs':glyphs,'sourceType':'bitmap-font; no authentic outline font recovered'}
   folder=OUT/directory;folder.mkdir(parents=True,exist_ok=True)
   (folder/'metrics.json').write_text(json.dumps(info,ensure_ascii=True,indent=2),encoding='utf-8')
   if sheet:
@@ -157,10 +173,11 @@ def build_groups():
  return groups
 
 def gallery(manifest):
- manifest=dict(manifest,entries=[{k:v for k,v in e.items() if k in ['svg','original','width','height','paths','kind','name']} for e in manifest['entries']])
+ manifest=dict(manifest,entries=[{k:v for k,v in e.items() if k in ['svg','original','width','height','paths','bytes','kind','name']} for e in manifest['entries']])
  css='body{background:#171c21;color:#eee;font:14px system-ui;margin:28px}a{color:#f2c078}header{max-width:1000px}input,select{background:#242d36;color:white;border:1px solid #627080;padding:10px;margin:6px}#items{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}article{background:#232b32;border:1px solid #3c4650;border-radius:8px;padding:14px;min-width:0}h3{font-size:13px;overflow-wrap:anywhere}.pair{display:flex;background:repeating-conic-gradient(#36404a 0 25%,#2b333b 0 50%) 0/16px 16px}.pair div{width:50%;min-width:0;text-align:center;padding:8px}.pair img{width:100%;height:130px;object-fit:contain;image-rendering:pixelated}small{color:#b6c1ca}button{padding:10px;margin:16px;background:#f2c078;border:0;border-radius:5px}'
  js='''const data=JSON.parse(document.getElementById('data').textContent);let limit=60;const q=document.querySelector('input'),s=document.querySelector('select');function render(){const list=data.entries.filter(x=>(s.value==='all'||x.kind===s.value)&&x.name.toLowerCase().includes(q.value.toLowerCase()));document.getElementById('count').textContent=list.length+' matches';document.getElementById('items').innerHTML=list.slice(0,limit).map(x=>'<article><h3>'+x.name.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</h3><div class="pair"><div><small>Original</small><img loading="lazy" src="'+x.original+'"></div><div><small>SVG</small><img loading="lazy" src="'+x.svg+'"></div></div><p><a href="'+x.svg+'">SVG</a> · '+x.width+' × '+x.height+' · '+x.paths+' paths</p></article>').join('');document.querySelector('button').hidden=limit>=list.length}q.oninput=s.onchange=()=>{limit=60;render()};document.querySelector('button').onclick=()=>{limit+=60;render()};render();'''
  page='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MW SVG — original comparisons</title><style>'+css+'</style><header><h1>MW SVG — original comparisons</h1><p>Exact RGBA-region contours from the decoded original bitmaps. These preserve the native pixel grid, including antialias pixels; they are not recovered pre-rasterization curves. No embedded images, substitute fonts, color reduction or smoothed guesses.</p><p>Element specimens show isolated artwork at authored visibility-independent colors. They are not final gameplay state screens. INIT visibility, geometry and scripts remain in element-index.json. Unresolved data stays explicitly listed.</p><p><a href="manifest.json">Inventory</a> · <a href="validation.json">Pixel comparison results</a> · <a href="README.md">Scope and interpretation</a></p><input placeholder="Find resource, font or object"><select><option value="all">All</option><option value="texture">Textures</option><option value="minimap">Map tiles</option><option value="glyph">Font glyphs</option><option value="element">Individual elements</option></select><span id="count"></span></header><main id="items"></main><button>Show more</button><script type="application/json" id="data">'+json.dumps({'entries':manifest['entries']},separators=(',',':')).replace('<','\\u003c')+'</script><script>'+js+'</script>'
+ page=page.replace('<script>'+js+'</script>','<script>'+(ROOT/'tools/native-svg-gallery.js').read_text(encoding='utf-8-sig')+'</script>')
  page=page.replace('<option value="element">Individual elements</option>','<option value="element">Individual elements</option><option value="group">Group inspections</option>').replace('<small>Original</small>','<small>Source / reference</small>')
  (OUT/'index.html').write_text(page,encoding='utf-8')
 

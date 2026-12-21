@@ -1,0 +1,54 @@
+# Underground 2 HUD Reference
+
+> Reference information about the supplied Need for Speed: Underground 2 UI assets, object geometry, native bitmap fonts, stored animation data, source-derived SVGs and known limitations.
+
+This reference supplies information, not a prescribed project or workflow. The intended outcome, target platform, fidelity and scope are matters to clarify with the user. An example opening question is: "What would you like to create or investigate using this reference?"
+
+## Reference material
+
+- [Interactive source inspector](https://botaweso.me/ug2-hud-ref/): package/object selection, stored scripts, raw ticks, source metadata and explicit skin/visibility previews.
+- [Documentation](https://botaweso.me/ug2-hud-ref/documentation.html): source scope, coordinates, font UV scale, state interpretation, material limits and verification.
+- [Documentation Markdown](https://botaweso.me/ug2-hud-ref/reference.md): the same technical guide as text.
+- [Package catalog](https://botaweso.me/ug2-hud-ref/catalog.html): all extracted package/object/script records through the inspector.
+- [Package index](https://botaweso.me/ug2-hud-ref/package-index.md): source bundles, package object/script counts and provenance.
+- [Object geometry CSV](https://botaweso.me/ug2-hud-ref/object-catalog.csv): object identity, hierarchy, coordinates, resource and labels.
+- [State catalog JSON](https://botaweso.me/ug2-hud-ref/state-catalog.json): stored scripts, keys, messages, targets and retained native metadata.
+- [Source provenance JSON](https://botaweso.me/ug2-hud-ref/reference-summary.json): input filenames, source digests, extraction counts and issues.
+- [SVG gallery](https://botaweso.me/ug2-hud-ref/svg/): individual resources, glyphs, objects/groups and source/reference comparisons.
+- [SVG download](https://botaweso.me/ug2-hud-ref/svg/UG2-SVG-Reference.zip): vectors, original font metrics/FNTF blocks, comparison PNGs and inventories.
+- [SVG validation](https://botaweso.me/ug2-hud-ref/svg/validation.json): per-file native-source-size pixel comparisons, object accounting and metric checks.
+- [Independent glyph validation](https://botaweso.me/ug2-hud-ref/svg/glyph-source-validation.json): all character crops checked against source FNTF UV headers, original records and atlas pixels.
+
+## Scope and evidence
+
+This is the supplied installation, which includes modified/HD assets. It is not a certified stock-retail dump. Current inventory: 75 packages, 6,241 objects, 13,265 scripts, 16,679 tracks, 312 base textures, 77 distinct pixel variants, seven font tables/atlases, 988 glyph records and 3,960 English strings. Repeated identical packages are deduplicated with source lists retained; distinct source skins retain their identity.
+
+The SVG pack contains 7,570 checked artwork SVGs. Seven available source character sets are complete. All native objects are accounted for as 5,500 drawable specimens, 693 structural group inspections and 48 unresolved records. The source summary and validation files record the actual current counts.
+
+Decoded source records, offline examples, inspection settings and renderer interpretations are different kinds of evidence. Full retail-game pixel parity, native controller routing and live telemetry behavior have not been established. Stored scripts describe available animation data, not proof of when retail gameplay triggers them.
+
+## Geometry, fonts and state
+
+The inspector uses a 640×480 authored-coordinate convention. Fit changes apparent size; Reveal exposes hidden content. Neither mode establishes final retail on-screen size. Source image quads can include extensive transparent padding. Skin 00 is an explicit preview selection, not a verified retail-default claim. Timeline playback rate is a preview control; retail-clock calibration remains unverified.
+
+Objects retain their hierarchy, original state words, geometry, quaternion, depth, resource, flags, text and scripts. General game/audio message routing is not executed. No MW-specific pursuit, detector, map or shift controller is imported into this UG2 inspector.
+
+Several font atlases are four times their logical dimensions. FNTF UV-header values define the scale between glyph coordinates and physical atlas pixels. Original advance, offsets and logical size remain separate from physical SVG crop dimensions. The source font blocks and all metrics are retained; no missing font is replaced with a similar installed typeface. These are bitmap-derived character collections, not recovered outline fonts or replacement TTFs.
+
+## Conversion and limitations
+
+SVGs preserve exact RGBA-region contours on the source bitmap pixel grid. They are source-artwork conversions, not independent redraws or inferred original Bezier curves. Texture/glyph comparisons use decoded original pixels. Object/group comparisons use reference-renderer specimens and inherit its limitations.
+
+Unresolved data includes legacy/platform image references, four Font_ImpactHud references, three marketing texts with unsupported punctuation, and a movie surface. TACH_NOS blend mode 6 needs native alpha/stencil context; the composed view reports it as unsupported while raw source pixels remain available. Live map projection/GPS/blips, live widget-feed bindings, retail triggers, kerning/wrapping edge cases and shader/filter parity are not fully emulated.
+
+## Illustrative example, not a required workflow
+
+A possible investigation, if it matches the user's request, could compare a Drag screenshot with its source objects, inspect a stored shift animation and discuss supported versus unverified observations. Another user might only need one resource, a character's advance or a geometry measurement. The choice belongs to the user; this example specifies no design rules, implementation or export format.
+
+## Separate host contracts
+
+- [Widget host documentation](https://nfsu2.xyz/widgets.html): the host contract, separate from native source assets.
+- [Feed documentation](https://nfsu2.xyz/feeds.html): documented telemetry, separate from authored UI states.
+- [Most Wanted reference](https://botaweso.me/mw-hud-ref/): the separate game reference, with different controllers/materials and its own limitations.
+
+This is an unofficial fan reference. Need for Speed and Underground 2 belong to their respective rights holders.
