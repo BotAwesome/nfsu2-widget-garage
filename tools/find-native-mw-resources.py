@@ -4,7 +4,9 @@ from PIL import Image
 with contextlib.redirect_stdout(io.StringIO()):ns=runpy.run_path('tools/build-native-mw-reference.py')
 ROOT=ns['ROOT'];D=ns['data'];walk,unpack,dds,decode=ns['walk'],ns['unpack'],ns['dds'],ns['decode_wrapper'];h=ns['hashname']
 wanted={h(o['resource'].rsplit('.',1)[0]):o['resource'] for p in D['packages'].values() for o in p['objects'] if o['kind'] in [1,9,11,12] and o['resource'] and str(h(o['resource'].rsplit('.',1)[0])) not in D['textures']}
-found={};scan=[]
+wanted.update({f['textureHash']:f['textureName'] for f in D['fonts'].values() if str(f['textureHash']) not in D['textures']})
+# Keep verified cached resources when a later scan searches newly discovered dependencies.
+found={k:t for k,t in D['textures'].items() if t.get('source') and t.get('sourceSha256')};scan=[]
 def store(rec,pixels,palette,src):
  key=struct.unpack_from('<I',rec,0x24)[0]
  if key not in wanted:return

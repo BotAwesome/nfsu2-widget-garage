@@ -11,7 +11,9 @@
     "test": "node --test test/*.test.js",
     "build:site": "node tools/build-site.mjs",
     "build:native-reference": "python tools/prepare-native-mw-reference.py",
-    "test:native-reference": "node tools/check-native-mw-animation.cjs && node tools/check-native-mw.cjs && node tools/check-native-mw-catalog.cjs && node tools/check-native-mw-states.cjs"
+    "test:native-reference": "node tools/check-native-mw-animation.cjs && node tools/check-native-mw.cjs && node tools/check-native-mw-catalog.cjs && node tools/check-native-mw-states.cjs",
+    "build:native-svg": "python tools/build-native-mw-svg.py && node tools/capture-native-mw-elements.cjs && node tools/capture-native-mw-groups.cjs && python tools/build-native-mw-svg.py --elements-only && node tools/check-native-mw-svg.cjs && python tools/package-native-mw-svg.py",
+    "test:native-svg": "node tools/check-native-mw-svg.cjs"
   },
   "dependencies": {
     "react": "^19.3.1",
