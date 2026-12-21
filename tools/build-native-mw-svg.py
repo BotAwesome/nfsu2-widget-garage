@@ -191,7 +191,7 @@ When element snapshots have been captured, each supported graphical/text object 
 
 The gallery places decoded original PNGs next to their SVGs. The checker rasterizes each SVG at the source dimensions in Chromium and compares alpha and premultiplied RGB on every pixel; black/white composite errors are also recorded. PNG round-trip differences at low alpha are evaluated in premultiplied space. validation.json records actual results. Exact grid preservation does not imply smooth inferred curves at arbitrary enlargement, retail-game controller parity, shader parity, or correctness of any unverified renderer interpretation.
 
-Generated outputs remain local. Build: python tools/build-native-mw-svg.py. Individual object capture: node tools/capture-native-mw-elements.cjs, then python tools/build-native-mw-svg.py --elements-only. Verify: node tools/check-native-mw-svg.cjs. All SVG form IDs are unique within each file; all drawn paths have named exact-color classes. No text nodes, image nodes, filters or masks are used in the SVG artwork.
+Generated outputs are staged separately from normal site releases. Build: python tools/build-native-mw-svg.py. Individual object capture: node tools/capture-native-mw-elements.cjs, then python tools/build-native-mw-svg.py --elements-only. Verify: node tools/check-native-mw-svg.cjs. All SVG form IDs are unique within each file; all drawn paths have named exact-color classes. No text nodes, image nodes, filters or masks are used in the SVG artwork.
 ''',encoding='utf-8')
  print('SVG outputs',manifest['counts'],'unresolved',len(missing),flush=True)
 

@@ -15,6 +15,16 @@ This reference supplies information, not a prescribed project or workflow. The u
 - [State catalog JSON](https://botaweso.me/mw-hud-ref/state-catalog.json): per-package objects, script tracks, chaining, events, message records and retained native metadata.
 - [Build provenance JSON](https://botaweso.me/mw-hud-ref/reference-summary.json): current counts, source-file names and digests, calibration and export size.
 - [Preset validation JSON](https://botaweso.me/mw-hud-ref/state-validation.json): browser-check results for reference presets, heat masks and standalone size.
+- [SVG comparison gallery](https://botaweso.me/mw-hud-ref/svg/): individual bitmap-derived SVG contours, original/reference comparisons and complete available character sheets.
+- [SVG download](https://botaweso.me/mw-hud-ref/svg/MW-SVG-Reference.zip): approximately 55 MiB; SVGs, original font metrics, inventories, comparison images and validation data.
+- [SVG conversion details](https://botaweso.me/mw-hud-ref/svg/CONVERSION-DETAILS.md): source provenance, supported coverage and unresolved data.
+- [SVG validation JSON](https://botaweso.me/mw-hud-ref/svg/validation.json): per-file native-grid pixel comparisons, object accounting and glyph-metric checks.
+
+## SVG coverage
+
+The SVG pack contains 4,358 checked source-derived SVGs: 161 texture resources, 64 map tiles, 780 glyph records, 2,459 individual object specimens and 894 group inspections. Six available source character sets are complete. Two missing font atlases leave 191 nonempty glyphs unresolved; 138 native object records also remain unresolved. Empty glyphs retain their original advance in the font metrics.
+
+The paths preserve exact RGBA regions on the original bitmap pixel grid. They are conversions of source artwork, not independent redraws, recovered original Bezier outlines or replacement TTF fonts. Native-size raster checks cover 31,912,028 pixels with zero observed error. Bitmap/glyph checks use decoded source pixels; object/group checks use the documented reference renderer and inherit its limitations. The gallery's enlarged views retain bitmap-grid detail.
 
 ## Scope and evidence
 
